@@ -495,7 +495,7 @@
                     </div>
                     <div class="btn-group" style="margin-top:0;flex-wrap:wrap;gap:8px">
                         <button class="btn btn-primary" onclick="imprimirInformeMensualTodos()">📄 Generar Informe</button>
-                        <button class="btn btn-ai" onclick="chatGPTInformeTodos()">🤖 ChatGPT — Redactar todos</button>
+                        <button class="btn btn-ai" onclick="chatGPTInformeTodos()">✨ Gemini — Redactar todos</button>
                     </div>
                 </div>
             </div>
@@ -729,7 +729,7 @@
                         </div>
                     </div>
                     <p style="font-size:.82rem;color:var(--text-light);margin-bottom:14px">
-                        Genera un prompt completo para <strong>ChatGPT</strong> con los datos de evaluación final de cada alumno.
+                        Genera un prompt completo para <strong>Gemini</strong> con los datos de evaluación final de cada alumno.
                         La IA elaborará la memoria y las recomendaciones para el curso siguiente.
                     </p>
                     <div class="form-group" style="margin-bottom:12px">
@@ -774,10 +774,47 @@
             </div>
             <div class="btn-group" style="flex-wrap:wrap;gap:8px">
                 <button class="btn btn-primary" onclick="informesAbrirInforme()">📄 Generar Informe PT</button>
-                <button class="btn btn-ai" onclick="informesChatGPT('pt')">🤖 ChatGPT — Valoración PT</button>
-                <button class="btn btn-ai" onclick="informesChatGPT('familia')" style="background:#8b5cf6">👨‍👩‍👧 ChatGPT — Informe Familias</button>
-                <button class="btn btn-ai" onclick="informesChatGPT('tutor')" style="background:#06b6d4">👩‍🏫 ChatGPT — Informe Tutor</button>
+                <button class="btn btn-ai" onclick="informesChatGPT('pt')">✨ Gemini — Valoración PT</button>
+                <button class="btn btn-ai" onclick="informesChatGPT('familia')" style="background:#8b5cf6">👨‍👩‍👧 Gemini — Informe Familias</button>
+                <button class="btn btn-ai" onclick="informesChatGPT('tutor')" style="background:#06b6d4">👩‍🏫 Gemini — Informe Tutor</button>
             </div>
+        </div>
+
+        <!-- ─── A2. INFORMES DE TODOS (UN PDF POR ALUMNO) ─────── -->
+        <div class="card" style="border-left:5px solid #f59e0b">
+            <div class="card-header"><h2 class="card-title" style="color:#b45309">📦 Informes de todos los alumnos</h2></div>
+            <p style="font-size:.82rem;color:var(--text-light);margin-bottom:12px">Saca el informe de todos tus alumnos de una vez. Se descarga un archivo ZIP con <b>un PDF para cada alumno</b>, cada uno por separado.</p>
+            <div class="form-row" style="margin-bottom:12px">
+                <div class="form-group">
+                    <label class="form-label">Informe</label>
+                    <select class="form-select" id="loteTipo" onchange="loteRender()">
+                        <option value="pt">📄 Informe PT (resultados)</option>
+                        <option value="familia">👨‍👩‍👧 Informe para las familias</option>
+                        <option value="tutor">👩‍🏫 Informe para el tutor/a</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Trimestre</label>
+                    <select class="form-select" id="loteTrim" onchange="loteRender()">
+                        <option value="1">📗 Trimestre 1</option>
+                        <option value="2">📘 Trimestre 2</option>
+                        <option value="3">📙 Trimestre 3</option>
+                    </select>
+                </div>
+            </div>
+            <div id="loteIA" style="display:none">
+                <p style="font-size:.8rem;margin:0 0 6px"><b>Paso 1.</b> Copia el prompt de todos los alumnos y pégalo en Gemini (se abre solo).</p>
+                <div class="btn-group" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                    <button class="btn btn-ai" onclick="loteCopiarPrompt('gemini')">✨ Copiar prompt y abrir Gemini</button>
+                    <button class="btn btn-secondary" onclick="loteCopiarPrompt('claude')">Abrir en Claude</button>
+                </div>
+                <p style="font-size:.8rem;margin:0 0 6px"><b>Paso 2.</b> Copia toda la respuesta de la IA, pégala aquí y pulsa <b>Distribuir</b>.</p>
+                <textarea id="loteRespuesta" class="form-textarea" rows="5" style="width:100%;font-size:.8rem" placeholder="Pega aquí la respuesta completa de la IA (con los bloques ===ALUMNO: ...===)"></textarea>
+                <div class="btn-group" style="margin:8px 0 10px"><button class="btn btn-primary" onclick="loteDistribuir()">📥 Distribuir en los alumnos</button></div>
+                <div id="loteEstado" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+                <p style="font-size:.8rem;margin:0 0 6px"><b>Paso 3.</b> Descarga los PDF.</p>
+            </div>
+            <div class="btn-group"><button class="btn btn-primary" id="loteBtnPdf" onclick="loteDescargar()" style="background:#f59e0b;border-color:#f59e0b">📦 Descargar un PDF por alumno (ZIP)</button></div>
         </div>
 
         <!-- ─── B. EVALUACIÓN GLOBAL ──────────────────────────── -->
@@ -805,7 +842,7 @@
                     </div>
                     <div class="btn-group" style="margin-top:8px;flex-wrap:wrap;gap:6px">
                         <button class="btn btn-primary btn-sm" onclick="informesInformeMensualTodos()">📄 Generar</button>
-                        <button class="btn btn-ai btn-sm" onclick="informesChatGPTTodos()">🤖 ChatGPT</button>
+                        <button class="btn btn-ai btn-sm" onclick="informesChatGPTTodos()">✨ Gemini</button>
                     </div>
                 </div>
             </div>
@@ -856,7 +893,7 @@
         <!-- ─── F. MEMORIA FINAL ───────────────────────────────── -->
         <div class="card" style="border-left:5px solid #06b6d4">
             <div class="card-header"><h2 class="card-title" style="color:#0e7490">📝 Memoria Final PT</h2></div>
-            <p style="font-size:.82rem;color:var(--text-light);margin-bottom:12px">Genera el prompt de evaluación final para cada alumno o para todos a la vez, para enviarlo a ChatGPT.</p>
+            <p style="font-size:.82rem;color:var(--text-light);margin-bottom:12px">Genera el prompt de evaluación final para cada alumno o para todos a la vez, para enviarlo a Gemini.</p>
             <div class="btn-group" style="flex-wrap:wrap;gap:8px">
                 <button class="btn btn-primary" style="background:#06b6d4" onclick="informesIrA('memoria')">📝 Ir a Memoria Final</button>
                 <button class="btn btn-secondary" onclick="informesMemoriaTodos()">📋 Copiar todos los prompts</button>
@@ -1268,10 +1305,10 @@
                 <div class="form-group" id="grupoMes" style="display:none"><label class="form-label">Mes</label><select class="form-select" id="informeMes"></select></div>
                 <div class="btn-group" style="flex-direction:column;gap:8px">
                     <button class="btn btn-primary" onclick="generarInforme()">📄 Generar Informe PT</button>
-                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('pt')">🤖 ChatGPT - Valoración PT</button>
+                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('pt')">✨ Gemini - Valoración PT</button>
                     <hr style="border:none;border-top:1px solid var(--border);margin:4px 0">
-                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('familia')" style="background:#8b5cf6">👨‍👩‍👧 ChatGPT - Informe Familias</button>
-                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('tutor')" style="background:#06b6d4">👩‍🏫 ChatGPT - Informe Tutor</button>
+                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('familia')" style="background:#8b5cf6">👨‍👩‍👧 Gemini - Informe Familias</button>
+                    <button class="btn btn-ai" onclick="abrirChatGPTInforme('tutor')" style="background:#06b6d4">👩‍🏫 Gemini - Informe Tutor</button>
                 </div>
                 <div id="informePreview" class="informe-preview" style="display:none"></div>
             </div>
@@ -3927,7 +3964,7 @@
         function regenerarProg(){const a=alumnos[alumnoActual];if(!a.programas||!Object.keys(a.programas).length){toast('Añade programa','error');return;}const nueva=regenerarConservandoPasado(a);db.ref(PA+'/'+alumnoActual+'/programacion').set(nueva).then(()=>{a.programacion=nueva;renderProg();toast('Regenerado ✓ (las sesiones ya pasadas no se tocan)','success');});}
         function reajustarDesde(a,desdeClave){const todasSesiones=getTodasLasSesiones(a);const idx=todasSesiones.indexOf(desdeClave);if(idx<0)return a.programacion;const nueva={...a.programacion};for(let i=todasSesiones.length-1;i>idx;i--){const keyActual=todasSesiones[i];const keyAnterior=todasSesiones[i-1];if(nueva[keyAnterior]){nueva[keyActual]=nueva[keyAnterior];}}delete nueva[desdeClave];return nueva;}
         function insertarRepeticion(a,clave,contenido){const todasSesiones=getTodasLasSesiones(a);const idx=todasSesiones.indexOf(clave);if(idx<0)return a.programacion;const dias=a.diasSesion||[1,3,4];let idxRepetir=idx+dias.length;if(idxRepetir>=todasSesiones.length)idxRepetir=todasSesiones.length-1;const claveRepetir=todasSesiones[idxRepetir];const nueva={...a.programacion};for(let i=todasSesiones.length-1;i>idxRepetir;i--){const keyActual=todasSesiones[i];const keyAnterior=todasSesiones[i-1];if(nueva[keyAnterior]){nueva[keyActual]=nueva[keyAnterior];}}nueva[claveRepetir]=contenido;return nueva;}
-        function generarPromptIA(){const a=alumnos[alumnoActual];if(!a.programas||!Object.keys(a.programas).length){toast('Añade programas','error');return;}const dias=a.diasSesion||[1,3,4];const todasSesiones=getTodasLasSesiones(a);let prompt='Genera programación COMPLETA curso 2025/2026.\n\n👤 '+a.siglas+' ('+a.curso+')\n📆 '+dias.map(d=>DIAS_C[d]).join(', ')+'\n📊 '+todasSesiones.length+' sesiones\n\n📚 PROGRAMAS:\n';Object.keys(a.programas).forEach(pId=>{const p=a.programas[pId],info=AREAS[p.tipo]||{nombre:p.tipo};prompt+='\n🔷 '+info.nombre+' (ID: "'+pId+'")\n';(p.objetivos||[]).forEach((obj,oi)=>{prompt+='  O'+obj.numero+' (oIdx:'+oi+', T'+obj.trimestre+'): '+obj.descripcion+'\n';(obj.indicadores||[]).forEach((ind,ii)=>{prompt+='    - iIdx:'+ii+': '+ind+'\n';});});});prompt+='\n📤 RESPONDE SOLO JSON:\n{"mes_semana_dia": {"pId": "...", "oIdx": N, "iIdx": N}, ...}\n\n⚠️ '+todasSesiones.length+' entradas. Alterna 50-50. Respeta trimestres.';clipIA(prompt).then(()=>{toast('Copiado','success');window.open('https://chat.openai.com/','_blank');});}
+        function generarPromptIA(){const a=alumnos[alumnoActual];if(!a.programas||!Object.keys(a.programas).length){toast('Añade programas','error');return;}const dias=a.diasSesion||[1,3,4];const todasSesiones=getTodasLasSesiones(a);let prompt='Genera programación COMPLETA curso 2025/2026.\n\n👤 '+a.siglas+' ('+a.curso+')\n📆 '+dias.map(d=>DIAS_C[d]).join(', ')+'\n📊 '+todasSesiones.length+' sesiones\n\n📚 PROGRAMAS:\n';Object.keys(a.programas).forEach(pId=>{const p=a.programas[pId],info=AREAS[p.tipo]||{nombre:p.tipo};prompt+='\n🔷 '+info.nombre+' (ID: "'+pId+'")\n';(p.objetivos||[]).forEach((obj,oi)=>{prompt+='  O'+obj.numero+' (oIdx:'+oi+', T'+obj.trimestre+'): '+obj.descripcion+'\n';(obj.indicadores||[]).forEach((ind,ii)=>{prompt+='    - iIdx:'+ii+': '+ind+'\n';});});});prompt+='\n📤 RESPONDE SOLO JSON:\n{"mes_semana_dia": {"pId": "...", "oIdx": N, "iIdx": N}, ...}\n\n⚠️ '+todasSesiones.length+' entradas. Alterna 50-50. Respeta trimestres.';clipIA(prompt).then(()=>{toast('Copiado — abriendo Gemini…','success');window.open('https://gemini.google.com/','_blank');});}
         function importarJSON(){const txt=document.getElementById('jsonInput').value.trim();if(!txt){toast('Pega JSON','error');return;}try{let cleanJSON=txt.replace(/```json?\n?/g,'').replace(/```/g,'').trim();const prog=JSON.parse(cleanJSON);db.ref(PA+'/'+alumnoActual+'/programacion').set(prog).then(()=>{alumnos[alumnoActual].programacion=prog;cerrarModal('modalImportJSON');document.getElementById('jsonInput').value='';renderProg();toast('Importado ✓','success');});}catch(e){toast('Error JSON','error');}}
 
         // Repara trimestre en objetivos de Firebase (cuando están a null/undefined)
@@ -6290,7 +6327,7 @@ ${instruccionesFormato}`;
                         <button class="btn btn-ai btn-sm" onclick="memoriaGenerarPrompt('${id}')">👁️ Vista previa</button>
                         <button class="btn btn-primary btn-sm" onclick="memoriaCopiar('${id}')">📋 Copiar prompt</button>
                         <button class="btn btn-secondary btn-sm" onclick="memoriaDescargar('${id}')">📄 Descargar (.txt)</button>
-                        <button class="btn btn-secondary btn-sm" onclick="memoriaAbrirChatGPT('${id}')">🚀 ChatGPT</button>
+                        <button class="btn btn-secondary btn-sm" onclick="memoriaAbrirChatGPT('${id}')">🚀 Gemini</button>
                     </div>
                 </div>`;
 
@@ -6501,7 +6538,7 @@ ${instruccionesFormato}`;
 
         function memoriaAbrirChatGPT(id){
             memoriaCopiar(id);
-            setTimeout(()=>window.open('https://chatgpt.com','_blank'),400);
+            setTimeout(()=>window.open('https://gemini.google.com','_blank'),400);
         }
 
         // Bloque de datos COMPACTO de un alumno (sin repetir las instrucciones de la tarea)
@@ -6555,7 +6592,7 @@ ${instruccionesFormato}`;
             const all=memoriaConstructPromptTodos();
             clipIA(all).then(()=>{
                 toast('Prompt de los '+ids.length+' alumnos copiado 📋','success');
-                setTimeout(()=>window.open('https://chatgpt.com','_blank'),400);
+                setTimeout(()=>window.open('https://gemini.google.com','_blank'),400);
             }).catch(()=>{
                 const ta=document.createElement('textarea');ta.value=all;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
                 toast('Prompt copiado 📋','success');
@@ -7107,6 +7144,116 @@ ${instrucciones}
             setTimeout(fn,400);
         }
         // ══ FIN HUB INFORMES ══════════════════════════════════════════
+        // ══ INFORMES DE TODOS: UN PDF POR ALUMNO ══════════════════════
+        function _cargarLib(url,test){return new Promise((ok,ko)=>{if(test())return ok();const sc=document.createElement('script');sc.src=url;sc.onload=()=>test()?ok():ko(new Error('lib'));sc.onerror=ko;document.head.appendChild(sc);});}
+        function _loteIds(){return Object.keys(alumnos).sort((a,b)=>(alumnos[a].curso||'').localeCompare(alumnos[b].curso||'','es')||(alumnos[a].siglas||'').localeCompare(alumnos[b].siglas||'','es'));}
+        function _loteDatos(a,trim){
+            const C=[],P=[],NC=[];
+            if(a.programas)Object.keys(a.programas).forEach(pId=>{const p=a.programas[pId],info=AREAS[p.tipo]||{nombre:p.tipo};(p.objetivos||[]).forEach((obj,oi)=>{(obj.indicadores||[]).forEach((ind,ii)=>{const e=a.evaluaciones?a.evaluaciones[pId+'_'+oi+'_'+ii+'_T'+trim]:null;const it={programa:info.nombre,objetivo:'O'+obj.numero,indicador:ind};if(e==='C')C.push(it);else if(e==='P')P.push(it);else if(e==='NC')NC.push(it);});});});
+            let aus=0;try{const st=calcStats(a);aus=st.porTrim[trim]?st.porTrim[trim].aus:0;}catch(e){}
+            let crit=[],bloq=[];try{crit=getCriteriosResumen(a,trim)||[];bloq=getIndicadoresBloqueantes(a,trim,3)||[];}catch(e){}
+            return{C,P,NC,aus,crit,bloq};
+        }
+        function _loteTextoIA(a,tipo,trim){return (a.informesIA&&a.informesIA[tipo]&&a.informesIA[tipo]['T'+trim])||'';}
+        function loteRender(){
+            const tipo=document.getElementById('loteTipo')?.value; if(!tipo)return;
+            const trim=parseInt(document.getElementById('loteTrim').value);
+            document.getElementById('loteIA').style.display=tipo==='pt'?'none':'block';
+            if(tipo==='pt')return;
+            document.getElementById('loteEstado').innerHTML=_loteIds().map(id=>{const a=alumnos[id],ok=!!_loteTextoIA(a,tipo,trim);
+                return '<span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:12px;background:'+(ok?'#dcfce7':'#f1f5f9')+';color:'+(ok?'#166534':'#64748b')+'">'+(ok?'✓ ':'— ')+a.siglas+'</span>';}).join('');
+        }
+        function loteBuildPrompt(tipo,trim){
+            const ids=_loteIds(); if(!ids.length)return null;
+            const al=(typeof esPerfilAL==='function'&&esPerfilAL());
+            const esp=al?'Audición y Lenguaje (AL)':'Pedagogía Terapéutica (PT)';
+            let datos='';
+            ids.forEach(id=>{const a=alumnos[id],d=_loteDatos(a,trim),f=x=>x.programa+': '+x.indicador;
+                datos+='\n---\nALUMNO: '+a.siglas+' | Curso: '+(a.curso||'')+'\nCONSEGUIDOS ('+d.C.length+'): '+(d.C.slice(0,12).map(f).join('; ')||'ninguno')+'\nEN PROCESO ('+d.P.length+'): '+(d.P.slice(0,12).map(f).join('; ')||'ninguno')+'\nNO CONSEGUIDOS ('+d.NC.length+'): '+(d.NC.slice(0,12).map(f).join('; ')||'ninguno')+'\nAUSENCIAS: '+d.aus+'\n';});
+            const req=tipo==='familia'
+                ?'Es un informe para la FAMILIA. Lenguaje cercano, positivo y sin tecnicismos. Destaca logros y avances, explica con sencillez lo que se sigue trabajando e incluye 2 o 3 orientaciones prácticas para casa. Tono motivador. 3 o 4 párrafos.'
+                :'Es un informe para el TUTOR o la TUTORA. Lenguaje técnico-pedagógico. Resume los objetivos trabajados y su grado de consecución, da orientaciones para la coordinación en el aula ordinaria, propuestas de adaptación metodológica y qué reforzar en clase. 3 o 4 párrafos.';
+            return 'Eres especialista en '+esp+' en un colegio público de Andalucía (LOMLOE). Redacta el informe del TRIMESTRE '+trim+' para CADA UNO de los '+ids.length+' alumnos de la lista.\n\n'+req+
+                '\n\nNORMAS:\n- Usa solo los datos que te doy. No añadas nada que no esté en ellos.\n- Refiérete al alumno o alumna como «el alumno» o «la alumna» (o por sus siglas), nunca inventes un nombre.\n- Texto corrido, sin títulos, sin listas, sin negritas ni asteriscos.\n- Empieza CADA informe con una línea exactamente así: ===ALUMNO: SIGLAS=== (con las siglas tal cual) y debajo el texto.\n- No escribas nada antes del primer bloque ni después del último.\n\nDATOS:'+datos;
+        }
+        function loteCopiarPrompt(dest){
+            const tipo=document.getElementById('loteTipo').value,trim=parseInt(document.getElementById('loteTrim').value);
+            const prompt=loteBuildPrompt(tipo,trim); if(!prompt){toast('No hay alumnos','error');return;}
+            const url=dest==='claude'?'https://claude.ai/new':'https://gemini.google.com/';
+            const ir=()=>{toast('Prompt copiado 📋 — abriendo '+(dest==='claude'?'Claude':'Gemini')+'…','success');setTimeout(()=>window.open(url,'_blank'),300);};
+            clipIA(prompt).then(ir).catch(()=>{const ta=document.createElement('textarea');ta.value=prompt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);ir();});
+        }
+        function loteDistribuir(){
+            const tipo=document.getElementById('loteTipo').value,trim=parseInt(document.getElementById('loteTrim').value);
+            const raw=desanonIA(document.getElementById('loteRespuesta').value||'');
+            if(!raw.trim()){toast('Pega primero la respuesta de la IA','error');return;}
+            const re=/===\s*ALUMNO:\s*([^=\n]+?)\s*===[^\n]*\n([\s\S]*?)(?====\s*ALUMNO:|$)/g;let m,n=0;
+            while((m=re.exec(raw))!==null){
+                const sig=m[1].replace(/\*/g,'').trim().toUpperCase(),txt=m[2].replace(/\*\*/g,'').trim();
+                const id=Object.keys(alumnos).find(k=>(alumnos[k].siglas||'').toUpperCase()===sig);
+                if(id&&txt){db.ref(PA+'/'+id+'/informesIA/'+tipo+'/T'+trim).set(txt);const a=alumnos[id];a.informesIA=a.informesIA||{};a.informesIA[tipo]=a.informesIA[tipo]||{};a.informesIA[tipo]['T'+trim]=txt;n++;}
+            }
+            loteRender();
+            if(n)toast(n+' informes distribuidos ✓','success');else toast('No se encontraron bloques ===ALUMNO: ...===','error');
+        }
+        async function _loteLogo(){
+            if(_loteLogo.c)return _loteLogo.c;
+            const im=new Image();im.src=_LOGO_B64;await im.decode().catch(()=>{});
+            _loteLogo.c={src:_LOGO_B64,r:im.naturalWidth?im.naturalHeight/im.naturalWidth:42/567};return _loteLogo.c;
+        }
+        function _lotePdf(a,tipo,trim,logo){
+            const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+            const M=20,WD=210-2*M,AZ=[26,95,74];let y=12;
+            const al=(typeof esPerfilAL==='function'&&esPerfilAL()),esp=al?'AL':'PT';
+            const salto=h=>{if(y+h>282){doc.addPage();y=20;}};
+            const parr=(t,size,style,col,gap)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);doc.setTextColor(...(col||[30,30,30]));
+                doc.splitTextToSize(t,WD).forEach(l=>{salto(size*.45);doc.text(l,M,y);y+=size*.45;});y+=gap||0;};
+            try{doc.addImage(logo.src,'JPEG',M,y,WD,WD*logo.r);y+=WD*logo.r+8;}catch(e){y+=4;}
+            const tit={pt:'INFORME DE '+esp+' — TRIMESTRE '+trim,familia:'INFORME PARA LA FAMILIA — TRIMESTRE '+trim,tutor:'INFORME PARA EL TUTOR/A — TRIMESTRE '+trim}[tipo];
+            parr(tit,15,'bold',AZ,1);
+            parr('Alumno/a: '+a.siglas+'      Curso: '+(a.curso||'—')+'      Fecha: '+new Date().toLocaleDateString('es-ES'),10,'normal',[90,90,90],2);
+            doc.setDrawColor(...AZ);doc.setLineWidth(.4);doc.line(M,y,M+WD,y);y+=7;
+            if(tipo==='pt'){
+                const d=_loteDatos(a,trim),tot=d.C.length+d.P.length+d.NC.length,pc=tot?Math.round(d.C.length/tot*100):0;
+                parr('Resumen: '+d.C.length+' conseguidos ('+pc+'%) · '+d.P.length+' en proceso · '+d.NC.length+' no conseguidos · '+d.aus+' ausencias',10.5,'bold',[40,40,40],3);
+                if(d.crit.length){parr('Criterios de evaluación',12,'bold',AZ,1);d.crit.forEach(c=>parr('• '+c.label+': '+c.pct+'%',10,'normal',null,0));y+=3;}
+                if(d.bloq.length){parr('A reforzar',12,'bold',[185,28,28],1);d.bloq.forEach(b=>parr('• ['+b.estado+'] '+b.programa+' '+b.objetivo+': '+b.indicador,10,'normal',null,0));y+=3;}
+                const lista=(t,arr,col)=>{parr(t+' ('+arr.length+')',12,'bold',col,1);if(!arr.length)parr('Ninguno',10,'italic',[120,120,120],0);arr.forEach(x=>parr('• '+x.programa+' '+x.objetivo+': '+x.indicador,10,'normal',null,0));y+=3;};
+                lista('Conseguidos',d.C,[22,101,52]);lista('En proceso',d.P,[29,78,216]);if(d.NC.length)lista('No conseguidos',d.NC,[185,28,28]);
+            }else{
+                const t=_loteTextoIA(a,tipo,trim);
+                t.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean).forEach(pr=>parr(pr,11,'normal',null,3));
+            }
+            salto(25);y+=12;
+            parr('Fdo.: ______________________________',10.5,'normal',null,1);
+            parr('Maestro/a de '+(al?'Audición y Lenguaje':'Pedagogía Terapéutica'),9.5,'normal',[90,90,90],0);
+            return doc.output('blob');
+        }
+        async function loteDescargar(){
+            const tipo=document.getElementById('loteTipo').value,trim=parseInt(document.getElementById('loteTrim').value);
+            let ids=_loteIds(); if(!ids.length){toast('No hay alumnos','error');return;}
+            if(tipo!=='pt'){
+                const sin=ids.filter(id=>!_loteTextoIA(alumnos[id],tipo,trim));
+                ids=ids.filter(id=>_loteTextoIA(alumnos[id],tipo,trim));
+                if(!ids.length){toast('Primero haz los pasos 1 y 2: aún no hay informes redactados','error');return;}
+                if(sin.length)toast('Sin informe todavía: '+sin.map(id=>alumnos[id].siglas).join(', ')+'. Se descargan los demás.','info');
+            }
+            const b=document.getElementById('loteBtnPdf'),orig=b.innerHTML;b.disabled=true;b.innerHTML='⏳ Preparando PDF…';
+            try{
+                await _cargarLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+                await _cargarLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);
+                const logo=await _loteLogo(),zip=new JSZip(),usados={};
+                const nomTipo={pt:'Informe '+((typeof esPerfilAL==='function'&&esPerfilAL())?'AL':'PT'),familia:'Informe familia',tutor:'Informe tutor'}[tipo];
+                ids.forEach(id=>{const a=alumnos[id];let base=(nomTipo+' T'+trim+' - '+a.siglas+' '+(a.curso||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim();
+                    if(usados[base])base+=' ('+(++usados[base])+')';else usados[base]=1;zip.file(base+'.pdf',_lotePdf(a,tipo,trim,logo));});
+                const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),ln=document.createElement('a');
+                ln.href=url;ln.download=nomTipo+' T'+trim+' - todos los alumnos.zip';document.body.appendChild(ln);ln.click();ln.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+                toast('✅ '+ids.length+' PDF descargados (uno por alumno)','success');
+            }catch(e){console.error(e);toast('No se pudieron crear los PDF. Comprueba la conexión.','error');}
+            b.disabled=false;b.innerHTML=orig;
+        }
+        // ══ FIN INFORMES DE TODOS ═════════════════════════════════════
+
 
         // Copia todos los indicadores de un bloque, uno por línea, sin números ni iconos.
         // Pensado para el marcador «Pegar en Séneca», que reparte cada línea en una casilla.
@@ -7207,7 +7354,7 @@ ${instrucciones}
                 prompt='Informe para el TUTOR/A sobre alumno con necesidades educativas especiales.\n\n'+datosBase+'\n\nREQUISITOS:\n- Lenguaje técnico-pedagógico\n- Resumen de objetivos trabajados y grado de consecución\n- Orientaciones para la coordinación en el aula ordinaria\n- Propuestas de adaptación metodológica\n- Recomendaciones para reforzar en clase\n- 3-4 párrafos\n\nEscribe el informe de coordinación con el tutor/a.';
             }
             
-            clipIA(prompt).then(()=>{toast('Copiado para ChatGPT','success');window.open('https://chat.openai.com/','_blank');});
+            clipIA(prompt).then(()=>{toast('Copiado — abriendo Gemini…','success');window.open('https://gemini.google.com/','_blank');});
         }
         function imprimirInforme(){
             if(!informeData) return;
@@ -7468,8 +7615,8 @@ body{font-family:Arial,sans-serif;font-size:10px;color:#222}
             const prompt = 'Eres un especialista en Pedagogía Terapéutica. Redacta un informe de seguimiento breve y profesional para cada alumno indicado, basándote SOLO en los indicadores conseguidos. Para cada alumno: 2-3 párrafos con valoración positiva de los logros, progreso observado y orientaciones breves. Usa lenguaje técnico pero claro. Período: ' + periodoTexto + '.\n\n' + bloques.join('\n\n---\n\n');
 
             clipIA(prompt).then(() => {
-                toast('Prompt copiado (' + ids.length + ' alumnos) — abre ChatGPT', 'success');
-                window.open('https://chat.openai.com/', '_blank');
+                toast('Prompt copiado (' + ids.length + ' alumnos) — abriendo Gemini…', 'success');
+                window.open('https://gemini.google.com/', '_blank');
             });
         }
 
@@ -11490,7 +11637,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-11-18-demo', K='novedades-gestorpt', ITEMS=["🧪 <b>Modo demostración:</b> en la pantalla de acceso hay un botón para ver la app con alumnado inventado y una guía que explica cada apartado. Sirve para enseñarla a otros centros; no toca tus datos."];
+  var ID='2026-12-11-lote', K='novedades-gestorpt', ITEMS=["📦 <b>Informes de todos de una vez:</b> en Informes hay un botón nuevo que descarga un PDF por alumno (Informe PT, para las familias o para el tutor/a). Los botones de IA abren ahora Gemini."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
