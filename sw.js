@@ -6,7 +6,7 @@
 //  · HTML: network-first (para no servir lógica vieja).
 //  · Resto: stale-while-revalidate.
 
-const VERSION     = 'v11-b2612111800';
+const VERSION     = 'v12-b2612111900';
 const CACHE_SHELL = 'gestor-pe-shell-' + VERSION;
 const CACHE_LIBS  = 'gestor-pe-libs-'  + VERSION;
 const CACHES_OK   = [CACHE_SHELL, CACHE_LIBS];

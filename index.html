@@ -7154,6 +7154,18 @@ ${instrucciones}
             let crit=[],bloq=[];try{crit=getCriteriosResumen(a,trim)||[];bloq=getIndicadoresBloqueantes(a,trim,3)||[];}catch(e){}
             return{C,P,NC,aus,crit,bloq};
         }
+        // Asistencia en palabras (sin números: alguna ausencia puede no estar anotada)
+        function asistenciaTexto(a,trim){
+            let aus=0;try{const st=calcStats(a);aus=st.porTrim[trim]?st.porTrim[trim].aus:0;}catch(e){}
+            const ses=MESES.filter(m=>m.trim===trim).reduce((t,m)=>t+m.semanas,0)*((a.diasSesion||[1,3,4]).length||1);
+            const pct=ses?aus/ses:0;
+            return pct<=0.06?'buena asistencia':pct<=0.15?'asistencia regular, con algunas ausencias':'bastantes ausencias, que han dificultado la continuidad del trabajo';
+        }
+        function loteCopiarTexto(id){
+            const tipo=document.getElementById('loteTipo').value,trim=parseInt(document.getElementById('loteTrim').value);
+            const t=_loteTextoIA(alumnos[id],tipo,trim);if(!t)return;
+            navigator.clipboard.writeText(t).then(()=>toast('Texto de '+alumnos[id].siglas+' copiado 📋','success')).catch(()=>toast('No se pudo copiar','error'));
+        }
         function _loteTextoIA(a,tipo,trim){return (a.informesIA&&a.informesIA[tipo]&&a.informesIA[tipo]['T'+trim])||'';}
         function loteRender(){
             const tipo=document.getElementById('loteTipo')?.value; if(!tipo)return;
@@ -7161,7 +7173,7 @@ ${instrucciones}
             document.getElementById('loteIA').style.display=tipo==='pt'?'none':'block';
             if(tipo==='pt')return;
             document.getElementById('loteEstado').innerHTML=_loteIds().map(id=>{const a=alumnos[id],ok=!!_loteTextoIA(a,tipo,trim);
-                return '<span style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:12px;background:'+(ok?'#dcfce7':'#f1f5f9')+';color:'+(ok?'#166534':'#64748b')+'">'+(ok?'✓ ':'— ')+a.siglas+'</span>';}).join('');
+                return '<span '+(ok?'onclick="loteCopiarTexto(\''+id+'\')" title="Copiar el texto de este alumno" ':'')+'style="font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:12px;'+(ok?'cursor:pointer;':'')+'background:'+(ok?'#dcfce7':'#f1f5f9')+';color:'+(ok?'#166534':'#64748b')+'">'+(ok?'📋 ':'— ')+a.siglas+'</span>';}).join('')+(_loteIds().some(id=>_loteTextoIA(alumnos[id],tipo,trim))?'<span style="font-size:.7rem;color:var(--text-light);align-self:center">Pulsa un alumno para copiar su texto</span>':'');
         }
         function loteBuildPrompt(tipo,trim){
             const ids=_loteIds(); if(!ids.length)return null;
@@ -7170,14 +7182,14 @@ ${instrucciones}
             let datos='';
             ids.forEach(id=>{const a=alumnos[id],d=_loteDatos(a,trim),f=x=>x.programa+': '+x.indicador;
                 const progs=[...new Set([...d.C,...d.P,...d.NC].map(x=>x.programa))];
-                datos+='\n---\nALUMNO: '+a.siglas+' | Curso: '+(a.curso||'')+'\nPROGRAMAS TRABAJADOS: '+(progs.join(', ')||'—')+'\nCONSEGUIDOS ('+d.C.length+'): '+(d.C.slice(0,20).map(f).join('; ')||'ninguno')+'\nEN PROCESO ('+d.P.length+'): '+(d.P.slice(0,20).map(f).join('; ')||'ninguno')+'\nNO CONSEGUIDOS ('+d.NC.length+'): '+(d.NC.slice(0,20).map(f).join('; ')||'ninguno')+'\nAUSENCIAS: '+d.aus+'\n';});
+                datos+='\n---\nALUMNO: '+a.siglas+' | Curso: '+(a.curso||'')+'\nPROGRAMAS TRABAJADOS: '+(progs.join(', ')||'—')+'\nCONSEGUIDOS ('+d.C.length+'): '+(d.C.slice(0,20).map(f).join('; ')||'ninguno')+'\nEN PROCESO ('+d.P.length+'): '+(d.P.slice(0,20).map(f).join('; ')||'ninguno')+'\nNO CONSEGUIDOS ('+d.NC.length+'): '+(d.NC.slice(0,20).map(f).join('; ')||'ninguno')+'\nASISTENCIA: '+asistenciaTexto(a,trim)+'\n';});
             const destino=tipo==='familia'
-                ?'a la FAMILIA. Tono cercano y cálido, pero cuidado y elegante. Sin tecnicismos: si aparece un término técnico, explícalo con palabras sencillas.'
-                :'al TUTOR o la TUTORA. Tono profesional, claro y cercano, con vocabulario pedagógico preciso.';
-            return 'Eres especialista en '+esp+' en un colegio público de Andalucía (LOMLOE). Redacta el informe del TRIMESTRE '+trim+' para CADA UNO de los '+ids.length+' alumnos de la lista. El informe va dirigido '+destino+
-                '\n\nOBJETIVO DEL INFORME: dejar constancia por escrito de lo que se ha trabajado con el alumno o la alumna en el aula de '+(al?'AL':'PT')+' este trimestre, lo que ha conseguido, lo que está en proceso y lo que todavía no ha conseguido. NO es un informe de orientaciones: no des pautas ni propuestas para el aula ordinaria ni para casa (como mucho, una frase al final).'+
-                '\n\nESTRUCTURA OBLIGATORIA de cada informe (respeta exactamente estas etiquetas, cada una en su propia línea y el texto debajo):\n===ALUMNO: SIGLAS===\n[PRESENTACIÓN]\n1 o 2 frases que presenten el trimestre del alumno o la alumna.\n[LO QUE HEMOS TRABAJADO]\nUn párrafo con los programas y contenidos trabajados.\n[LO QUE HA CONSEGUIDO]\nUn párrafo que ponga en valor los logros, concretando cuáles.\n[LO QUE ESTÁ EN PROCESO]\nUn párrafo con lo que está avanzando pero aún no domina.\n[LO QUE AÚN NO HA CONSEGUIDO]\nUn párrafo con lo no conseguido, en positivo y sin dramatizar. Si no hay nada, dilo en una frase.\n[VALORACIÓN]\n2 o 3 frases de cierre con una valoración global de su evolución.'+
-                '\n\nNORMAS:\n- Usa solo los datos que te doy. No añadas nada que no esté en ellos.\n- Refiérete al alumno o alumna por sus siglas o como «el alumno»/«la alumna», nunca inventes un nombre.\n- Redacta en prosa, sin viñetas, sin negritas ni asteriscos ni almohadillas.\n- No escribas nada antes del primer bloque ni después del último.\n\nDATOS:'+datos;
+                ?'a la FAMILIA. Tono cercano y amable, pero profesional y cuidado. Sin tecnicismos.'
+                :'al TUTOR o la TUTORA, que lo copiará tal cual en las OBSERVACIONES del boletín de notas para la familia. Lenguaje profesional, claro y cercano, sin tecnicismos innecesarios.';
+            return 'Eres especialista en '+esp+' en un colegio público de Andalucía (LOMLOE). Redacta el informe del TRIMESTRE '+trim+' para CADA UNO de los '+ids.length+' alumnos de la lista. El texto va dirigido '+destino+
+                '\n\nCONTENIDO: deja constancia de lo que se ha trabajado con el alumno o la alumna en el aula de '+(al?'AL':'PT')+' este trimestre, lo que ha conseguido, lo que está en proceso y lo que todavía no ha conseguido, y termina con una breve valoración de su evolución. Menciona la asistencia solo de forma general (por ejemplo «ha tenido buena asistencia» o «las ausencias han dificultado…»), NUNCA con números. No des pautas para el aula ordinaria ni para casa.'+
+                '\n\nFORMATO: una redacción limpia y continua, lista para copiar y pegar: 1 o 2 párrafos (entre 120 y 180 palabras). Sin títulos, sin apartados, sin viñetas, sin negritas, sin asteriscos ni almohadillas.'+
+                '\n\nNORMAS:\n- Usa solo los datos que te doy. No añadas nada que no esté en ellos.\n- Refiérete al alumno o alumna por sus siglas o como «el alumno»/«la alumna», nunca inventes un nombre.\n- Empieza CADA informe con una línea exactamente así: ===ALUMNO: SIGLAS=== y debajo el texto.\n- No escribas nada antes del primer bloque ni después del último.\n\nDATOS:'+datos;
         }
         function loteCopiarPrompt(dest){
             const tipo=document.getElementById('loteTipo').value,trim=parseInt(document.getElementById('loteTrim').value);
@@ -7235,7 +7247,7 @@ ${instrucciones}
                 const tw=(WD-9)/4;tarj.forEach(([k,v,c],i)=>{const x=M+i*(tw+3);doc.setFillColor(...c);doc.roundedRect(x,y,tw,16,2,2,'F');
                     doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(v),x+tw/2,y+8,{align:'center'});
                     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(k,x+tw/2,y+13,{align:'center'});});
-                y+=21;if(d.aus){texto('Ausencias en el trimestre: '+d.aus,9,'italic',GRIS);y+=1;}
+                y+=21;texto('Asistencia: '+asistenciaTexto(a,trim)+'.',9.5,'italic',GRIS);y+=1;
                 const lista=(t,arr,col)=>{if(!arr.length)return;seccion(t+' ('+arr.length+')',col);arr.forEach(x=>texto('•  '+x.programa+' — '+x.indicador,9.8,'normal',null,M+3,WD-3));y+=1;};
                 if(d.crit.length){seccion('Criterios de evaluación',C_TRAB);d.crit.forEach(c=>texto('•  '+c.label+': '+c.pct+'% conseguido',9.8,'normal',null,M+3,WD-3));y+=1;}
                 lista('Lo que ha conseguido',d.C,C_OK);lista('Lo que está en proceso',d.P,C_PRO);lista('Lo que aún no ha conseguido',d.NC,C_NO);
@@ -7378,14 +7390,14 @@ ${instrucciones}
             
             let prompt='';
             const periodoTexto=periodo==='mensual'?'MES: '+MESES[document.getElementById('informeMes').value].nombre:'TRIMESTRE: '+trim;
-            const datosBase='ALUMNO: '+a.siglas+' ('+a.curso+')\n'+periodoTexto+'\n\nCONSEGUIDOS ('+conseguidos.length+'):\n'+(conseguidos.slice(0,10).join('\n')||'Ninguno')+'\n\nEN PROCESO ('+proceso.length+'):\n'+(proceso.slice(0,10).join('\n')||'Ninguno')+'\n\nNO CONSEGUIDOS ('+noConseguidos.length+'):\n'+(noConseguidos.slice(0,10).join('\n')||'Ninguno')+'\n\nAUSENCIAS: '+(st.porTrim[trim]?st.porTrim[trim].aus:0);
+            const datosBase='ALUMNO: '+a.siglas+' ('+a.curso+')\n'+periodoTexto+'\n\nCONSEGUIDOS ('+conseguidos.length+'):\n'+(conseguidos.slice(0,10).join('\n')||'Ninguno')+'\n\nEN PROCESO ('+proceso.length+'):\n'+(proceso.slice(0,10).join('\n')||'Ninguno')+'\n\nNO CONSEGUIDOS ('+noConseguidos.length+'):\n'+(noConseguidos.slice(0,10).join('\n')||'Ninguno')+'\n\nASISTENCIA: '+asistenciaTexto(a,trim);
             
             if(tipo==='pt'){
                 prompt='Valoración PT para informe.\n\n'+datosBase+'\n\nEscribe 2-3 párrafos profesionales para el informe de PT.';
             }else if(tipo==='familia'){
-                prompt='Informe trimestral para la FAMILIA.\n\n'+datosBase+'\n\nOBJETIVO: dejar constancia de lo que se ha trabajado, lo conseguido, lo que está en proceso y lo no conseguido. No des pautas para casa (como mucho, una frase al final).\n\nESTRUCTURA (con estos apartados como títulos): Presentación · Lo que hemos trabajado · Lo que ha conseguido · Lo que está en proceso · Lo que aún no ha conseguido · Valoración.\n\nTono cercano y cálido, pero elegante, sin tecnicismos. Prosa clara, sin viñetas.';
+                prompt='Informe trimestral para la FAMILIA.\n\n'+datosBase+'\n\nDeja constancia de lo trabajado, lo conseguido, lo que está en proceso y lo que aún no ha conseguido, con una breve valoración final. La asistencia, solo en términos generales y nunca con números. Sin pautas para casa.\n\nFORMATO: redacción limpia y continua de 1 o 2 párrafos (120-180 palabras), tono cercano y profesional, sin títulos, apartados, viñetas ni asteriscos.';
             }else if(tipo==='tutor'){
-                prompt='Informe trimestral para el TUTOR/A.\n\n'+datosBase+'\n\nOBJETIVO: dejar constancia por escrito de lo que se ha trabajado en el aula de apoyo, lo conseguido, lo que está en proceso y lo no conseguido. No es un informe de orientaciones para el aula ordinaria (como mucho, una frase al final).\n\nESTRUCTURA (con estos apartados como títulos): Presentación · Lo que hemos trabajado · Lo que ha conseguido · Lo que está en proceso · Lo que aún no ha conseguido · Valoración.\n\nTono profesional, claro y cercano, elegante. Prosa, sin viñetas.';
+                prompt='Informe trimestral para el TUTOR/A, que lo copiará tal cual en las observaciones del boletín de notas para la familia.\n\n'+datosBase+'\n\nDeja constancia de lo trabajado en el aula de apoyo, lo conseguido, lo que está en proceso y lo que aún no ha conseguido, con una breve valoración final. La asistencia, solo en términos generales y nunca con números. Sin pautas para el aula ordinaria.\n\nFORMATO: redacción limpia y continua de 1 o 2 párrafos (120-180 palabras), lenguaje profesional, claro y cercano, sin títulos, apartados, viñetas ni asteriscos.';
             }
             
             clipIA(prompt).then(()=>{toast('Copiado — abriendo Gemini…','success');window.open('https://gemini.google.com/','_blank');});
@@ -11671,7 +11683,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-11-lote2', K='novedades-gestorpt', ITEMS=["📄 <b>Informes renovados:</b> los informes para familias y tutores se centran en lo trabajado, lo conseguido y lo no conseguido, con un diseño más claro. Nuevos logos institucionales."];
+  var ID='2026-12-11-lote3', K='novedades-gestorpt', ITEMS=["📝 <b>Informes para familias y tutores:</b> ahora salen como un texto limpio y profesional, listo para copiar en las observaciones del boletín. La asistencia se indica en palabras, sin números."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
