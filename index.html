@@ -672,11 +672,11 @@
                         <button class="btn btn-primary" onclick="seguimientoDistribuir()">🔀 Distribuir en los alumnos</button>
                         <style>
                         .btn-brillo{position:relative;overflow:hidden;border:0;color:#fff;font-weight:800;padding:11px 20px;border-radius:12px;cursor:pointer;
-                          background:linear-gradient(135deg,#ff9a1f 0%,#ff6a00 55%,#f97316 100%);box-shadow:0 6px 18px rgba(249,115,22,.45);animation:latido 2.4s ease-in-out infinite}
-                        .btn-brillo::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:brillo 2.8s ease-in-out infinite}
+                          background:linear-gradient(135deg,#ff9a1f 0%,#ff6a00 55%,#f97316 100%);box-shadow:0 6px 18px rgba(249,115,22,.45);animation:latido 4s ease-in-out infinite}
+                        .btn-brillo::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:brillo 9s ease-in-out infinite}
                         .btn-brillo:hover{filter:brightness(1.08);transform:translateY(-1px)}
                         .btn-brillo:disabled{opacity:.7;animation:none}
-                        @keyframes brillo{0%{left:-60%}60%,100%{left:130%}}
+                        @keyframes brillo{0%{left:-60%}15%,100%{left:130%}}
                         @keyframes latido{0%,100%{box-shadow:0 6px 18px rgba(249,115,22,.45)}50%{box-shadow:0 6px 26px rgba(249,115,22,.75)}}
                         @media (prefers-reduced-motion:reduce){.btn-brillo,.btn-brillo::after{animation:none}}
                         </style>
@@ -7360,8 +7360,6 @@ ${instrucciones}
                         // Cabecera del alumno
                         doc.setFillColor(241,247,244);doc.setDrawColor(200,224,214);doc.roundedRect(M,y,WD,9,2,2,'FD');
                         doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...VERDE);doc.text(a.siglas,M+4,y+6);
-                        doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GRIS);
-                        doc.text(d.nC+' conseguidos · '+d.nP+' en proceso · '+d.nNC+' no conseguidos · '+asistenciaTexto(a,trim).split(',')[0],M+WD-4,y+6,{align:'right'});
                         y+=14;
                         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(35,40,50);
                         lineas.forEach(l=>{if(y>282){cabecera(curso,true);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(35,40,50);}doc.text(l,M+4,y);y+=4.6;});
@@ -11759,7 +11757,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-11-segcursos2', K='novedades-gestorpt', ITEMS=["📄 <b>Seguimiento por cursos:</b> el botón naranja de Seguimiento descarga el PDF ordenado por cursos (cada curso en su hoja) para las sesiones de evaluación."];
+  var ID='2026-12-11-segcursos3', K='novedades-gestorpt', ITEMS=["📄 <b>PDF por cursos:</b> en el encabezado de cada alumno ya solo aparecen sus siglas, sin el resumen de conseguidos."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
