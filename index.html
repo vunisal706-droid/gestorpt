@@ -670,6 +670,7 @@
                     <textarea class="form-textarea" id="seguimientoRespuestaIA" rows="6" style="font-size:.8rem;font-family:monospace" placeholder="Pega aquí la respuesta completa de la IA. Formato esperado:&#10;===ALUMNO: XXX===&#10;Texto del resumen...&#10;===ALUMNO: YYY===&#10;Texto del resumen..."></textarea>
                     <div style="margin-top:8px">
                         <button class="btn btn-primary" onclick="seguimientoDistribuir()">🔀 Distribuir en los alumnos</button>
+                        <button class="btn btn-secondary" id="segBtnPdfCursos" onclick="seguimientoPdfCursos()" style="background:#f59e0b;border-color:#f59e0b;color:#fff">📄 PDF por cursos (sesión de evaluación)</button>
                     </div>
                 </div>
                 <!-- Panel de alumnos -->
@@ -7299,6 +7300,54 @@ ${instrucciones}
             b.disabled=false;b.innerHTML=orig;
         }
         // ══ FIN INFORMES DE TODOS ═════════════════════════════════════
+        // ══ PDF DEL SEGUIMIENTO POR CURSOS (sesiones de evaluación) ══════
+        function _ordenCurso(c){c=(c||'').toLowerCase();const n=parseInt((c.match(/\d+/)||[99])[0]);
+            if(/infantil|años|anos/.test(c))return n;if(/tea/.test(c))return 50;return 10+n;}
+        async function seguimientoPdfCursos(){
+            const trim=parseInt(document.getElementById('seguimientoTrim').value);
+            const ids=Object.keys(alumnos).filter(id=>alumnos[id].seguimientoTrimestral&&alumnos[id].seguimientoTrimestral['T'+trim]);
+            if(!ids.length){toast('Primero distribuye la respuesta de la IA en los alumnos','error');return;}
+            const b=document.getElementById('segBtnPdfCursos'),orig=b.innerHTML;b.disabled=true;b.innerHTML='⏳ Preparando PDF…';
+            try{
+                await _cargarLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+                const logo=await _loteLogo(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+                const al=(typeof esPerfilAL==='function'&&esPerfilAL());
+                const M=16,WD=210-2*M,VERDE=[26,95,74],GRIS=[100,110,125];let y=0,pag=0;
+                const cursos={};ids.forEach(id=>{const c=alumnos[id].curso||'Sin curso';(cursos[c]=cursos[c]||[]).push(id);});
+                const orden=Object.keys(cursos).sort((x,z)=>_ordenCurso(x)-_ordenCurso(z)||x.localeCompare(z,'es'));
+                const pie=()=>{doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text('Seguimiento '+(al?'AL':'PT')+' · Trimestre '+trim+' · CEIP Capitulaciones',M,290);doc.text('Página '+doc.getNumberOfPages(),210-M,290,{align:'right'});};
+                const cabecera=(curso,cont)=>{
+                    if(pag++){pie();doc.addPage();}y=10;
+                    try{const h=WD*logo.r;doc.addImage(logo.src,'JPEG',M,y,WD,h);y+=h+5;}catch(e){y+=4;}
+                    doc.setFillColor(...VERDE);doc.roundedRect(M,y,WD,13,3,3,'F');
+                    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(255,255,255);doc.text(curso+(cont?' (cont.)':''),M+5,y+8.6);
+                    doc.setFontSize(9);doc.text('SEGUIMIENTO '+(al?'AL':'PT')+' · TRIMESTRE '+trim,M+WD-5,y+8.6,{align:'right'});y+=19;
+                };
+                orden.forEach(curso=>{
+                    cabecera(curso,false);
+                    cursos[curso].sort((x,z)=>(alumnos[x].siglas||'').localeCompare(alumnos[z].siglas||'','es')).forEach(id=>{
+                        const a=alumnos[id],d=_segDatosAlumno(id,trim),txt=a.seguimientoTrimestral['T'+trim].replace(/\*\*/g,'');
+                        doc.setFont('helvetica','normal');doc.setFontSize(10);
+                        const lineas=doc.splitTextToSize(txt,WD-8),alto=lineas.length*4.6+16;
+                        if(y+Math.min(alto,60)>280)cabecera(curso,true);
+                        // Cabecera del alumno
+                        doc.setFillColor(241,247,244);doc.setDrawColor(200,224,214);doc.roundedRect(M,y,WD,9,2,2,'FD');
+                        doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...VERDE);doc.text(a.siglas,M+4,y+6);
+                        doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GRIS);
+                        doc.text(d.nC+' conseguidos · '+d.nP+' en proceso · '+d.nNC+' no conseguidos · '+asistenciaTexto(a,trim).split(',')[0],M+WD-4,y+6,{align:'right'});
+                        y+=14;
+                        doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(35,40,50);
+                        lineas.forEach(l=>{if(y>282){cabecera(curso,true);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(35,40,50);}doc.text(l,M+4,y);y+=4.6;});
+                        y+=6;
+                    });
+                });
+                pie();
+                doc.save('Seguimiento '+(al?'AL':'PT')+' T'+trim+' por cursos.pdf');
+                toast('✅ PDF por cursos descargado','success');
+            }catch(e){console.error(e);toast('No se pudo crear el PDF. Comprueba la conexión.','error');}
+            b.disabled=false;b.innerHTML=orig;
+        }
+
 
 
         // Copia todos los indicadores de un bloque, uno por línea, sin números ni iconos.
@@ -11683,7 +11732,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-11-lote3', K='novedades-gestorpt', ITEMS=["📝 <b>Informes para familias y tutores:</b> ahora salen como un texto limpio y profesional, listo para copiar en las observaciones del boletín. La asistencia se indica en palabras, sin números."];
+  var ID='2026-12-11-segcursos', K='novedades-gestorpt', ITEMS=["📄 <b>Seguimiento por cursos:</b> después de distribuir, el botón «PDF por cursos» descarga el seguimiento ordenado por cursos, cada curso en su hoja, para llevarlo a las sesiones de evaluación."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
