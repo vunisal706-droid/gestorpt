@@ -6790,82 +6790,99 @@ ${instruccionesFormato}`;
             return 'NI';
         }
         function datosValoracionSeneca(T){
-            const a=alumnos[alumnoActual]; const pares=[]; let nInd=0;
+            // Por programa → objetivo → indicadores, tal como salen en Séneca
+            const a=alumnos[alumnoActual]; const progs=[]; let nInd=0;
             const rango={NI:0,EP:1,C:2};
-            const mapa={}; // texto → mejor estado
-            const poner=(t,e)=>{ if(!t) return; if(!(t in mapa)||rango[e]>rango[mapa[t]]) mapa[t]=e; };
             Object.keys(a.programas||{}).forEach(pId=>{
-                const p=a.programas[pId], objs=p.objetivos||[];
+                const p=a.programas[pId], objs=p.objetivos||[], info=AREAS[p.tipo]||{nombre:p.tipo||''};
                 const porTexto={};
                 objs.forEach((o,oi)=>(o.indicadores||[]).forEach((ind,ii)=>{
                     const e=_estadoIndicador(a,pId,oi,ii,T);
                     if(!(ind in porTexto)||rango[e]>rango[porTexto[ind]]) porTexto[ind]=e;
                 }));
-                // Objetivos tal como van a Séneca (agrupados en PT; por bloque en AL)
-                let grupos;
+                let grupos, nombres;
                 if(p.tipo==='al'){
                     const B=p.alBloques||{};
                     grupos=Object.keys(B).filter(b=>(B[b].inds||[]).length).map(b=>({descripcion:B[b].obj,indicadores:(B[b].inds||[]).map(x=>x.t).filter(Boolean)}));
-                } else grupos=agruparObjetivos(objs);
+                    nombres=['PROGRAMA ESPECÍFICO DE AUDICIÓN Y LENGUAJE'];
+                } else {
+                    grupos=agruparObjetivos(objs);
+                    nombres=[info.seneca||'', 'PROGRAMA ESPECÍFICO PARA EL DESARROLLO '+String(info.nombre||'').toUpperCase(), p.nombre||''].filter(Boolean);
+                }
+                const out={nombres, objs:[]};
                 grupos.forEach((g,idx)=>{
                     const orig=g.indicadores||[];
-                    const estados=orig.map(t=>porTexto[t]||'NI');
-                    orig.forEach((t,i)=>{poner(t,estados[i]); nInd++;});
-                    // Indicadores editados para Séneca: misma posición que el original
-                    const ov=_senecaOverride(pId,idx,'ind');
-                    if(ov) ov.forEach((t,i)=>{ if(i<estados.length) poner(t,estados[i]); });
-                    poner(g.descripcion,_estadoObjetivo(estados));
-                    const ovObj=_senecaOverride(pId,idx,'obj'); if(ovObj&&ovObj[0]) poner(ovObj[0],_estadoObjetivo(estados));
+                    const ov=_senecaOverride(pId,idx,'ind')||[];
+                    const inds=orig.map((t,i)=>({t:[t,ov[i]].filter(Boolean),e:porTexto[t]||'NI'}));
+                    nInd+=inds.length;
+                    out.objs.push({t:[g.descripcion],e:_estadoObjetivo(inds.map(x=>x.e)),inds});
                 });
+                progs.push(out);
             });
-            Object.keys(mapa).forEach(t=>pares.push([t,mapa[t]]));
-            return {pares,nInd};
+            return {progs,nInd};
         }
         function copiarValoracionesSeneca(btn){
             const sel=document.getElementById('valSenTrim'); const T=parseInt(sel?sel.value:evalTrim)||1;
             const d=datosValoracionSeneca(T);
-            if(!d.pares.length){toast('Este alumno no tiene indicadores','error');return;}
-            _copiarTexto(btn,'GESTORPT-VALORACION\n'+JSON.stringify(d.pares),'✓ Copiadas ('+d.nInd+')');
+            if(!d.nInd){toast('Este alumno no tiene indicadores','error');return;}
+            _copiarTexto(btn,'GESTORPT-VALORACION2\n'+JSON.stringify(d.progs),'✓ Copiadas ('+d.nInd+')');
         }
         function _marcadorValorar(){(async()=>{
-          const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9]*(objetivo|indicador|descripcion|definicion)\s*:?/,'').replace(/^[^a-z0-9]*(\d+(\.\d+)*[\.\)\-]?[^a-z0-9]*)+/,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
+          const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^[^a-z0-9]*(objetivo|indicador|descripcion|definicion)\s*:?/,'').replace(/^[^a-z0-9]*(\d+(\.\d+)*[\.\)\-]?[^a-z0-9]*)+/,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
+          const parecido=(a,b)=>{ a=norm(a); b=norm(b); if(!a||!b) return 0; if(a===b) return 3; if(a.length>10&&b.length>10&&(a.includes(b)||b.includes(a))) return 2;
+            const A=new Set(a.split(' ').filter(w=>w.length>3)), B=b.split(' ').filter(w=>w.length>3); if(!A.size||!B.length) return 0;
+            const c=B.filter(w=>A.has(w)).length/Math.max(A.size,B.length); return c>=0.6?1:0; };
+          const mejor=(texto,lista,getT)=>{ let m=null,ms=0; lista.forEach(x=>{ const s=Math.max(...getT(x).map(t=>parecido(texto,t))); if(s>ms){ms=s;m=x;} }); return m; };
           const docs=[]; const recoger=d=>{ docs.push(d); d.querySelectorAll('iframe,frame').forEach(f=>{ try{ if(f.contentDocument) recoger(f.contentDocument); }catch(e){} }); };
           recoger(document);
-          const esValor=s=>{ const o=[...s.options].map(x=>x.text.trim().toUpperCase()); return o.includes('NI')&&o.includes('EP')&&o.includes('C'); };
           const aplicar=txt=>{
-            if(!/^GESTORPT-VALORACION/.test(txt||'')){ alert('Primero pulsa «Copiar valoraciones» en Gestor PT y AL y después este favorito.'); return; }
-            let pares; try{ pares=JSON.parse(txt.replace(/^GESTORPT-VALORACION\s*/,'')); }catch(e){ alert('No se han podido leer las valoraciones copiadas.'); return; }
-            const lista=pares.map(([t,e])=>({n:norm(t),e})).filter(x=>x.n.length>2);
-            const buscar=n=>{ if(!n) return null; let r=lista.find(x=>x.n===n); if(r) return r;
-              r=lista.filter(x=>x.n.length>10&&n.length>10&&(x.n.includes(n)||n.includes(x.n))).sort((a,b)=>Math.abs(a.n.length-n.length)-Math.abs(b.n.length-n.length))[0]; return r||null; };
-            let puestos=0, nC=0, nEP=0, sinValorar=0, sinDato=[];
+            if(!/^GESTORPT-VALORACION2/.test(txt||'')){ alert(/^GESTORPT-VALORACION/.test(txt||'')?'Este favorito es de una versión anterior. Vuelve a pulsar «Copiar valoraciones» en Gestor PT y AL.':'Primero pulsa «Copiar valoraciones» en Gestor PT y AL y después este favorito.'); return; }
+            let progs; try{ progs=JSON.parse(txt.replace(/^GESTORPT-VALORACION2\s*/,'')); }catch(e){ alert('No se han podido leer las valoraciones copiadas.'); return; }
+            let nC=0,nEP=0,sinValorar=0,distintos=[],informe=[],ajenos=[];
+            const poner=(s,e,d)=>{
+              if(!s) return;
+              if(e!=='C'&&e!=='EP'){ sinValorar++; return; }
+              if(s.value!==e){ s.value=e; ['input','change'].forEach(v=>s.dispatchEvent(new Event(v,{bubbles:true}))); try{ const jq=d.defaultView.jQuery; if(jq) jq(s).trigger('change'); }catch(err){} }
+              s.style.setProperty('outline','3px solid #16a34a','important'); s.style.setProperty('background-color','#dcfce7','important');
+              if(e==='C') nC++; else nEP++;
+            };
             docs.forEach(d=>{
-              const sels=[...d.querySelectorAll('select')].filter(s=>s.offsetParent&&esValor(s));
-              sels.forEach(s=>{
-                // Subir por la fila hasta encontrar el texto de ese indicador u objetivo (sin abarcar otras filas)
-                let el=s, texto='';
-                for(let k=0;k<8&&el.parentElement;k++){
-                  const p=el.parentElement;
-                  if([...p.querySelectorAll('select')].filter(esValor).length>1) break;
-                  el=p;
-                  const campos=[...el.querySelectorAll('textarea,input[type=text],input:not([type])')];
-                  const desc=campos.map(c=>c.value).filter(v=>/[a-záéíóúñ]{3}/i.test(v));
-                  if(desc.length){ texto=desc[0]; break; }
-                  const t=[...el.childNodes].map(n=>n===s?'':(n.textContent||'')).join(' ');
-                  if(/[a-záéíóúñ]{4}/i.test(t)){ texto=t; break; }
-                }
-                const r=buscar(norm(texto));
-                if(!r){ if(texto) sinDato.push(texto.trim().slice(0,60)); return; }
-                // Lo que aún no está valorado en la app no se toca (no borra lo que ya hubiera en Séneca)
-                if(r.e==='NI'){ sinValorar++; return; }
-                const op=[...s.options].find(o=>o.text.trim().toUpperCase()===r.e);
-                if(!op) return;
-                if(s.value!==op.value){ s.value=op.value; ['input','change'].forEach(v=>s.dispatchEvent(new Event(v,{bubbles:true}))); try{ const jq=d.defaultView.jQuery; if(jq) jq(s).trigger('change'); }catch(e){} }
-                s.style.setProperty('outline','3px solid #16a34a','important'); s.style.setProperty('background-color','#dcfce7','important');
-                puestos++; if(r.e==='C') nC++; else nEP++;
+              // Secciones de programa (las más interiores que tienen valoración de objetivos)
+              const secs=[...d.querySelectorAll('.seccionForm-SNC')].filter(sec=>!sec.querySelector('.seccionForm-SNC')&&sec.querySelector('select[id^="C_VALOBJ_"]'));
+              secs.forEach(sec=>{
+                const lab=[...sec.querySelectorAll('label')].find(l=>/^\s*t.tulo/i.test(l.textContent));
+                const titulo=lab?(lab.parentElement.querySelector('.texto-SNC,input,textarea')||{}).textContent||'':'';
+                const objSels=[...sec.querySelectorAll('select[id^="C_VALOBJ_"]')];
+                const objsSen=objSels.map(s=>{ const fila=s.closest('.fila-SNC')||s.parentElement; const sp=fila.querySelector('.texto-SNC'); return {sel:s,texto:sp?sp.textContent:fila.textContent,k:s.id.replace('C_VALOBJ_','')}; });
+                // Programa: por el título; si no, por el que más objetivos comparte
+                let prog=progs.find(p=>p.nombres.some(n=>parecido(titulo,n)>=2));
+                if(!prog){ let ms=0; progs.forEach(p=>{ const s=objsSen.filter(o=>p.objs.some(x=>x.t.some(t=>parecido(o.texto,t)>=2))).length; if(s>ms){ms=s;prog=p;} }); if(ms<1) prog=null; }
+                if(!prog){ ajenos.push(titulo.trim()||'(sin título)'); return; }
+                informe.push(titulo.trim());
+                objsSen.forEach((o,oi)=>{
+                  let ob=mejor(o.texto,prog.objs,x=>x.t);
+                  if(!ob&&objsSen.length===prog.objs.length) ob=prog.objs[oi];
+                  const tabla=sec.querySelector('[id$="TD_ELEMENTOS_'+o.k+'"]');
+                  const filas=tabla?[...tabla.querySelectorAll('tr')].filter(tr=>tr.querySelector('select')):[];
+                  if(!ob){ distintos.push(o.texto.trim().slice(0,60)); return; }
+                  poner(o.sel,ob.e,d);
+                  filas.forEach((tr,ii)=>{
+                    const s=tr.querySelector('select'); const ta=tr.querySelector('textarea');
+                    const t=ta?ta.value||ta.textContent:tr.textContent;
+                    let x=mejor(t,ob.inds,y=>y.t);
+                    if(!x&&filas.length===ob.inds.length) x=ob.inds[ii];
+                    if(!x){ distintos.push(String(t).trim().slice(0,60)); return; }
+                    poner(s,x.e,d);
+                  });
+                });
               });
             });
-            alert('✅ Puestas: '+puestos+' (C: '+nC+' · EP: '+nEP+'), marcadas en verde.'+'\n⏸️ Sin valorar todavía en la app: '+sinValorar+' (no se tocan).'+(sinDato.length?'\n❓ Con un texto distinto al de la app: '+sinDato.length+' (no se tocan):\n- '+sinDato.slice(0,6).join('\n- '):'')+'\n\nRevisa y pulsa el botón de guardar de Séneca.');
+            if(!informe.length&&!ajenos.length){ alert('No encuentro la valoración de objetivos en esta página. Abre la «Valoración continua/final» del alumno y vuelve a pulsar el favorito.'); return; }
+            alert('✅ Puestas: '+(nC+nEP)+' (C: '+nC+' · EP: '+nEP+'), en verde.'
+              +'\n⏸️ Sin valorar todavía en la app: '+sinValorar+' (no se tocan).'
+              +(ajenos.length?'\n🚫 Programas que no están en tu app (no se tocan):\n- '+ajenos.join('\n- '):'')
+              +(distintos.length?'\n❓ Con texto distinto al de la app ('+distintos.length+'), no se tocan:\n- '+distintos.slice(0,5).join('\n- '):'')
+              +'\n\nRevisa y pulsa el botón de guardar de Séneca.');
           };
           try{ aplicar(await navigator.clipboard.readText()); }
           catch(e){
@@ -11877,7 +11894,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-12-valorar2', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca</b> mejorado: ya no toca lo que aún no has valorado, reconoce mejor los objetivos y te dice cuántas C y EP ha puesto. Vuelve a copiar el código del favorito."];
+  var ID='2026-12-12-valorar3', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca</b>: ahora reconoce cada programa (cognitivo, comunicativo…) y sus objetivos, y no toca los programas de otra maestra. Vuelve a instalar el favorito."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
