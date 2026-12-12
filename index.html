@@ -6828,7 +6828,7 @@ ${instruccionesFormato}`;
             _copiarTexto(btn,'GESTORPT-VALORACION\n'+JSON.stringify(d.pares),'✓ Copiadas ('+d.nInd+')');
         }
         function _marcadorValorar(){(async()=>{
-          const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\s*(\d+(\.\d+)*[\.\)\-]?\s*)+/,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
+          const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9]*(objetivo|indicador|descripcion|definicion)\s*:?/,'').replace(/^[^a-z0-9]*(\d+(\.\d+)*[\.\)\-]?[^a-z0-9]*)+/,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
           const docs=[]; const recoger=d=>{ docs.push(d); d.querySelectorAll('iframe,frame').forEach(f=>{ try{ if(f.contentDocument) recoger(f.contentDocument); }catch(e){} }); };
           recoger(document);
           const esValor=s=>{ const o=[...s.options].map(x=>x.text.trim().toUpperCase()); return o.includes('NI')&&o.includes('EP')&&o.includes('C'); };
@@ -6838,7 +6838,7 @@ ${instruccionesFormato}`;
             const lista=pares.map(([t,e])=>({n:norm(t),e})).filter(x=>x.n.length>2);
             const buscar=n=>{ if(!n) return null; let r=lista.find(x=>x.n===n); if(r) return r;
               r=lista.filter(x=>x.n.length>10&&n.length>10&&(x.n.includes(n)||n.includes(x.n))).sort((a,b)=>Math.abs(a.n.length-n.length)-Math.abs(b.n.length-n.length))[0]; return r||null; };
-            let puestos=0, sinDato=[];
+            let puestos=0, nC=0, nEP=0, sinValorar=0, sinDato=[];
             docs.forEach(d=>{
               const sels=[...d.querySelectorAll('select')].filter(s=>s.offsetParent&&esValor(s));
               sels.forEach(s=>{
@@ -6856,13 +6856,16 @@ ${instruccionesFormato}`;
                 }
                 const r=buscar(norm(texto));
                 if(!r){ if(texto) sinDato.push(texto.trim().slice(0,60)); return; }
+                // Lo que aún no está valorado en la app no se toca (no borra lo que ya hubiera en Séneca)
+                if(r.e==='NI'){ sinValorar++; return; }
                 const op=[...s.options].find(o=>o.text.trim().toUpperCase()===r.e);
                 if(!op) return;
                 if(s.value!==op.value){ s.value=op.value; ['input','change'].forEach(v=>s.dispatchEvent(new Event(v,{bubbles:true}))); try{ const jq=d.defaultView.jQuery; if(jq) jq(s).trigger('change'); }catch(e){} }
-                s.style.outline='3px solid #16a34a'; puestos++;
+                s.style.setProperty('outline','3px solid #16a34a','important'); s.style.setProperty('background-color','#dcfce7','important');
+                puestos++; if(r.e==='C') nC++; else nEP++;
               });
             });
-            alert(puestos+' valoraciones puestas (marcadas en verde).'+(sinDato.length?'\n\nNo encontradas en la app ('+sinDato.length+'), se quedan como estaban:\n- '+sinDato.slice(0,8).join('\n- '):'')+'\n\nRevisa y pulsa el botón de guardar de Séneca.');
+            alert('✅ Puestas: '+puestos+' (C: '+nC+' · EP: '+nEP+'), marcadas en verde.'+'\n⏸️ Sin valorar todavía en la app: '+sinValorar+' (no se tocan).'+(sinDato.length?'\n❓ Con un texto distinto al de la app: '+sinDato.length+' (no se tocan):\n- '+sinDato.slice(0,6).join('\n- '):'')+'\n\nRevisa y pulsa el botón de guardar de Séneca.');
           };
           try{ aplicar(await navigator.clipboard.readText()); }
           catch(e){
@@ -6879,7 +6882,7 @@ ${instruccionesFormato}`;
             const href=_codigoMarcadorValorar().replace(/"/g,'&quot;');
             return '<div class="no-print" style="background:#eff6ff;border:2px solid #3b82f6;border-radius:10px;padding:12px 14px;margin-bottom:16px">'
               +'<div style="font-weight:800;color:#1d4ed8;font-size:.95rem;margin-bottom:6px">✅ Valoración de indicadores en Séneca (sin hacerla dos veces)</div>'
-              +'<div style="font-size:.8rem;line-height:1.55;color:var(--text)">Pasa a Séneca las valoraciones que ya has puesto aquí (C → C, P o NC → EP, sin evaluar → NI). También pone la del objetivo.'
+              +'<div style="font-size:.8rem;line-height:1.55;color:var(--text)">Pasa a Séneca las valoraciones que ya has puesto aquí (C → C, P o NC → EP). Lo que aún no has valorado no se toca. También pone la del objetivo.'
               +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><select id="valSenTrim" class="form-select" style="width:auto"><option value="1"'+(evalTrim===1?' selected':'')+'>1.er trimestre</option><option value="2"'+(evalTrim===2?' selected':'')+'>2.º trimestre</option><option value="3"'+(evalTrim===3?' selected':'')+'>3.er trimestre</option></select>'
               +'<button class="btn btn-primary btn-sm" onclick="copiarValoracionesSeneca(this)">📋 Copiar valoraciones</button></div>'
               +'<b>Usar:</b> pulsa <b>Copiar valoraciones</b> → en Séneca abre la «Valoración continua/final» del alumno → pulsa el favorito <b>«Valorar en Séneca»</b> → revisa (quedan marcadas en verde) y guarda.'
@@ -11874,7 +11877,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-12-valorar', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca:</b> en la pestaña Séneca, copia las valoraciones de los indicadores y pégalas en Séneca de golpe con el nuevo favorito. Ya no hay que hacerlas dos veces."];
+  var ID='2026-12-12-valorar2', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca</b> mejorado: ya no toca lo que aún no has valorado, reconoce mejor los objetivos y te dice cuántas C y EP ha puesto. Vuelve a copiar el código del favorito."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
