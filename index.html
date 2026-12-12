@@ -5119,6 +5119,7 @@
             const a=alumnos[alumnoActual];
             let h='<div class="card"><div class="card-header"><h3 class="card-title">🏛️ Exportar a Séneca</h3></div>';
             h+='<div class="seneca-info">ℹ️ Esta sección organiza los datos del programa específico para copiarlos fácilmente a Séneca. Usa los botones de copiar para trasladar cada parte.</div>';
+            h+=senecaBloqueValorar();
             h+=senecaBloqueMarcador();
             
             if(!a.programas||!Object.keys(a.programas).length){
@@ -6771,6 +6772,122 @@ ${instruccionesFormato}`;
               +'¿No te deja arrastrar? <button class="btn btn-secondary btn-sm" onclick="copiarCodigoMarcador(this)">Copiar código</button> y en Séneca: <b>Ctrl+D</b> → nombre «Pegar en Séneca» → carpeta «Barra de favoritos» → <b>Más…</b> → pega el código en URL → Guardar.'
               +'<div style="margin-top:8px"><b>Usar:</b> aquí pulsa <b>Copiar todos</b> (objetivos, indicadores, contenidos o actividades) → en Séneca pon el número de casillas y pulsa MOSTRAR → clic en la <b>primera casilla vacía</b> → pulsa el favorito. Si Edge pide permiso para el portapapeles, <b>Permitir</b>.</div>'
               +'</div></details>';
+        }
+
+
+        // ── Favorito «Valorar en Séneca»: pone NI / EP / C (y el objetivo) en la pantalla de valoración de Séneca ──
+        // App → Séneca: C → C · P (en proceso) → EP · NC (no conseguido) → EP · sin evaluar → NI
+        const _VAL_SEN={C:'C',P:'EP',NC:'EP'};
+        function _estadoIndicador(a,pId,oi,ii,T){
+            const ev=a.evaluaciones||{};
+            for(let t=T;t>=1;t--){const e=ev[pId+'_'+oi+'_'+ii+'_T'+t]; if(e) return _VAL_SEN[e]||'NI';}
+            return 'NI';
+        }
+        function _estadoObjetivo(lista){
+            if(!lista.length) return 'NI';
+            if(lista.every(e=>e==='C')) return 'C';
+            if(lista.some(e=>e==='C'||e==='EP')) return 'EP';
+            return 'NI';
+        }
+        function datosValoracionSeneca(T){
+            const a=alumnos[alumnoActual]; const pares=[]; let nInd=0;
+            const rango={NI:0,EP:1,C:2};
+            const mapa={}; // texto → mejor estado
+            const poner=(t,e)=>{ if(!t) return; if(!(t in mapa)||rango[e]>rango[mapa[t]]) mapa[t]=e; };
+            Object.keys(a.programas||{}).forEach(pId=>{
+                const p=a.programas[pId], objs=p.objetivos||[];
+                const porTexto={};
+                objs.forEach((o,oi)=>(o.indicadores||[]).forEach((ind,ii)=>{
+                    const e=_estadoIndicador(a,pId,oi,ii,T);
+                    if(!(ind in porTexto)||rango[e]>rango[porTexto[ind]]) porTexto[ind]=e;
+                }));
+                // Objetivos tal como van a Séneca (agrupados en PT; por bloque en AL)
+                let grupos;
+                if(p.tipo==='al'){
+                    const B=p.alBloques||{};
+                    grupos=Object.keys(B).filter(b=>(B[b].inds||[]).length).map(b=>({descripcion:B[b].obj,indicadores:(B[b].inds||[]).map(x=>x.t).filter(Boolean)}));
+                } else grupos=agruparObjetivos(objs);
+                grupos.forEach((g,idx)=>{
+                    const orig=g.indicadores||[];
+                    const estados=orig.map(t=>porTexto[t]||'NI');
+                    orig.forEach((t,i)=>{poner(t,estados[i]); nInd++;});
+                    // Indicadores editados para Séneca: misma posición que el original
+                    const ov=_senecaOverride(pId,idx,'ind');
+                    if(ov) ov.forEach((t,i)=>{ if(i<estados.length) poner(t,estados[i]); });
+                    poner(g.descripcion,_estadoObjetivo(estados));
+                    const ovObj=_senecaOverride(pId,idx,'obj'); if(ovObj&&ovObj[0]) poner(ovObj[0],_estadoObjetivo(estados));
+                });
+            });
+            Object.keys(mapa).forEach(t=>pares.push([t,mapa[t]]));
+            return {pares,nInd};
+        }
+        function copiarValoracionesSeneca(btn){
+            const sel=document.getElementById('valSenTrim'); const T=parseInt(sel?sel.value:evalTrim)||1;
+            const d=datosValoracionSeneca(T);
+            if(!d.pares.length){toast('Este alumno no tiene indicadores','error');return;}
+            _copiarTexto(btn,'GESTORPT-VALORACION\n'+JSON.stringify(d.pares),'✓ Copiadas ('+d.nInd+')');
+        }
+        function _marcadorValorar(){(async()=>{
+          const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\s*(\d+(\.\d+)*[\.\)\-]?\s*)+/,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
+          const docs=[]; const recoger=d=>{ docs.push(d); d.querySelectorAll('iframe,frame').forEach(f=>{ try{ if(f.contentDocument) recoger(f.contentDocument); }catch(e){} }); };
+          recoger(document);
+          const esValor=s=>{ const o=[...s.options].map(x=>x.text.trim().toUpperCase()); return o.includes('NI')&&o.includes('EP')&&o.includes('C'); };
+          const aplicar=txt=>{
+            if(!/^GESTORPT-VALORACION/.test(txt||'')){ alert('Primero pulsa «Copiar valoraciones» en Gestor PT y AL y después este favorito.'); return; }
+            let pares; try{ pares=JSON.parse(txt.replace(/^GESTORPT-VALORACION\s*/,'')); }catch(e){ alert('No se han podido leer las valoraciones copiadas.'); return; }
+            const lista=pares.map(([t,e])=>({n:norm(t),e})).filter(x=>x.n.length>2);
+            const buscar=n=>{ if(!n) return null; let r=lista.find(x=>x.n===n); if(r) return r;
+              r=lista.filter(x=>x.n.length>10&&n.length>10&&(x.n.includes(n)||n.includes(x.n))).sort((a,b)=>Math.abs(a.n.length-n.length)-Math.abs(b.n.length-n.length))[0]; return r||null; };
+            let puestos=0, sinDato=[];
+            docs.forEach(d=>{
+              const sels=[...d.querySelectorAll('select')].filter(s=>s.offsetParent&&esValor(s));
+              sels.forEach(s=>{
+                // Subir por la fila hasta encontrar el texto de ese indicador u objetivo (sin abarcar otras filas)
+                let el=s, texto='';
+                for(let k=0;k<8&&el.parentElement;k++){
+                  const p=el.parentElement;
+                  if([...p.querySelectorAll('select')].filter(esValor).length>1) break;
+                  el=p;
+                  const campos=[...el.querySelectorAll('textarea,input[type=text],input:not([type])')];
+                  const desc=campos.map(c=>c.value).filter(v=>/[a-záéíóúñ]{3}/i.test(v));
+                  if(desc.length){ texto=desc[0]; break; }
+                  const t=[...el.childNodes].map(n=>n===s?'':(n.textContent||'')).join(' ');
+                  if(/[a-záéíóúñ]{4}/i.test(t)){ texto=t; break; }
+                }
+                const r=buscar(norm(texto));
+                if(!r){ if(texto) sinDato.push(texto.trim().slice(0,60)); return; }
+                const op=[...s.options].find(o=>o.text.trim().toUpperCase()===r.e);
+                if(!op) return;
+                if(s.value!==op.value){ s.value=op.value; ['input','change'].forEach(v=>s.dispatchEvent(new Event(v,{bubbles:true}))); try{ const jq=d.defaultView.jQuery; if(jq) jq(s).trigger('change'); }catch(e){} }
+                s.style.outline='3px solid #16a34a'; puestos++;
+              });
+            });
+            alert(puestos+' valoraciones puestas (marcadas en verde).'+(sinDato.length?'\n\nNo encontradas en la app ('+sinDato.length+'), se quedan como estaban:\n- '+sinDato.slice(0,8).join('\n- '):'')+'\n\nRevisa y pulsa el botón de guardar de Séneca.');
+          };
+          try{ aplicar(await navigator.clipboard.readText()); }
+          catch(e){
+            const a=document.createElement('textarea');
+            a.placeholder='Edge no ha dejado leer el portapapeles. Pega aquí con Ctrl+V';
+            a.style.cssText='position:fixed;top:20%;left:20%;width:60%;height:40%;z-index:2147483647;font-size:16px;padding:12px;border:4px solid #1a5f4a;border-radius:12px';
+            document.body.appendChild(a); a.focus();
+            a.addEventListener('paste',()=>setTimeout(()=>{ const v=a.value; a.remove(); aplicar(v); },0));
+          }
+        })();}
+        function _codigoMarcadorValorar(){return 'javascript:'+encodeURIComponent('('+_marcadorValorar.toString()+')()');}
+        function copiarCodigoValorar(btn){_copiarTexto(btn,_codigoMarcadorValorar(),'✓ Código copiado');}
+        function senecaBloqueValorar(){
+            const href=_codigoMarcadorValorar().replace(/"/g,'&quot;');
+            return '<div class="no-print" style="background:#eff6ff;border:2px solid #3b82f6;border-radius:10px;padding:12px 14px;margin-bottom:16px">'
+              +'<div style="font-weight:800;color:#1d4ed8;font-size:.95rem;margin-bottom:6px">✅ Valoración de indicadores en Séneca (sin hacerla dos veces)</div>'
+              +'<div style="font-size:.8rem;line-height:1.55;color:var(--text)">Pasa a Séneca las valoraciones que ya has puesto aquí (C → C, P o NC → EP, sin evaluar → NI). También pone la del objetivo.'
+              +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0"><select id="valSenTrim" class="form-select" style="width:auto"><option value="1"'+(evalTrim===1?' selected':'')+'>1.er trimestre</option><option value="2"'+(evalTrim===2?' selected':'')+'>2.º trimestre</option><option value="3"'+(evalTrim===3?' selected':'')+'>3.er trimestre</option></select>'
+              +'<button class="btn btn-primary btn-sm" onclick="copiarValoracionesSeneca(this)">📋 Copiar valoraciones</button></div>'
+              +'<b>Usar:</b> pulsa <b>Copiar valoraciones</b> → en Séneca abre la «Valoración continua/final» del alumno → pulsa el favorito <b>«Valorar en Séneca»</b> → revisa (quedan marcadas en verde) y guarda.'
+              +'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:#1d4ed8">Instalar el favorito (una vez)</summary>'
+              +'<div style="margin-top:6px">Muestra la barra de favoritos con <b>Ctrl+Mayús+B</b> y <b>arrastra</b> este botón hasta ella:'
+              +'<div style="text-align:center;margin:10px 0"><a href="'+href+'" onclick="event.preventDefault();toast(\'Arrástralo a la barra de favoritos, no lo pulses aquí\',\'error\')" style="display:inline-block;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:10px;cursor:grab">✅ Valorar en Séneca</a></div>'
+              +'¿No te deja arrastrar? <button class="btn btn-secondary btn-sm" onclick="copiarCodigoValorar(this)">Copiar código</button> y en Séneca: <b>Ctrl+D</b> → nombre «Valorar en Séneca» → carpeta «Barra de favoritos» → <b>Más…</b> → pega el código en URL → Guardar.</div></details>'
+              +'</div></div>';
         }
 
         // ── Organización (apartado final del programa en Séneca) · máx. 500 caracteres ──
@@ -9232,7 +9349,7 @@ tr:nth-child(even) td:not(:first-child){background:#f8f9fa}
             const lista=RECURSOS_ONLINE.filter(r=>!r.nivel||r.nivel.includes(ciclo)).map(r=>({r,pts:puntuarRecurso(r,obj,ind,p.tipo)})).filter(x=>x.pts>=4).sort((x,y)=>y.pts-x.pts).map(x=>x.r);
             return (_cacheRec[key]=lista);
         }
-        function _normTxt(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+        function _normTxt(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
         // Devuelve hasta `max` apps ordenadas por relevancia.
         // obj: objetivo; ind: indicador concreto (opcional); tipo: tipo de programa; ciclo.
         function appsSugeridas(obj, ind, tipo, ciclo, max){
@@ -11757,7 +11874,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-11-segcursos3', K='novedades-gestorpt', ITEMS=["📄 <b>PDF por cursos:</b> en el encabezado de cada alumno ya solo aparecen sus siglas, sin el resumen de conseguidos."];
+  var ID='2026-12-12-valorar', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca:</b> en la pestaña Séneca, copia las valoraciones de los indicadores y pégalas en Séneca de golpe con el nuevo favorito. Ya no hay que hacerlas dos veces."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
