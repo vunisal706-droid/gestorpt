@@ -7390,15 +7390,58 @@ ${instrucciones}
             const C_TRAB=[37,99,235],C_OK=[22,140,80],C_PRO=[217,140,6],C_NO=[200,50,50],C_VAL=VERDE;
             if(tipo==='pt'){
                 const d=_loteDatos(a,trim),tot=d.C.length+d.P.length+d.NC.length,pc=tot?Math.round(d.C.length/tot*100):0;
+                const C_PRO_SUAVE=[254,243,199],C_OK_SUAVE=[220,252,231],C_NO_SUAVE=[254,226,226];
+                // Barra apilada C / P / NC con etiquetas
+                const barra=(x,yb,w,hb,c,pp,nc)=>{const t=c+pp+nc;if(!t){doc.setFillColor(235,238,242);doc.roundedRect(x,yb,w,hb,1.5,1.5,'F');return;}
+                    let xx=x;[[c,C_OK],[pp,C_PRO],[nc,C_NO]].forEach(([v,col])=>{if(!v)return;const ww=w*v/t;doc.setFillColor(...col);doc.rect(xx,yb,ww,hb,'F');
+                        if(ww>9){doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(255,255,255);doc.text(Math.round(v/t*100)+'%',xx+ww/2,yb+hb/2+1.3,{align:'center'});}xx+=ww;});};
                 // Tarjetas de resumen
-                const tarj=[['Conseguidos',d.C.length,C_OK],['En proceso',d.P.length,C_PRO],['No conseguidos',d.NC.length,C_NO],['Logro',pc+'%',VERDE]];
+                const tarj=[['Conseguidos',d.C.length,C_OK],['En proceso',d.P.length,C_PRO],['Por conseguir',d.NC.length,C_NO],['Conseguido',pc+'%',VERDE]];
                 const tw=(WD-9)/4;tarj.forEach(([k,v,c],i)=>{const x=M+i*(tw+3);doc.setFillColor(...c);doc.roundedRect(x,y,tw,16,2,2,'F');
                     doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(String(v),x+tw/2,y+8,{align:'center'});
                     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(k,x+tw/2,y+13,{align:'center'});});
-                y+=21;texto('Asistencia: '+asistenciaTexto(a,trim)+'.',9.5,'italic',GRIS);y+=1;
-                const lista=(t,arr,col)=>{if(!arr.length)return;seccion(t+' ('+arr.length+')',col);arr.forEach(x=>texto('•  '+x.programa+' — '+x.indicador,9.8,'normal',null,M+3,WD-3));y+=1;};
-                if(d.crit.length){seccion('Criterios de evaluación',C_TRAB);d.crit.forEach(c=>texto('•  '+c.label+': '+c.pct+'% conseguido',9.8,'normal',null,M+3,WD-3));y+=1;}
-                lista('Lo que ha conseguido',d.C,C_OK);lista('Lo que está en proceso',d.P,C_PRO);lista('Lo que aún no ha conseguido',d.NC,C_NO);
+                y+=20;
+                // Valoración del trimestre (texto redactado del seguimiento, si existe)
+                const seg=((a.seguimientoTrimestral||{})['T'+trim]||'').replace(/\*\*/g,'').trim();
+                const valor=seg||('Durante este trimestre se han trabajado con '+(a.siglas||'el alumno/a')+' '+tot+' aspectos en el aula de '+esp+'. '+
+                    (d.C.length?'Ha conseguido '+d.C.length+(d.C.length===1?' de ellos':'')+', ':'')+(d.P.length?d.P.length+' están en proceso de adquisición':'')+(d.NC.length?' y en '+d.NC.length+' seguiremos trabajando el próximo trimestre':'')+'. Su asistencia ha sido: '+asistenciaTexto(a,trim)+'.');
+                seccion('Valoración del trimestre',VERDE);
+                {doc.setFont('helvetica','italic');doc.setFontSize(10.3);const ls=doc.splitTextToSize(valor,WD-10),hh=ls.length*4.9+6;salto(Math.min(hh,60));
+                 const y0=y-4;doc.setFillColor(244,250,247);doc.roundedRect(M,y0,WD,hh,2,2,'F');doc.setFillColor(...VERDE);doc.rect(M,y0,1.6,hh,'F');
+                 ls.forEach(l=>{salto(5);doc.setFont('helvetica','italic');doc.setFontSize(10.3);doc.setTextColor(45,55,70);doc.text(l,M+6,y+0.6);y+=4.9;});y+=5;}
+                // Gráfica: progreso por programa
+                const progs={};[['C',d.C],['P',d.P],['NC',d.NC]].forEach(([k,arr])=>arr.forEach(x=>{(progs[x.programa]=progs[x.programa]||{C:0,P:0,NC:0})[k]++;}));
+                const pn=Object.keys(progs);
+                if(pn.length){
+                    seccion('Progreso por programa',C_TRAB);
+                    // Leyenda
+                    let lx=M;[['Conseguido',C_OK],['En proceso',C_PRO],['Por conseguir',C_NO]].forEach(([t,c])=>{doc.setFillColor(...c);doc.roundedRect(lx,y-2.6,3.2,3.2,.6,.6,'F');doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...GRIS);doc.text(t,lx+4.6,y);lx+=doc.getTextWidth(t)+11;});
+                    y+=5;
+                    pn.forEach(n=>{salto(10);const v=progs[n];doc.setFont('helvetica','bold');doc.setFontSize(9.3);doc.setTextColor(35,40,50);
+                        doc.text(doc.splitTextToSize(n,52)[0],M,y+3.6);barra(M+55,y,WD-55,5.5,v.C,v.P,v.NC);y+=9;});
+                    y+=1;
+                }
+                // Gráfica: criterios de evaluación
+                if(d.crit.length){
+                    seccion('Criterios de evaluación',C_TRAB);
+                    d.crit.forEach(c=>{salto(8);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(35,40,50);doc.text(String(c.label),M,y+3.4);
+                        const bx=M+30,bw=WD-30-16;doc.setFillColor(235,238,242);doc.roundedRect(bx,y,bw,5,1.5,1.5,'F');
+                        const col=c.pct>=70?C_OK:c.pct>=40?C_PRO:C_NO;if(c.pct>0){doc.setFillColor(...col);doc.roundedRect(bx,y,Math.max(bw*c.pct/100,3),5,1.5,1.5,'F');}
+                        doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...col);doc.text(c.pct+'%',M+WD,y+3.6,{align:'right'});y+=7.5;});
+                    y+=1;
+                }
+                // Listas agrupadas por programa, con viñeta de color
+                const lista=(t,arr,col,suave)=>{if(!arr.length)return;seccion(t+' ('+arr.length+')',col);
+                    const g={};arr.forEach(x=>(g[x.programa]=g[x.programa]||[]).push(x.indicador));
+                    Object.keys(g).forEach(n=>{salto(11);doc.setFont('helvetica','bold');doc.setFontSize(9.2);doc.setTextColor(...col);doc.text(n,M+2,y);y+=4.8;
+                        g[n].forEach(ind=>{doc.setFont('helvetica','normal');doc.setFontSize(9.8);const ls=doc.splitTextToSize(ind,WD-10);
+                            ls.forEach((l,k)=>{salto(4.8);doc.setFont('helvetica','normal');doc.setFontSize(9.8);if(!k){doc.setFillColor(...col);doc.circle(M+4.2,y-1.2,1,'F');}doc.setTextColor(35,40,50);doc.text(l,M+7.5,y);y+=4.7;});});
+                        y+=1.5;});
+                    y+=1;};
+                lista('Sus logros',d.C,C_OK,C_OK_SUAVE);lista('Lo que está aprendiendo',d.P,C_PRO,C_PRO_SUAVE);lista('Próximos retos',d.NC,C_NO,C_NO_SUAVE);
+                // Cierre
+                salto(16);y+=2;doc.setFont('helvetica','italic');doc.setFontSize(9.8);doc.setTextColor(...VERDE);
+                doc.splitTextToSize('Seguiremos trabajando para que '+(a.siglas||'el alumno/a')+' continúe avanzando el próximo trimestre.',WD).forEach(l=>{salto(5);doc.setFont('helvetica','italic');doc.setFontSize(9.8);doc.setTextColor(...VERDE);doc.text(l,M,y);y+=4.8;});
             }else{
                 const raw=_loteTextoIA(a,tipo,trim).replace(/\*\*/g,'');
                 const colores={'AÚN NO':C_NO,'AUN NO':C_NO,'NO HA CONSEGUIDO':C_NO,'TRABAJADO':C_TRAB,'PROCESO':C_PRO,'CONSEGUIDO':C_OK,'VALORACI':C_VAL};
@@ -11894,7 +11937,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-12-valorar3', K='novedades-gestorpt', ITEMS=["✅ <b>Valorar en Séneca</b>: ahora reconoce cada programa (cognitivo, comunicativo…) y sus objetivos, y no toca los programas de otra maestra. Vuelve a instalar el favorito."];
+  var ID='2026-12-13-informept', K='novedades-gestorpt', ITEMS=["📊 <b>Informe de PT renovado</b>: ahora lleva la valoración del trimestre redactada, gráficas por programa y por criterios, y los logros agrupados por programa."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
