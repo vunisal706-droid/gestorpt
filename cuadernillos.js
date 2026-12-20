@@ -106,6 +106,21 @@ I.rombo = function(c){ return '<polygon points="50,6 90,50 50,94 10,50" fill="'+
 I.stop = function(c){ return '<polygon points="32,6 68,6 94,32 94,68 68,94 32,94 6,68 6,32" fill="'+c('#e8524a')+'" '+s+'/><text x="50" y="60" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">STOP</text>'; };
 I.moneda = function(c){ return '<circle cx="50" cy="50" r="40" fill="'+c('#ffd84a')+'" '+s+'/><circle cx="50" cy="50" r="31" fill="none" stroke="'+K+'" stroke-width="2"/>'; };
 
+I.dado = function(c){ return '<rect x="14" y="14" width="72" height="72" rx="14" fill="'+c('#ffffff')+'" '+s+'/><g fill="'+K+'"><circle cx="34" cy="34" r="6"/><circle cx="66" cy="34" r="6"/><circle cx="50" cy="50" r="6"/><circle cx="34" cy="66" r="6"/><circle cx="66" cy="66" r="6"/></g>'; };
+I.foca = function(c){ return '<path d="M14 84 Q20 50 44 40 Q50 22 66 22 Q82 22 82 38 Q82 50 70 54 Q72 74 92 84Z" fill="'+c('#8a94a6')+'" '+s+'/><circle cx="70" cy="34" r="3.5" fill="'+K+'"/><circle cx="80" cy="40" r="3" fill="'+K+'"/><path d="M40 74 Q30 70 26 80" fill="none" '+s+'/><circle cx="72" cy="12" r="9" fill="'+c('#e8524a')+'" '+s+'/>'; };
+I.fuego = function(c){ return '<path d="M50 8 Q72 30 70 52 Q80 44 80 34 Q94 56 86 76 Q76 94 50 94 Q24 94 16 74 Q10 54 26 38 Q28 52 36 56 Q30 30 50 8Z" fill="'+c('#ff9f2e')+'" '+s+'/><path d="M50 50 Q64 64 60 78 Q56 88 50 88 Q42 88 40 78 Q38 66 50 50Z" fill="'+c('#ffd84a')+'" '+s+'/>'; };
+I.pina = function(c){ return '<path d="M50 34 L36 6 L48 20 L50 4 L52 20 L64 6Z" fill="'+c('#5cbf5c')+'" '+s+'/><ellipse cx="50" cy="64" rx="26" ry="32" fill="'+c('#ffc83d')+'" '+s+'/><path d="M30 50 L70 82 M30 70 L60 40 M36 86 L74 56 M40 40 L72 68" stroke="'+K+'" stroke-width="2" fill="none"/>'; };
+I.arana = function(c){ var p=''; [-1,1].forEach(function(d){ [0,1,2,3].forEach(function(i){ var y=40+i*10; p+='<path d="M50 '+(y+8)+' Q'+(50+d*30)+' '+(y-12)+' '+(50+d*44)+' '+(y+14)+'" fill="none" '+s+'/>'; }); });
+  return '<path d="M50 4 L50 30" stroke="'+K+'" stroke-width="2"/>'+p+'<ellipse cx="50" cy="56" rx="18" ry="20" fill="'+c('#3a3a3a')+'" '+s+'/><circle cx="50" cy="34" r="11" fill="'+c('#3a3a3a')+'" '+s+'/><circle cx="46" cy="33" r="3" fill="#fff"/><circle cx="54" cy="33" r="3" fill="#fff"/>'; };
+I.yoyo = function(c){ return '<path d="M50 6 L50 40" stroke="'+K+'" stroke-width="2.5"/><circle cx="50" cy="64" r="30" fill="'+c('#e8524a')+'" '+s+'/><circle cx="50" cy="64" r="12" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.plato = function(c){ return '<ellipse cx="50" cy="56" rx="44" ry="26" fill="'+c('#ffffff')+'" '+s+'/><ellipse cx="50" cy="54" rx="28" ry="15" fill="'+c('#dbeafe')+'" '+s+'/>'; };
+I.pluma = function(c){ return '<path d="M20 88 Q30 60 48 40 Q66 18 88 10 Q84 34 66 54 Q48 74 20 88Z" fill="'+c('#8fd3ff')+'" '+s+'/><path d="M14 94 L70 30" fill="none" '+s+'/>'; };
+I.planta = function(c){ return '<path d="M28 60 L72 60 L66 92 L34 92Z" fill="'+c('#e7a95c')+'" '+s+'/><path d="M50 60 L50 30" '+s+'/><path d="M50 44 Q30 30 22 40 Q34 54 50 44Z M50 36 Q70 20 80 30 Q66 46 50 36Z M50 30 Q42 12 50 6 Q58 12 50 30Z" fill="'+c('#5cbf5c')+'" '+s+'/>'; };
+I.clavo = function(c){ return '<rect x="22" y="14" width="56" height="12" rx="4" fill="'+c('#b8c0cc')+'" '+s+'/><path d="M44 26 L56 26 L54 80 L50 92 L46 80Z" fill="'+c('#b8c0cc')+'" '+s+'/>'; };
+I.flecha = function(c){ return '<path d="M12 86 L76 22" stroke="'+K+'" stroke-width="5" stroke-linecap="round"/><path d="M62 18 L88 12 L82 38Z" fill="'+c('#e8524a')+'" '+s+'/><path d="M12 86 L8 70 L20 74Z M12 86 L28 90 L24 78Z" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.trompeta = function(c){ return '<path d="M8 46 L56 46 L86 26 L86 74 L56 54 L8 54Z" fill="'+c('#ffc83d')+'" '+s+'/><rect x="30" y="32" width="6" height="14" fill="'+c('#ffc83d')+'" '+s+'/><rect x="40" y="32" width="6" height="14" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.dedo = function(c){ return '<path d="M38 92 L38 22 Q38 10 50 10 Q62 10 62 22 L62 92Z" fill="'+c('#ffd2a8')+'" '+s+'/><path d="M42 26 Q50 16 58 26 L58 34 L42 34Z" fill="'+c('#ffe9e4')+'" '+s+'/><path d="M42 60 L58 60 M42 76 L58 76" fill="none" stroke="'+K+'" stroke-width="2"/>'; };
+
 /* Dibujos «de secuencia» con estado (0 … n-1) */
 var SEQ = {
   vaso:   {n:4, txt:['lleno','casi lleno','casi vacío','vacío'], f:function(k){var h=[60,40,18,0][k];return '<path d="M24 10 L76 10 L70 90 L30 90Z" fill="#fff" '+s+'/>'+(h?'<path d="M'+(30-(h*0.075)).toFixed(1)+' '+(90-h)+' L'+(70+(h*0.075)).toFixed(1)+' '+(90-h)+' L70 90 L30 90Z" fill="#8fd3ff" '+s+'/>':'');}},
@@ -151,6 +166,7 @@ var P = [
  ['mesa','mesa','me-sa','cas','f'],['silla','silla','si-lla','cas','f'],['cama','cama','ca-ma','cas','f'],['cuna','cuna','cu-na','cas','f'],['tijeras','tijeras','ti-je-ras','cla','f'],['paraguas','paraguas','pa-ra-guas','cas','m'],
  ['jabon','jabón','ja-bón','hig','m'],['toalla','toalla','to-a-lla','hig','f'],['grifo','grifo','gri-fo','hig','m'],['cuchara','cuchara','cu-cha-ra','cas','f'],['cepillo','cepillo','ce-pi-llo','hig','m'],['peine','peine','pei-ne','hig','m'],
  ['vela','vela','ve-la','cas','f'],['campana','campana','cam-pa-na','cas','f'],['mochila','mochila','mo-chi-la','cla','f'],
+ ['dado','dado','da-do','jug','m'],['foca','foca','fo-ca','ani','f'],['fuego','fuego','fue-go','nat','m'],['pina','piña','pi-ña','com','f'],['arana','araña','a-ra-ña','ani','f'],['yoyo','yoyó','yo-yó','jug','m'],['plato','plato','pla-to','cas','m'],['pluma','pluma','plu-ma','cla','f'],['planta','planta','plan-ta','nat','f'],['clavo','clavo','cla-vo','cas','m'],['flecha','flecha','fle-cha','jug','f'],['trompeta','trompeta','trom-pe-ta','jug','f'],['dedo','dedo','de-do','cue','m'],
  ['ojo','ojo','o-jo','cue','m'],['mano','mano','ma-no','cue','f'],['pie','pie','pie','cue','m'],['oreja','oreja','o-re-ja','cue','f'],['nino','niño','ni-ño','per','m'],['nina','niña','ni-ña','per','f']
 ].map(function(r){ return {id:r[0], w:r[1], sy:r[2].split('-'), cat:r[3], g:r[4], pl:(r[0]==='uvas'||r[0]==='tijeras')}; });
 CQ.P = P;
@@ -559,7 +575,7 @@ CQ.nivelLector = function(w){ var t0=String(w).toLowerCase(), t=t0.normalize('NF
   if(/[frcbvÑ]/.test(t)) return 2; return 1; };
 /* Palabras con dibujo que puede leer: L<3 todas (las lee el adulto) · 1.º según trimestre */
 H.leibles = function(x){ return CQ.P.filter(function(p){ return x.L!==3 || CQ.nivelLector(p.w)<=x.T; }).map(function(p){return p.id;}); };
-H.trazo = function(t, h){ var w=Math.round(h*0.8*Math.max(1,t.length*0.75)); return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><text x="'+(w/2)+'" y="'+(h*0.8)+'" text-anchor="middle" font-family="Andika,Fredoka,Arial" font-size="'+(h*0.92)+'" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6">'+t+'</text></svg>'; };
+H.trazo = function(t, h, fam){ var w=Math.round(h*0.8*Math.max(1,t.length*0.75)); return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><text x="'+(w/2)+'" y="'+(h*0.8)+'" text-anchor="middle" font-family="'+(fam||'Andika,Fredoka,Arial')+'" font-size="'+(h*(fam?0.62:0.92))+'" '+(fam?'fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"':'fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6"')+'>'+t+'</text></svg>'; };
 H.frases = function(x){ if(x.L===3&&x.T===1) return FRASES_T1; if(x.L===3) return FRASES.concat(FRASES_T1).filter(function(f){return f.split(' ').every(function(w){return CQ.nivelLector(w)<=x.T;});}).concat(FRASES_T1); return FRASES; };
 H.pauta1 = function(txt){ return '<div class="modelo-ligada">'+H.esc(txt)+'</div>'; };
 
@@ -1045,6 +1061,7 @@ function pagina(o){ var col=o.color||'#3b82f6';
    '<footer class="pie"><div class="adulto"><b>Para el adulto:</b> '+o.nota+(o.ind?' <span class="ind">· Indicador: '+H.esc(o.ind)+'</span>':'')+'</div><div class="estr">¿Cómo me ha salido? <span>☆ ☆ ☆</span></div><span class="np">'+o.num+'</span></footer>'+
    '</div></section>'; }
 
+CQ._pagina = function(o){ return pagina(o); };
 /* ---------- Construcción del cuadernillo ---------- */
 CQ.construir = function(op){
   var a=op.alumno||{}, p=op.programa||{}, T=+op.trimestre||1, L=op.nivel, area=p.tipo||'', porInd=op.porIndicador||2;
@@ -1155,7 +1172,7 @@ CQ.CSS = '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;
 '.sil{gap:16px;margin:10px 0}.sil-pal{font-family:Andika,Arial;font-size:22px;font-weight:700;min-width:150px;letter-spacing:2px}'+
 '.tarjeta{border:2.5px solid var(--c);border-radius:10px;padding:4px 12px;font-family:Andika,Arial;font-size:22px;background:color-mix(in srgb,var(--c) 6%,#fff)}.verbo{border:3px solid #f59e0b;border-radius:14px;padding:6px 18px;font-family:Andika,Arial;font-size:26px;font-weight:700;background:#fffbeb}'+
 '.silaba,.palabra{font-family:Andika,Arial;font-size:30px;font-weight:700}.frase{font-family:Andika,Arial;font-size:26px;text-align:center;margin:2px 0 8px}.frase.junta{letter-spacing:1px;word-break:break-all}'+
-'.pal-flu{font-family:Andika,Arial;font-size:26px}.modelo-ligada{font-family:"Playwrite ES","Playwrite ES Deco",Andika,cursive;font-size:30px;margin:4px 0 6px}'+
+'.pal-flu{font-family:Andika,Arial;font-size:26px}.lig{font-family:"Playwrite ES",Andika,cursive;line-height:1.5;display:inline-block}.modelo-ligada{font-family:"Playwrite ES","Playwrite ES Deco",Andika,cursive;font-size:30px;margin:4px 0 6px}'+
 '.texto{font-family:Andika,Arial;font-size:18.5px;line-height:1.55;background:#f8fafc;border-left:5px solid var(--c);border-radius:10px;padding:10px 16px;margin-bottom:10px}'+
 '.preg{font-family:Andika,Arial;font-size:17px;margin:8px 0}.opc{border:2px solid #94a3b8;border-radius:12px;padding:3px 12px}.inf{font-size:12px;background:#ede9fe;color:#6d28d9;border-radius:8px;padding:1px 8px}.bocadillo{border-radius:20px;font-size:20px;padding:6px 16px}'+
 '.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}.plan div{border:2.5px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:14px;padding:8px;min-height:120px;display:flex;flex-direction:column}.plan small{color:#64748b}.plan.vert{grid-template-columns:1fr}.plan.vert div{min-height:70px}'+
@@ -1213,9 +1230,21 @@ CQ.renderTab = function(){
     [1,2,3].forEach(function(T){ var n=(p.objetivos||[]).filter(function(o){return +(o.trimestre||1)===T;}).length;
       h+='<button class="btn btn-sm'+(n?' btn-primary':'')+'" '+(n?'':'disabled ')+'onclick="CQ.abrir(\''+pid+'\','+T+')">📒 '+ORD[T-1]+' trimestre'+(n?' · '+n+' obj.':'')+'</button>'; });
     h+='</div></div>'; });
+  if(CQ.LZ){ var LZ=CQ.LZ, lzn=c.lz||[1,1,1,2,5,8][c.nivel]||1, nv=LZ.NIVELES[lzn-1];
+    h+='<div style="border:1px solid var(--border);border-left:5px solid #e11d48;border-radius:10px;padding:10px 12px;margin:14px 0 10px"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">📖 Lecturas comprensivas por niveles</div>'+
+      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Cuadernillo de lectura propio, por sílabas y textos (letra ligada), en el orden de letras del cole. No depende del programa.</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'+
+      '<label style="font-size:.78rem;font-weight:600">Nivel<br><select class="form-select" style="min-width:260px" onchange="CQ.cambia(\'lz\',+this.value);CQ.cambia(\'lzg\',-1)">'+LZ.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===lzn?' selected':'')+'>'+n.n+' · '+n.nom+' ('+n.curso+')</option>';}).join('')+'</select></label>'+
+      (nv.grupos?'<label style="font-size:.78rem;font-weight:600">Sílabas<br><select class="form-select" onchange="CQ.cambia(\'lzg\',+this.value)"><option value="-1">Todas</option>'+nv.grupos.map(function(g,i){return '<option value="'+i+'"'+(c.lzg===i?' selected':'')+'>'+H.esc(g[1])+'</option>';}).join('')+'</select></label>':'')+
+      '<button class="btn btn-sm btn-primary" onclick="CQ.abrirLecturas()">📖 Abrir lecturas '+lzn+'</button></div></div>'; }
   h+='<p style="font-size:.72rem;color:var(--text-light);margin-top:8px">Consejo: al imprimir, elige tamaño A4 y escala 100 % («tamaño real») para que las fichas de medir con regla salgan exactas.</p></div>';
   el.innerHTML=h;
 };
+CQ.abrirLecturas = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), lzn=c.lz||[1,1,1,2,5,8][c.nivel]||1, meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
+  var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
+  var op={nivel:lzn, grupos:(c.lzg!=null&&c.lzg>=0)?[c.lzg]:null, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
+  var r=CQ.LZ.html(op); op.titulo='Lecturas comprensivas '+lzn+' · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
+  w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close(); };
 CQ.cambia = function(k, v){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]; var c=cfgDe(id,a); c[k]=v; cfgGuarda(id,c); CQ.renderTab(); };
 CQ.abrir = function(pid, T){
   var id=g('alumnoActual'), a=(g('alumnos')||{})[id]; if(!a) return; var p=(a.programas||{})[pid]; if(!p) return;
@@ -1227,4 +1256,201 @@ CQ.abrir = function(pid, T){
   op.info=r.total+' fichas · '+CQ.NIVELES[c.nivel];
   w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close();
 };
+})();
+/* ==========================================================================
+   Lecturas comprensivas por niveles (material propio del CEIP Capitulaciones,
+   con una estructura parecida a los cuadernillos de lectura por niveles)
+   ========================================================================== */
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H;
+var LZ = CQ.LZ = {};
+
+/* ---------- Palabras (sin dibujo) para leer ---------- */
+var PAL = ('mamá papá mimo ama mío mía amo eme uno una ola oso ala ojo ave uva '+
+ 'mesa misa mono mano mapa mima moto muela miel mula mimos malo mal mar más mes '+
+ 'pato pala pelo pipa pila puma papel paloma pepino pomada patio pasa pesa piso puso '+
+ 'lata lima loma lupa lobo lomo lado lana lila lote luna limón loro lápiz lima '+
+ 'sopa seta sapo silla sala saco suma sol sal salto sello sumo sapo '+
+ 'tomate tapa taza tela tío tía toma tela topo tuna tela tiza tiene todo tapón pato '+
+ 'dedo dado duna dama diente día dos dime dulce nido nudo nada nadie dime '+
+ 'nene nena nata nido nudo nota noche nube nuevo mono pino tina luna '+
+ 'foca fila fama feo fuma fino fuego feliz fresa falda faro sofá café '+
+ 'pera loro mira para cara toro duro moreno pájaro pirata cereza marino perejil '+
+ 'casa cama coche cosa cuna cubo cola copa caja cuna saco poco boca vaca taco '+
+ 'queso quino paquete quema quita tequila máquina raqueta mosquito '+
+ 'boca bota bote bebé bolo beso bata bonito cabeza lobo sabe nube bebida '+
+ 'vaso vaca vela vino vida uva nave nevera vaso pavo lava ave volar '+
+ 'niño niña caña moño baño paño año uña araña muñeca piña leña '+
+ 'ratón rana ropa rosa rueda rata rey radio perro carro torre burro gorro tierra '+
+ 'llave lluvia llama pollo silla calle bello toalla gallina olla sello '+
+ 'chino coche leche noche chupa chocolate mochila techo hucha chaqueta '+
+ 'gato goma gusano lago agua amigo gota juego guitarra guiso guerra hoguera '+
+ 'jirafa ojo caja jamón jarra joya hoja abeja oreja gente gigante general girasol '+
+ 'zapato zumo taza pozo cereza cielo cine cena cerdo azul pez lápiz luz '+
+ 'yoyó yate payaso playa rayo mayo hoyo yema '+
+ 'hoja hola humo hada hielo hueso huevo hilo búho ahora '+
+ 'alto árbol palma sal sol caracol papel miel col '+
+ 'ancho canto pan tren pantalón jamón ratón limón tambor campo dientes '+
+ 'isla pasta fiesta cesta mosca lista gusto costa mesas dos más '+
+ 'arco barco carta puerta tarde verde mar flor jugar comer saltar pintar '+
+ 'plato pluma planta playa blusa bloque clavo clase flan flor flecha globo regla '+
+ 'prado premio primo brazo brocha broma crema cromo fresa frío fruta grifo gracias grande trapo tren trigo trompeta dragón ladrillo').split(' ');
+PAL = PAL.filter(function(w,i){ return w && PAL.indexOf(w)===i; });
+
+/* ---------- Frases cortas ---------- */
+var FR = ['Mi mamá me mima.','Memo ama a su mamá.','El mono toma la mano de papá.','La mesa es de Pepe.','Mi papá tiene una moto.','Lola pela la patata.','El pato nada en el lago.','La niña toma la sopa.','Toni pasea a su perro.','El sapo salta.','Mi tía tiene un sombrero.','La luna sale de noche.','El oso come miel.','Susi pinta una casa.','El dedo de Dani.','Nino toma la tila.','Mi abuela teje una bufanda.',
+ 'La foca juega con la pelota.','Fani toma café.','El loro habla mucho.','La pera es amarilla.','Paco come queso.','La vaca da leche.','El bebé bebe agua.','La niña tiene una muñeca.','La araña sube por la pared.','Mi casa tiene un patio.','Ramón tiene un ratón.','El perro corre por la calle.','La rana salta al río.','Mi gorro es rojo.','La llave abre la puerta.','La gallina pone un huevo.','Me gusta el chocolate.','El gato duerme en la silla.','La jirafa es muy alta.','Mi abuelo come jamón.','El zapato es azul.','La cereza es roja.','El payaso hace reír.','El búho sale de noche.','La hoja cae del árbol.','Hoy hace mucho sol.',
+ 'El tren llega a la estación.','La planta necesita agua.','Mi primo juega con un globo.','La fresa es dulce.','El dragón vive en una cueva.','Hay un plato de flan en la mesa.','La clase está muy limpia.','El grifo gotea.','Bruno lleva una blusa azul.','Mi hermana toca la trompeta.','La flor tiene muchos colores.'];
+/* ---------- Textos de comprensión (propios) ---------- */
+var TX = [
+ {n:6,t:'El patio',x:'Hoy salimos al patio. Ana salta a la comba. Pepe juega con la pelota. Yo me siento en el banco y como una manzana.',q:[['¿Quién salta a la comba?',['Ana','Pepe','yo']],['¿Con qué juega Pepe?',['con la pelota','con la comba','con un globo']],['¿Qué como yo?',['una manzana','un pan','un queso']]],vf:['Pepe salta a la comba.','Yo como una manzana.']},
+ {n:6,t:'Mi gato Lolo',x:'Tengo un gato que se llama Lolo. Es negro y tiene los ojos verdes. Le gusta dormir en el sofá. Por la noche juega con una pelota de lana.',q:[['¿Cómo se llama el gato?',['Lolo','Tito','Nono']],['¿De qué color es?',['negro','blanco','gris']],['¿Dónde le gusta dormir?',['en el sofá','en la cama','en la mesa']]],vf:['El gato tiene los ojos azules.','Lolo juega con una pelota de lana.']},
+ {n:6,t:'La lluvia',x:'Hoy llueve mucho. Marta se pone las botas y el chubasquero. En la calle hay charcos. Marta salta en los charcos y se ríe.',q:[['¿Qué tiempo hace?',['llueve','hace sol','nieva']],['¿Qué se pone Marta?',['las botas','las sandalias','el gorro']],['¿Qué hace Marta en los charcos?',['salta','duerme','lee']]],vf:['Hoy hace mucho calor.','Marta se ríe.']},
+ {n:7,t:'La merienda',x:'Cuando Hugo llega del cole, tiene mucha hambre. Su abuela le prepara un bocadillo de queso y un vaso de leche. Después de merendar, Hugo hace los deberes en la mesa de la cocina. Cuando termina, sale a jugar al parque con su primo Leo.',q:[['¿Quién le prepara la merienda a Hugo?',0],['¿Qué merienda Hugo?',0],['¿Dónde hace los deberes?',0],['¿Por qué crees que Hugo tiene hambre al llegar?',1]],vf:['Hugo merienda un bocadillo de jamón.','Hugo juega con su primo Leo.']},
+ {n:7,t:'El huerto del cole',x:'En el cole tenemos un huerto pequeño. Cada clase cuida una parte. Nosotros hemos plantado lechugas, tomates y fresas. Los lunes quitamos las malas hierbas y los viernes regamos. En primavera recogimos las primeras fresas y las repartimos entre todos.',q:[['¿Qué han plantado?',0],['¿Qué hacen los lunes?',0],['¿Cuándo riegan?',0],['¿Qué habría pasado si nadie regara el huerto?',1]],vf:['Cada clase cuida una parte del huerto.','Las fresas se las comió la maestra sola.']},
+ {n:7,t:'La bicicleta nueva',x:'Por su cumpleaños, Lucía recibió una bicicleta roja. Al principio se caía mucho, pero su padre la sujetaba por detrás. Cada tarde practicaban en el parque. Una semana después, Lucía ya montaba sola y daba vueltas alrededor de la fuente.',q:[['¿Qué le regalaron a Lucía?',0],['¿Quién la ayudaba?',0],['¿Dónde practicaban?',0],['¿Cómo crees que se sintió Lucía al montar sola?',1]],vf:['La bicicleta era azul.','Lucía practicaba cada tarde.']},
+ {n:7,t:'El búho Ramón',x:'En el bosque vivía un búho llamado Ramón. Durante el día dormía en el hueco de un árbol y por la noche salía a volar. Tenía unos ojos enormes que veían muy bien en la oscuridad. Los demás animales le pedían consejo porque era muy sabio.',q:[['¿Dónde dormía Ramón?',0],['¿Cuándo salía a volar?',0],['¿Cómo eran sus ojos?',0],['¿Por qué le pedían consejo los animales?',1]],vf:['Ramón dormía por la noche.','Ramón veía bien en la oscuridad.']},
+ {n:8,t:'El reciclaje',x:'En nuestra clase hemos aprendido a reciclar. Tenemos tres papeleras de colores: la azul es para el papel y el cartón, la amarilla para los envases y plásticos, y la verde para el vidrio. Al principio nos equivocábamos, pero ahora lo hacemos muy bien. La maestra dice que, si todos reciclamos, el planeta estará más limpio y habrá menos basura en los ríos y en el mar.',q:[['¿Cuántas papeleras tienen?',0],['¿Para qué es la papelera amarilla?',0],['¿Dónde se tira una botella de cristal?',1],['¿Por qué es importante reciclar?',1]],vf:['La papelera azul es para el vidrio.','Al principio se equivocaban.']},
+ {n:8,t:'El viaje de la gota',x:'Una gota de agua vivía en el mar. Un día de mucho calor, el sol la calentó tanto que subió al cielo convertida en vapor. Allí se juntó con otras gotas y formaron una nube gris. Cuando la nube se enfrió, las gotas cayeron en forma de lluvia sobre una montaña. La gota bajó por un río y, después de un largo viaje, volvió al mar.',q:[['¿Dónde vivía la gota al principio?',0],['¿Qué pasó cuando el sol la calentó?',0],['¿Qué formaron las gotas en el cielo?',0],['¿Por qué se dice que el agua hace un viaje que se repite?',1]],vf:['La gota subió al cielo convertida en hielo.','La gota volvió al mar por un río.']},
+ {n:8,t:'Un nuevo compañero',x:'El lunes llegó a clase un niño nuevo. Se llamaba Karim y venía de otro país. No hablaba mucho español y estaba un poco asustado. En el recreo, Sara le enseñó el patio y Pablo le invitó a jugar al fútbol. Poco a poco, Karim fue aprendiendo palabras nuevas. Ahora es uno más del grupo y nos ha enseñado a decir «hola» en su idioma.',q:[['¿Cómo se llamaba el niño nuevo?',0],['¿Qué hizo Sara en el recreo?',0],['¿Cómo se sentía Karim el primer día?',0],['¿Qué podemos hacer cuando llega alguien nuevo a clase?',1]],vf:['Karim hablaba muy bien español el primer día.','Karim les enseñó a decir «hola» en su idioma.']},
+ {n:8,t:'La Alhambra',x:'La Alhambra es un palacio muy antiguo que está en Granada, cerca de Santa Fe. La construyeron los reyes nazaríes hace muchos siglos. Tiene patios con fuentes, jardines llenos de flores y paredes decoradas con dibujos y letras. Cada año la visitan miles de personas de todo el mundo. Desde sus torres se ve toda la ciudad y, en invierno, la nieve de Sierra Nevada.',q:[['¿Dónde está la Alhambra?',0],['¿Quiénes la construyeron?',0],['¿Qué se ve desde sus torres?',0],['¿Por qué crees que la visitan personas de todo el mundo?',1]],vf:['La Alhambra es un palacio moderno.','La Alhambra tiene jardines y fuentes.']}
+];
+
+/* ---------- Niveles ---------- */
+var VOC='aeiou';
+LZ.NIVELES = [
+ {n:1,nom:'Vocales y sílabas directas I',curso:'Infantil 5 años · 1.º',grupos:[['vocales','a e i o u',''],['m','ma me mi mo mu','m'],['p','pa pe pi po pu','p'],['l','la le li lo lu','l'],['s','sa se si so su','s'],['t','ta te ti to tu','t'],['d','da de di do du','d'],['n','na ne ni no nu','n']]},
+ {n:2,nom:'Sílabas directas II',curso:'1.º de Primaria',grupos:[['f','fa fe fi fo fu','f'],['r','ra re ri ro ru','r'],['c / qu','ca co cu que qui','c'],['b','ba be bi bo bu','b'],['v','va ve vi vo vu','v'],['ñ','ña ñe ñi ño ñu','ñ']]},
+ {n:3,nom:'Sílabas directas III',curso:'1.º de Primaria',grupos:[['rr','rra rre rri rro rru','rr'],['ll','lla lle lli llo llu','ll'],['ch','cha che chi cho chu','ch'],['g / gu','ga go gu gue gui','g'],['j / ge-gi','ja je ji jo ju','j'],['z / ce-ci','za ce ci zo zu','z'],['y','ya ye yi yo yu','y'],['h','ha he hi ho hu','h']]},
+ {n:4,nom:'Sílabas inversas y mixtas',curso:'1.º · 2.º de Primaria',grupos:[['al el il ol ul','al el il ol ul','INV:l'],['an en in on un','an en in on un','INV:n'],['as es is os us','as es is os us','INV:s'],['ar er ir or ur','ar er ir or ur','INV:r']]},
+ {n:5,nom:'Sílabas trabadas',curso:'2.º de Primaria',grupos:[['pl · bl','pla ple pli blo blu','TR:pl|bl'],['cl · fl · gl','cla fle cli flo glo','TR:cl|fl|gl'],['pr · br','pra pre bri bro bru','TR:pr|br'],['cr · fr · gr','cra fre gri fro gru','TR:cr|fr|gr'],['tr · dr','tra tre dri tro dru','TR:tr|dr']]},
+ {n:6,nom:'Frases y textos cortos',curso:'1.º de Primaria',textos:6},
+ {n:7,nom:'Textos I',curso:'2.º de Primaria',textos:7},
+ {n:8,nom:'Textos II',curso:'3.º de Primaria',textos:8}
+];
+/* Letras que ya se conocen al llegar a un grupo (orden del centro) */
+var ORDEN=['m','p','l','s','t','d','n','f','r','c','b','v','ñ','rr','ll','ch','g','j','z','y','h'];
+function letrasOk(w, hasta){ var t=String(w).toLowerCase(), u=t.normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(/ñ/.test(t)) u=u.replace(/n/g,function(m,i){return t.charAt(i)==='ñ'?'ñ':'n';});
+  var con=u.replace(/rr/g,'R').replace(/ll/g,'L').replace(/ch/g,'C').replace(/qu/g,'c').replace(/gu(?=[ei])/g,'g').replace(/[aeiou\s.,¿?¡!«»]/g,'');
+  var map={R:'rr',L:'ll',C:'ch',k:'c',x:'z',w:'b'}, ok=ORDEN.slice(0,hasta+1);
+  for(var i=0;i<con.length;i++){ var c=map[con[i]]||con[i]; if(c==='g'&&/g[ei]/.test(u)) c='j'; if(c==='c'&&/c[ei]/.test(u)) c='z'; if(ok.indexOf(c)<0) return false; }
+  return true; }
+function tieneObj(w, g){ var t=CQ.sinTilde(w).replace(/ñ/g,'ñ'), tw=String(w).toLowerCase();
+  if(g==='') return true;
+  if(g.indexOf('INV:')===0){ var l=g.slice(4); return new RegExp('[aeiou]'+l+'(?![aeiou])').test(t) && !(l==='r'&&/rr/.test(t)); }
+  if(g.indexOf('TR:')===0){ return new RegExp('('+g.slice(3)+')[aeiou]').test(t); }
+  if(g==='ñ') return /ñ/.test(tw);
+  if(g==='r') return /[aeiou]r[aeiou]/.test(t) && !/rr/.test(t);
+  if(g==='rr') return /rr/.test(t)||/^r/.test(t);
+  if(g==='c') return /c[aou]|qu[ei]/.test(t);
+  if(g==='g') return /g[aou]|gu[ei]/.test(t);
+  if(g==='j') return /j|g[ei]/.test(t);
+  if(g==='z') return /z|c[ei]/.test(t);
+  if(g==='y') return /y/.test(t);
+  if(g==='h') return /h/.test(t.replace(/ch/g,''));
+  if(g==='l') return /(^|[^pbcgf])l[aeiou]/.test(t.replace(/ll/g,''));
+  if(g==='n') return /n[aeiou]/.test(t);
+  if(g==='s') return /s[aeiou]/.test(t);
+  if(g==='t') return /t[aeiou]/.test(t);
+  return new RegExp(g+'[aeiou]').test(t);
+}
+/* Separador de sílabas sencillo */
+LZ.silabas = function(w){ var V='aeiouáéíóúü', F='aeoáéíóú', s=w.toLowerCase(), u=[];
+  for(var i=0;i<s.length;){ var d=s.substr(i,2); if(['ch','ll','rr','qu'].indexOf(d)>=0||(d==='gu'&&/[eiéí]/.test(s.charAt(i+2)))){u.push(d);i+=2;} else {u.push(s.charAt(i));i++;} }
+  var isV=function(x){return x.length===1&&V.indexOf(x)>=0;}, out=[], cur='';
+  var nucleos=[]; for(var k=0;k<u.length;k++) if(isV(u[k])) nucleos.push(k);
+  var cortes=[];
+  for(var a=0;a<nucleos.length-1;a++){ var x=nucleos[a], y=nucleos[a+1], cons=y-x-1;
+    if(cons===0){ if(F.indexOf(u[x])>=0&&F.indexOf(u[y])>=0) cortes.push(y); continue; }
+    if(cons===1){ cortes.push(x+1); continue; }
+    var par=u[y-2]+u[y-1];
+    if(cons===2){ cortes.push(/^(pl|bl|cl|gl|fl|kl|pr|br|cr|gr|fr|tr|dr)$/.test(par)?x+1:x+2); continue; }
+    cortes.push(/^(pl|bl|cl|gl|fl|kl|pr|br|cr|gr|fr|tr|dr)$/.test(par)?y-2:y-1); }
+  var j=0; cortes.push(u.length); cortes.forEach(function(c){ out.push(u.slice(j,c).join('')); j=c; });
+  return out.filter(Boolean); };
+
+/* Variantes con un fallo (para «rodea la palabra correcta») */
+var SIM={m:'n',n:'m',p:'b',b:'d',d:'b',l:'r',r:'l',s:'z',z:'s',t:'d',c:'q',q:'c',f:'v',v:'f',g:'j',j:'g',ñ:'n',a:'o',o:'a',e:'i',i:'e',u:'o'};
+function variantes(w, r){ var out=[], tries=0; while(out.length<3&&tries<40){ tries++; var i=r.int(w.length), c=w.charAt(i), s=SIM[c]; if(!s) continue; var v=w.slice(0,i)+s+w.slice(i+1); if(v!==w&&out.indexOf(v)<0) out.push(v); }
+  if(out.length<3){ var sy=LZ.silabas(w); if(sy.length>1){ out.push(sy.slice().reverse().join('')); } } return out.slice(0,3); }
+
+var lig = function(t, size){ return '<span class="lig" style="font-size:'+(size||30)+'px">'+H.esc(t)+'</span>'; };
+var ord = function(g){ var i=ORDEN.indexOf(g.replace(/^(INV|TR):.*/,'')); return i<0?ORDEN.length-1:i; };
+
+/* ---------- Fichas de un grupo de sílabas ---------- */
+function fichasGrupo(niv, gr, r, idxNivel){
+  var nom=gr[0], sil=gr[1].split(' '), g=gr[2], hasta = niv.n===1 ? Math.max(0,ord(g)) : (niv.n>=4?ORDEN.length-1:ord(g));
+  if(g==='') hasta=-1;
+  var palsTxt=PAL.filter(function(w){ return tieneObj(w,g) && (niv.n>=4 || g==='' ? true : letrasOk(w,hasta)); });
+  if(g==='') palsTxt=PAL.filter(function(w){return /^[aeiou]/.test(CQ.sinTilde(w));});
+  var conDib=CQ.P.filter(function(p){ return ['per'].indexOf(p.cat)<0 && (g===''?/^[aeiou]/.test(CQ.sinTilde(p.w)):tieneObj(p.w,g)); });
+  var fr=FR.filter(function(f){ return f.split(/\s+/).some(function(w){return tieneObj(w.replace(/[.,¿?¡!]/g,''),g);}) && (niv.n>=4||g===''||f.split(/\s+/).every(function(w){return letrasOk(w.replace(/[.,¿?¡!]/g,''),Math.max(hasta,0));})); });
+  if(fr.length<2||g==='') fr=r.take(palsTxt.filter(function(w){return w.length>2;}),4);
+  var sec='Lectura '+niv.n+' · '+nom, out=[];
+  /* 1. Vocabulario */
+  var voc=r.take(conDib,Math.min(12,conDib.length));
+  if(voc.length) out.push({sec:sec,acc:'lee',tit:'Vocabulario: '+sil.join(' – '),body:H.grid(voc.map(function(p){return H.cel(dib(p.id,{size:96})+'<div>'+lig(p.w,30)+'</div>','padding:6px');}),voc.length>9?4:3,14),
+    nota:'Leed juntos cada palabra señalando el dibujo. Que dé una palmada por sílaba y diga cuál lleva '+sil[0]+'…'});
+  /* 2. Repasa y lee */
+  var prev=[]; LZ.NIVELES.slice(0,idxNivel+1).forEach(function(nv){ (nv.grupos||[]).forEach(function(q){ if(q!==gr) prev=prev.concat(q[1].split(' ')); else prev.push('__'); }); });
+  var hasta2=prev.indexOf('__'); prev=prev.slice(0,hasta2).filter(function(x){return x!=='__';});
+  var tabla=[]; for(var k=0;k<24;k++) tabla.push(k%2===0||!prev.length?r.pick(sil):r.pick(prev.slice(-15)));
+  var mez=r.shuf(r.take(palsTxt,Math.min(7,palsTxt.length)).concat(r.take(PAL.filter(function(w){return !tieneObj(w,g)&&letrasOk(w,Math.max(hasta,0));}),5)));
+  out.push({sec:sec,acc:'repasa',tit:'Repasa y lee: '+sil.join(' · '),body:'<div class="fila" style="justify-content:center;gap:14px;flex-wrap:wrap">'+sil.map(function(s){return H.trazo(s,s.length>2?100:120,'Playwrite ES,cursive');}).join('')+'</div>'+
+    '<div class="sub" style="margin-top:12px">'+(g?'Lee las sílabas':'Lee las vocales')+'</div>'+H.grid(tabla.map(function(s){return H.cel('<span class="pal-flu">'+s+'</span>');}),6,6,'border:3px solid #e2e8f0;border-radius:14px;padding:10px')+
+    (g?'<div class="sub" style="margin-top:12px">Rodea las palabras que llevan '+sil.slice(0,3).join(', ')+'…</div>'+H.grid(mez.map(function(w){return H.cel(lig(w,28));}),4,10,'border:3px dashed #fda4af;border-radius:16px;padding:12px'):''),
+    nota:'Repasad las sílabas con el dedo antes que con el lápiz. Leed la tabla de izquierda a derecha, varias veces, cada vez un poco más rápido.'});
+  /* 3. Rodea la palabra correcta */
+  var rc=r.take(conDib,Math.min(6,conDib.length));
+  if(rc.length>=3) out.push({sec:sec,acc:'rodea',tit:'Rodea la palabra que corresponde al dibujo',body:rc.map(function(p){ var lg=p.w.length>6, ops=r.shuf([p.w].concat(variantes(p.w,r).slice(0,lg?2:3))); return H.fila([dib(p.id,{size:84})].concat(['<span style="flex:1;display:flex;justify-content:space-around;gap:10px">'+ops.map(function(o){return lig(o,lg?24:30);}).join('<span style="color:#94a3b8">·</span>')+'</span>']),'gap:16px;margin-bottom:14px;border-bottom:2px dashed #e2e8f0;padding-bottom:6px'); }).join(''),
+    nota:'Solo una está bien escrita. Que lea las cuatro en voz alta antes de rodear.'});
+  /* 4. Une y escribe */
+  var ue=r.take(conDib,Math.min(5,conDib.length));
+  if(ue.length>=3){ var der=r.shuf(ue.map(function(p){return p.w;}));
+    out.push({sec:sec,acc:'une',tit:'Une cada palabra con su dibujo y escríbela',body:'<div class="parejas">'+ue.map(function(p,i){return '<div class="fila par">'+dib(p.id,{size:72})+H.punto+'<span class="hueco"></span>'+H.punto+lig(der[i],30)+'</div>';}).join('')+'</div><div class="sub" style="margin-top:14px">Escribe las palabras</div>'+H.pauta(3),
+      nota:'Primero une; después copia las palabras con buena letra, enlazando bien.'}); }
+  /* 5. Completa la sílaba */
+  var cp=r.take(palsTxt.filter(function(w){return LZ.silabas(w).length>=2;}),Math.min(8,palsTxt.length)), cel=cp.map(function(w){ var sy=LZ.silabas(w), k=sy.findIndex(function(s){return tieneObj(s,g)||sil.indexOf(CQ.sinTilde(s))>=0;}); if(k<0) k=0; return H.cel(lig(sy.map(function(s,i){return i===k?'___':s;}).join(''),30),'padding:8px;border-bottom:2px dashed #e2e8f0'); });
+  if(cp.length>=4) out.push({sec:sec,acc:'escribe',tit:'Completa con la sílaba que falta',body:H.modelo('<span style="font-size:26px">'+sil.map(function(s){return lig(s,30);}).join(' · ')+'</span>')+H.grid(cel,2,12)+'<div class="guion"><b>Soluciones:</b> '+cp.join(', ')+'</div>',
+    nota:'Que diga la palabra entera en voz alta para descubrir qué sílaba falta.'});
+  /* 6. Lee y dibuja */
+  var fd=r.take(fr,4);
+  if(fd.length>=2) out.push({sec:sec,acc:'dibuja',tit:'Lee y dibuja',body:H.grid(fd.map(function(f){return '<div style="width:100%"><div class="dibujo-hueco" style="height:190px"></div><div style="text-align:center;margin-top:6px">'+lig(f,24)+'</div></div>';}),2,18),
+    nota:'Que lea la frase entera antes de dibujar. Si dibuja bien, ¡ha comprendido!'});
+  return out;
+}
+/* ---------- Fichas de textos ---------- */
+function fichasTextos(niv, r){ var out=[], sec='Lectura '+niv.n+' · '+niv.nom;
+  var lista=TX.filter(function(t){return t.n===niv.n;}).concat((CQ.TEXTOS||[]).filter(function(t){return t.L===niv.n-3;}).map(function(t){return {n:niv.n,t:t.t,x:t.x,q:t.q};}));
+  if(niv.n===6){ var fr=r.take(FR,8);
+    out.push({sec:sec,acc:'lee',tit:'Leo frases y dibujo',body:H.grid(fr.slice(0,4).map(function(f){return '<div style="width:100%"><div class="dibujo-hueco" style="height:180px"></div><div style="text-align:center;margin-top:6px">'+lig(f,24)+'</div></div>';}),2,18),nota:'Que lea cada frase dos veces antes de dibujar.'});
+    out.push({sec:sec,acc:'lee',tit:'Lee y contesta SÍ o NO',body:fr.slice(4).map(function(f){ var neg=r.int(2); return H.caja('<div class="frase">'+f+'</div>','margin-bottom:10px'); }).join('')+'<div class="guion">Después de leer cada frase, el adulto hace una pregunta (¿quién?, ¿qué?, ¿dónde?) y se responde con una frase completa.</div>',nota:'Comprensión oral de lo leído: preguntad por quién, qué hace y dónde.'}); }
+  lista.forEach(function(t){
+    var qs=t.q.map(function(q,i){ return '<div class="preg">'+(i+1)+'. '+q[0]+(q[1]&&q[1].map?'<div class="fila" style="gap:14px;margin-top:6px">'+r.shuf(q[1]).map(function(o){return '<span class="opc">'+o+'</span>';}).join('')+'</div>':(q[1]===1?' <span class="inf">pienso</span>':'')+H.pauta(1))+'</div>'; }).join('');
+    var vf=(t.vf||[]).map(function(v){return '<div class="fila" style="justify-content:space-between;margin:6px 0"><span class="preg" style="margin:0">'+v+'</span><span class="sino"><span>V</span><span>F</span></span></div>';}).join('');
+    out.push({sec:sec,acc:'lee',tit:'Leo y comprendo: «'+t.t+'»',body:'<div class="texto" style="font-size:'+(niv.n===6?24:20)+'px">'+t.x+'</div>'+qs+(vf?H.caja('<div class="sub">Verdadero o falso</div>'+vf,'margin-top:8px'):''),
+      nota:'Lectura en voz alta dos veces (la segunda, más seguida). Las preguntas con «pienso» no están en el texto: hay que deducirlas.'});
+    if(niv.n>=7) out.push({sec:sec,acc:'dibuja',tit:'«'+t.t+'»: dibujo y escribo',body:H.caja('<div class="sub">Dibuja lo que más te ha gustado del texto</div><div class="dibujo-hueco" style="height:330px"></div>')+H.caja('<div class="sub">Cuéntalo con tus palabras</div>'+H.pauta(5),'margin-top:12px'),
+      nota:'Que vuelva a leer el texto antes de escribir. Valoramos que use sus propias palabras.'});
+  });
+  return out; }
+
+/* ---------- Construcción ---------- */
+var PALS=['#e11d48','#2563eb','#16a34a','#f59e0b','#7c3aed','#0891b2','#ea580c','#db2777'];
+LZ.html = function(op){ var niv=LZ.NIVELES[op.nivel-1]||LZ.NIVELES[0], r=CQ.rng((op.semilla||'')+'|lz|'+niv.n), pags=[];
+  if(niv.grupos){ var sel=op.grupos&&op.grupos.length?op.grupos:niv.grupos.map(function(_,i){return i;});
+    niv.grupos.forEach(function(g,i){ if(sel.indexOf(i)<0) return; fichasGrupo(niv,g,r,op.nivel-1).forEach(function(p){ p.color=PALS[i%PALS.length]; pags.push(p); }); }); }
+  else fichasTextos(niv,r).forEach(function(p,i){ p.color=PALS[Math.floor(i/2)%PALS.length]; pags.push(p); });
+  var logo=op.logo||'', html='';
+  html+='<section class="pag portada"><div class="marco"><div class="port-in">'+(logo?'<img class="logo" src="'+logo+'" alt="CEIP Capitulaciones">':'')+
+    '<h1>Lecturas<br><span>comprensivas</span></h1><div class="port-area" style="font-size:40px;padding:4px 30px">'+niv.n+'</div><div class="port-area">'+H.esc(niv.nom)+'</div><div class="port-trim">'+H.esc(niv.curso)+'</div>'+
+    '<div class="port-deco">'+['libro','lapiz','sol','arbol','casa','gato','flor'].map(function(d,i){return dib(d,{size:[70,60,60,110,110,60,60][i]});}).join('')+'</div>'+
+    '<div class="port-nom">Me llamo: <i></i></div><div class="port-pie">Aula de Pedagogía Terapéutica · CEIP Capitulaciones'+(op.curso?' · Curso '+H.esc(op.curso):'')+'</div></div></div></section>';
+  var CQp=CQ._pagina;
+  pags.forEach(function(p,i){ p.num=i+1; html+=CQp(p); });
+  html+='<section class="pag diploma"><div class="marco"><div class="dip">'+(logo?'<img class="logo" src="'+logo+'" alt="">':'')+'<h1>¡Ya leo mejor!</h1><div class="estrellas">★ ★ ★ ★ ★</div><p>Este diploma es para</p><i class="lin" style="width:70%;display:block;margin:30px auto"></i><p>por terminar las Lecturas comprensivas '+niv.n+'<br>con mucho esfuerzo.</p><div class="firmas"><span>Fecha: <i class="lin"></i></span><span>Firma: <i class="lin"></i></span></div></div></div></section>';
+  return {html:html,total:pags.length,nivel:niv};
+};
+LZ.PAL=PAL; LZ.FR=FR; LZ.TX=TX; LZ.letrasOk=letrasOk; LZ.tieneObj=tieneObj;
 })();
