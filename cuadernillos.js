@@ -1,0 +1,1230 @@
+/* ==========================================================================
+   Cuadernillos de trabajo · Gestor PT y AL
+   Genera cuadernillos imprimibles (A4 vertical) a partir del programa
+   específico de cada alumno/a, por trimestre y nivel de trabajo.
+   ========================================================================== */
+(function(){
+'use strict';
+var CQ = window.CQ = window.CQ || {};
+var K = '#2b2d42';           // color del contorno
+var SW = 3.6;                // grosor del contorno
+
+/* ---------- Biblioteca de dibujos (SVG 100×100) ----------
+   Cada dibujo es una función f(c) donde c(color) devuelve el color o blanco
+   si se pide el dibujo «para colorear». */
+var I = {};
+function S(extra){ return 'stroke="'+K+'" stroke-width="'+SW+'" stroke-linejoin="round" stroke-linecap="round"'+(extra?' '+extra:''); }
+var s = S();
+
+I.sol = function(c){ var r=''; for(var i=0;i<8;i++){var a=i*Math.PI/4,x1=50+30*Math.cos(a),y1=50+30*Math.sin(a),x2=50+43*Math.cos(a),y2=50+43*Math.sin(a);r+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" '+s+'/>';}
+  return r+'<circle cx="50" cy="50" r="22" fill="'+c('#ffcd3c')+'" '+s+'/><circle cx="43" cy="47" r="2.4" fill="'+K+'"/><circle cx="57" cy="47" r="2.4" fill="'+K+'"/><path d="M42 56 Q50 63 58 56" fill="none" '+s+'/>'; };
+I.luna = function(c){ return '<path d="M58 12 A38 38 0 1 0 88 68 A30 30 0 1 1 58 12Z" fill="'+c('#ffe27a')+'" '+s+'/>'; };
+I.estrella = function(c){ return '<polygon points="50,8 61,37 92,38 67,57 76,88 50,70 24,88 33,57 8,38 39,37" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.nube = function(c){ return '<path d="M25 72 Q8 72 10 58 Q12 46 26 47 Q28 30 46 30 Q60 30 64 42 Q80 38 86 52 Q94 70 76 72 Z" fill="'+c('#e6f3ff')+'" '+s+'/>'; };
+I.corazon = function(c){ return '<path d="M50 86 C12 62 8 30 30 22 C41 18 48 26 50 32 C52 26 59 18 70 22 C92 30 88 62 50 86Z" fill="'+c('#ff5a6e')+'" '+s+'/>'; };
+I.flor = function(c){ var p=''; for(var i=0;i<5;i++){var a=-Math.PI/2+i*2*Math.PI/5;p+='<circle cx="'+(50+15*Math.cos(a)).toFixed(1)+'" cy="'+(36+15*Math.sin(a)).toFixed(1)+'" r="10" fill="'+c('#ff8fb8')+'" '+s+'/>';}
+  return '<path d="M50 50 L50 92" fill="none" '+s+'/><path d="M50 78 Q36 64 30 74 Q40 82 50 78Z" fill="'+c('#5cbf5c')+'" '+s+'/>'+p+'<circle cx="50" cy="36" r="8" fill="'+c('#ffcd3c')+'" '+s+'/>'; };
+I.arbol = function(c){ return '<rect x="43" y="58" width="14" height="34" rx="2" fill="'+c('#a0693c')+'" '+s+'/><circle cx="50" cy="38" r="30" fill="'+c('#5cbf5c')+'" '+s+'/><circle cx="40" cy="32" r="4" fill="'+c('#e8524a')+'" '+s+'/><circle cx="60" cy="44" r="4" fill="'+c('#e8524a')+'" '+s+'/><circle cx="55" cy="26" r="4" fill="'+c('#e8524a')+'" '+s+'/>'; };
+I.hoja = function(c){ return '<path d="M20 80 Q20 25 80 20 Q82 75 20 80Z" fill="'+c('#7ccf5a')+'" '+s+'/><path d="M22 78 Q48 52 70 30" fill="none" '+s+'/>'; };
+I.seta = function(c){ return '<path d="M40 56 L38 88 L62 88 L60 56Z" fill="'+c('#fff1d6')+'" '+s+'/><path d="M12 58 Q14 16 50 16 Q86 16 88 58 Z" fill="'+c('#e8524a')+'" '+s+'/><circle cx="34" cy="38" r="6" fill="#fff" '+s+'/><circle cx="60" cy="30" r="5" fill="#fff" '+s+'/><circle cx="68" cy="47" r="4" fill="#fff" '+s+'/>'; };
+I.globo = function(c){ return '<path d="M50 70 Q46 80 52 86 Q58 92 50 98" fill="none" '+s+'/><ellipse cx="50" cy="38" rx="24" ry="30" fill="'+c('#ff5a6e')+'" '+s+'/><path d="M46 68 L54 68 L50 74Z" fill="'+c('#ff5a6e')+'" '+s+'/>'+(c('x')==='x'?'<ellipse cx="41" cy="27" rx="5" ry="8" fill="#fff" opacity=".7"/>':''); };
+I.pelota = function(c){ return '<circle cx="50" cy="50" r="38" fill="#fff" '+s+'/><path d="M14 40 Q50 52 86 40 L88 56 Q50 68 12 56Z" fill="'+c('#e8524a')+'" '+s+'/><path d="M50 12 Q36 50 50 88" fill="none" '+s+'/>'; };
+I.casa = function(c){ return '<rect x="20" y="45" width="60" height="45" fill="'+c('#ffe3b3')+'" '+s+'/><polygon points="12,48 50,14 88,48" fill="'+c('#e8524a')+'" '+s+'/><rect x="42" y="62" width="16" height="28" fill="'+c('#a0693c')+'" '+s+'/><rect x="25" y="55" width="12" height="12" fill="'+c('#8fd3ff')+'" '+s+'/><rect x="63" y="55" width="12" height="12" fill="'+c('#8fd3ff')+'" '+s+'/>'; };
+I.coche = function(c){ return '<path d="M8 66 L8 52 Q10 46 18 46 L28 46 L38 30 L66 30 L78 46 L88 48 Q94 50 94 58 L94 66 Z" fill="'+c('#e8524a')+'" '+s+'/><path d="M40 34 L36 46 L52 46 L52 34Z M56 34 L56 46 L72 46 L64 34Z" fill="'+c('#bfe6ff')+'" '+s+'/><circle cx="28" cy="68" r="10" fill="'+c('#555')+'" '+s+'/><circle cx="74" cy="68" r="10" fill="'+c('#555')+'" '+s+'/>'; };
+I.autobus = function(c){ return '<rect x="6" y="24" width="88" height="46" rx="6" fill="'+c('#ffc83d')+'" '+s+'/><rect x="12" y="31" width="15" height="14" fill="'+c('#bfe6ff')+'" '+s+'/><rect x="32" y="31" width="15" height="14" fill="'+c('#bfe6ff')+'" '+s+'/><rect x="52" y="31" width="15" height="14" fill="'+c('#bfe6ff')+'" '+s+'/><rect x="72" y="31" width="15" height="24" fill="'+c('#bfe6ff')+'" '+s+'/><line x1="8" y1="54" x2="66" y2="54" '+s+'/><circle cx="26" cy="72" r="9" fill="'+c('#555')+'" '+s+'/><circle cx="74" cy="72" r="9" fill="'+c('#555')+'" '+s+'/>'; };
+I.barco = function(c){ return '<path d="M10 66 L90 66 L78 86 L22 86Z" fill="'+c('#a0693c')+'" '+s+'/><line x1="50" y1="14" x2="50" y2="66" '+s+'/><polygon points="52,16 52,60 82,60" fill="'+c('#ffffff')+'" '+s+'/><polygon points="48,24 48,60 24,60" fill="'+c('#e8524a')+'" '+s+'/>'; };
+I.avion = function(c){ return '<path d="M10 52 Q10 44 22 44 L80 44 Q94 46 94 52 Q94 58 80 60 L22 60 Q10 60 10 52Z" fill="'+c('#dfeefc')+'" '+s+'/><path d="M44 46 L58 18 L66 18 L62 46Z M44 58 L58 86 L66 86 L62 58Z" fill="'+c('#4fa3e0')+'" '+s+'/><path d="M14 46 L8 32 L16 32 L26 46Z" fill="'+c('#4fa3e0')+'" '+s+'/><circle cx="76" cy="52" r="3" fill="'+K+'"/><circle cx="66" cy="52" r="3" fill="'+K+'"/>'; };
+I.bici = function(c){ return '<circle cx="24" cy="64" r="18" fill="none" '+s+'/><circle cx="76" cy="64" r="18" fill="none" '+s+'/><path d="M24 64 L40 38 L66 38 L76 64 M40 38 L52 64 L66 38 M24 64 L52 64" fill="none" stroke="'+c('#2f9e6e')+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 30 L46 30 M64 38 L62 26 L72 24" fill="none" '+s+'/>'; };
+I.tren = function(c){ return '<rect x="40" y="30" width="50" height="40" rx="4" fill="'+c('#4fa3e0')+'" '+s+'/><rect x="10" y="44" width="34" height="26" fill="'+c('#e8524a')+'" '+s+'/><rect x="16" y="28" width="10" height="16" fill="'+c('#555')+'" '+s+'/><rect x="50" y="38" width="14" height="12" fill="'+c('#bfe6ff')+'" '+s+'/><rect x="70" y="38" width="14" height="12" fill="'+c('#bfe6ff')+'" '+s+'/><circle cx="24" cy="74" r="8" fill="'+c('#555')+'" '+s+'/><circle cx="56" cy="74" r="8" fill="'+c('#555')+'" '+s+'/><circle cx="78" cy="74" r="8" fill="'+c('#555')+'" '+s+'/>'; };
+I.manzana = function(c){ return '<path d="M50 30 Q30 18 18 34 Q8 52 22 74 Q34 92 50 82 Q66 92 78 74 Q92 52 82 34 Q70 18 50 30Z" fill="'+c('#e8524a')+'" '+s+'/><path d="M50 30 Q50 18 56 12" fill="none" '+s+'/><path d="M54 22 Q66 10 76 18 Q66 28 54 22Z" fill="'+c('#5cbf5c')+'" '+s+'/>'; };
+I.platano = function(c){ return '<path d="M16 30 Q22 76 82 72 Q86 66 80 64 Q36 62 28 26 Q22 22 16 30Z" fill="'+c('#ffd84a')+'" '+s+'/><path d="M16 30 L12 22" fill="none" '+s+'/>'; };
+I.pera = function(c){ return '<path d="M50 18 Q36 18 38 40 Q18 56 24 76 Q32 92 50 90 Q68 92 76 76 Q82 56 62 40 Q64 18 50 18Z" fill="'+c('#b5d94a')+'" '+s+'/><path d="M50 18 L52 8" fill="none" '+s+'/><path d="M53 14 Q62 4 70 10 Q62 18 53 14Z" fill="'+c('#5cbf5c')+'" '+s+'/>'; };
+I.uvas = function(c){ var p='',pos=[[38,36],[62,36],[50,52],[26,50],[74,50],[38,66],[62,66],[50,80]]; pos.forEach(function(q){p+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="11" fill="'+c('#8e5bd6')+'" '+s+'/>';});
+  return '<path d="M50 26 L50 10" fill="none" '+s+'/><path d="M50 16 Q62 6 72 14 Q60 22 50 16Z" fill="'+c('#5cbf5c')+'" '+s+'/>'+p; };
+I.naranja = function(c){ return '<circle cx="50" cy="54" r="34" fill="'+c('#ff9f2e')+'" '+s+'/><path d="M50 20 Q58 8 70 12 Q62 24 50 20Z" fill="'+c('#5cbf5c')+'" '+s+'/><circle cx="40" cy="46" r="2" fill="'+K+'"/><circle cx="62" cy="60" r="2" fill="'+K+'"/><circle cx="52" cy="70" r="2" fill="'+K+'"/>'; };
+I.fresa = function(c){ return '<path d="M50 90 Q16 60 20 38 Q24 26 50 28 Q76 26 80 38 Q84 60 50 90Z" fill="'+c('#ff4f5e')+'" '+s+'/><path d="M30 30 L40 16 L50 26 L60 16 L70 30 Q50 38 30 30Z" fill="'+c('#5cbf5c')+'" '+s+'/><g fill="'+K+'"><circle cx="38" cy="46" r="2"/><circle cx="52" cy="44" r="2"/><circle cx="64" cy="50" r="2"/><circle cx="44" cy="60" r="2"/><circle cx="58" cy="64" r="2"/><circle cx="50" cy="76" r="2"/></g>'; };
+I.pan = function(c){ return '<path d="M12 66 Q8 36 50 32 Q92 36 88 66 Q86 76 50 76 Q14 76 12 66Z" fill="'+c('#e7a95c')+'" '+s+'/><path d="M34 42 L28 56 M52 40 L46 56 M70 42 L64 56" fill="none" '+s+'/>'; };
+I.queso = function(c){ return '<path d="M10 70 L10 46 L86 30 L90 70Z" fill="'+c('#ffd84a')+'" '+s+'/><path d="M10 46 L50 26 L86 30" fill="'+c('#ffe98a')+'" '+s+'/><circle cx="30" cy="58" r="6" fill="'+c('#f2b520')+'" '+s+'/><circle cx="62" cy="54" r="5" fill="'+c('#f2b520')+'" '+s+'/><circle cx="74" cy="64" r="3" fill="'+c('#f2b520')+'" '+s+'/>'; };
+I.huevo = function(c){ return '<path d="M50 10 Q78 12 80 56 Q80 90 50 90 Q20 90 20 56 Q22 12 50 10Z" fill="'+c('#fff6e0')+'" '+s+'/>'; };
+I.leche = function(c){ return '<path d="M28 30 L40 14 L60 14 L72 30 L72 90 L28 90Z" fill="#fff" '+s+'/><path d="M28 30 L72 30" '+s+'/><rect x="28" y="48" width="44" height="24" fill="'+c('#4fa3e0')+'" '+s+'/>'; };
+I.zanahoria = function(c){ return '<path d="M30 34 Q50 28 70 34 L52 94 Q50 96 48 94Z" fill="'+c('#ff9f2e')+'" '+s+'/><path d="M40 30 Q30 10 42 8 Q48 16 50 28 Q54 10 64 12 Q66 24 58 30" fill="'+c('#5cbf5c')+'" '+s+'/><path d="M40 48 L48 48 M50 62 L58 62 M44 74 L50 74" '+s+'/>'; };
+I.helado = function(c){ return '<path d="M30 48 L50 94 L70 48Z" fill="'+c('#e7a95c')+'" '+s+'/><circle cx="50" cy="36" r="22" fill="'+c('#ff9ec4')+'" '+s+'/><circle cx="50" cy="12" r="5" fill="'+c('#e8524a')+'" '+s+'/>'; };
+I.gato = function(c){ return '<path d="M20 44 L22 12 L42 30 L58 30 L78 12 L80 44 Q86 84 50 86 Q14 84 20 44Z" fill="'+c('#ffb347')+'" '+s+'/><circle cx="38" cy="52" r="4" fill="'+K+'"/><circle cx="62" cy="52" r="4" fill="'+K+'"/><path d="M46 62 L54 62 L50 67Z" fill="'+c('#ff7a8a')+'" '+s+'/><path d="M50 67 Q44 74 40 70 M50 67 Q56 74 60 70 M12 60 L32 62 M12 70 L32 66 M88 60 L68 62 M88 70 L68 66" fill="none" stroke="'+K+'" stroke-width="2.4" stroke-linecap="round"/>'; };
+I.perro = function(c){ return '<path d="M26 30 Q14 20 8 40 Q6 60 20 62 L26 40" fill="'+c('#7a4b28')+'" '+s+'/><path d="M74 30 Q86 20 92 40 Q94 60 80 62 L74 40" fill="'+c('#7a4b28')+'" '+s+'/><path d="M24 40 Q24 18 50 18 Q76 18 76 40 L76 62 Q74 88 50 88 Q26 88 24 62Z" fill="'+c('#c68a4e')+'" '+s+'/><ellipse cx="50" cy="68" rx="16" ry="12" fill="'+c('#f2d2a9')+'" '+s+'/><circle cx="38" cy="46" r="4" fill="'+K+'"/><circle cx="62" cy="46" r="4" fill="'+K+'"/><ellipse cx="50" cy="62" rx="6" ry="4" fill="'+K+'"/><path d="M50 66 L50 72 Q44 78 40 74 M50 72 Q56 78 60 74" fill="none" stroke="'+K+'" stroke-width="2.4" stroke-linecap="round"/>'; };
+I.pato = function(c){ return '<path d="M20 62 Q16 86 50 88 Q86 88 86 66 Q86 52 70 54 L60 56 Q40 46 20 62Z" fill="'+c('#ffd84a')+'" '+s+'/><circle cx="34" cy="36" r="20" fill="'+c('#ffd84a')+'" '+s+'/><path d="M10 38 Q4 44 14 46 L20 42Z" fill="'+c('#ff9f2e')+'" '+s+'/><circle cx="32" cy="32" r="3.5" fill="'+K+'"/><path d="M48 70 Q62 62 72 70" fill="none" '+s+'/>'; };
+I.pez = function(c){ return '<path d="M74 50 L94 30 L94 70Z" fill="'+c('#4fa3e0')+'" '+s+'/><path d="M8 50 Q30 18 62 26 Q80 34 80 50 Q80 66 62 74 Q30 82 8 50Z" fill="'+c('#4fa3e0')+'" '+s+'/><circle cx="26" cy="46" r="4" fill="'+K+'"/><path d="M44 34 Q52 50 44 66" fill="none" '+s+'/>'; };
+I.pajaro = function(c){ return '<path d="M86 44 L96 40 L88 52Z" fill="'+c('#ff9f2e')+'" '+s+'/><path d="M14 46 L4 36 L4 60Z" fill="'+c('#4fa3e0')+'" '+s+'/><ellipse cx="48" cy="54" rx="36" ry="26" fill="'+c('#4fa3e0')+'" '+s+'/><circle cx="72" cy="42" r="4" fill="'+K+'"/><path d="M28 50 Q44 70 60 52" fill="'+c('#8fd3ff')+'" '+s+'/><path d="M40 80 L38 92 M56 80 L58 92" '+s+'/>'; };
+I.oso = function(c){ return '<circle cx="24" cy="26" r="12" fill="'+c('#a0693c')+'" '+s+'/><circle cx="76" cy="26" r="12" fill="'+c('#a0693c')+'" '+s+'/><circle cx="50" cy="54" r="34" fill="'+c('#a0693c')+'" '+s+'/><ellipse cx="50" cy="66" rx="16" ry="12" fill="'+c('#e7c49a')+'" '+s+'/><circle cx="38" cy="48" r="4" fill="'+K+'"/><circle cx="62" cy="48" r="4" fill="'+K+'"/><ellipse cx="50" cy="61" rx="6" ry="4" fill="'+K+'"/>'; };
+I.abeja = function(c){ return '<ellipse cx="40" cy="30" rx="14" ry="18" fill="'+c('#dff4ff')+'" '+s+'/><ellipse cx="62" cy="30" rx="14" ry="18" fill="'+c('#dff4ff')+'" '+s+'/><ellipse cx="50" cy="60" rx="34" ry="24" fill="'+c('#ffd84a')+'" '+s+'/><path d="M40 38 Q36 60 40 82 M58 37 Q54 60 58 83" fill="none" stroke="'+K+'" stroke-width="8"/><circle cx="76" cy="54" r="3.5" fill="'+K+'"/><path d="M16 60 L6 60" '+s+'/>'; };
+I.conejo = function(c){ return '<ellipse cx="36" cy="26" rx="9" ry="22" fill="'+c('#ffffff')+'" '+s+'/><ellipse cx="64" cy="26" rx="9" ry="22" fill="'+c('#ffffff')+'" '+s+'/><ellipse cx="36" cy="28" rx="4" ry="14" fill="'+c('#ffb6c8')+'"/><ellipse cx="64" cy="28" rx="4" ry="14" fill="'+c('#ffb6c8')+'"/><circle cx="50" cy="62" r="28" fill="'+c('#ffffff')+'" '+s+'/><circle cx="40" cy="56" r="4" fill="'+K+'"/><circle cx="60" cy="56" r="4" fill="'+K+'"/><path d="M46 66 L54 66 L50 70Z" fill="'+c('#ff7a8a')+'" '+s+'/><path d="M50 70 L50 76" '+s+'/>'; };
+I.vaca = function(c){ return '<path d="M18 30 L8 22 M82 30 L92 22" '+s+'/><path d="M22 28 Q50 14 78 28 L76 62 L24 62Z" fill="#fff" '+s+'/><path d="M30 30 Q40 34 36 44 Q28 46 26 38Z" fill="'+c('#3a3a3a')+'"/><path d="M66 26 Q74 32 72 40 Q64 40 62 32Z" fill="'+c('#3a3a3a')+'"/><ellipse cx="50" cy="70" rx="24" ry="16" fill="'+c('#ffb6c8')+'" '+s+'/><circle cx="40" cy="70" r="3.5" fill="'+K+'"/><circle cx="60" cy="70" r="3.5" fill="'+K+'"/><circle cx="38" cy="46" r="3.5" fill="'+K+'"/><circle cx="62" cy="46" r="3.5" fill="'+K+'"/>'; };
+I.raton = function(c){ return '<path d="M84 70 Q98 76 92 88" fill="none" '+s+'/><circle cx="30" cy="30" r="16" fill="'+c('#c9ccd6')+'" '+s+'/><circle cx="30" cy="30" r="8" fill="'+c('#ffb6c8')+'"/><path d="M14 74 Q14 40 50 40 Q86 40 86 74Z" fill="'+c('#c9ccd6')+'" '+s+'/><circle cx="34" cy="58" r="3.5" fill="'+K+'"/><circle cx="16" cy="70" r="4" fill="'+c('#ff7a8a')+'" '+s+'/>'; };
+I.mariposa = function(c){ return '<ellipse cx="30" cy="34" rx="20" ry="18" fill="'+c('#ff8fb8')+'" '+s+'/><ellipse cx="70" cy="34" rx="20" ry="18" fill="'+c('#ff8fb8')+'" '+s+'/><ellipse cx="32" cy="66" rx="16" ry="14" fill="'+c('#ffc83d')+'" '+s+'/><ellipse cx="68" cy="66" rx="16" ry="14" fill="'+c('#ffc83d')+'" '+s+'/><rect x="45" y="22" width="10" height="60" rx="5" fill="'+c('#7a4b28')+'" '+s+'/><path d="M48 22 L40 8 M52 22 L60 8" '+s+'/>'; };
+I.caracol = function(c){ return '<path d="M6 84 L82 84 Q92 84 90 72 L78 72" fill="'+c('#a8e06a')+'" '+s+'/><path d="M86 74 L84 52 M78 72 L74 54" '+s+'/><circle cx="46" cy="54" r="30" fill="'+c('#ff9f2e')+'" '+s+'/><path d="M46 54 m0 0 q8 -2 6 -10 q-4 -10 -16 -4 q-12 8 -4 22 q10 14 28 4 q16 -10 8 -30" fill="none" '+s+'/>'; };
+I.tortuga = function(c){ return '<circle cx="84" cy="62" r="10" fill="'+c('#a8e06a')+'" '+s+'/><path d="M24 74 L20 86 M64 74 L68 86" '+s+'/><path d="M12 74 Q14 30 50 30 Q86 30 86 74Z" fill="'+c('#5cbf5c')+'" '+s+'/><path d="M30 74 L36 50 L50 42 L64 50 L70 74 M36 50 L22 60 M64 50 L78 60" fill="none" '+s+'/><circle cx="87" cy="59" r="2.5" fill="'+K+'"/>'; };
+I.rana = function(c){ return '<circle cx="30" cy="30" r="14" fill="'+c('#6cc95a')+'" '+s+'/><circle cx="70" cy="30" r="14" fill="'+c('#6cc95a')+'" '+s+'/><ellipse cx="50" cy="60" rx="40" ry="28" fill="'+c('#6cc95a')+'" '+s+'/><circle cx="30" cy="30" r="7" fill="#fff" '+s+'/><circle cx="70" cy="30" r="7" fill="#fff" '+s+'/><circle cx="31" cy="31" r="3" fill="'+K+'"/><circle cx="71" cy="31" r="3" fill="'+K+'"/><path d="M28 62 Q50 78 72 62" fill="none" '+s+'/>'; };
+I.cerdo = function(c){ return '<path d="M22 32 L18 12 L38 24 M78 32 L82 12 L62 24" fill="'+c('#ffb6c8')+'" '+s+'/><circle cx="50" cy="54" r="34" fill="'+c('#ffb6c8')+'" '+s+'/><ellipse cx="50" cy="64" rx="14" ry="10" fill="'+c('#ff8fa8')+'" '+s+'/><circle cx="45" cy="64" r="2.6" fill="'+K+'"/><circle cx="55" cy="64" r="2.6" fill="'+K+'"/><circle cx="38" cy="46" r="3.5" fill="'+K+'"/><circle cx="62" cy="46" r="3.5" fill="'+K+'"/>'; };
+I.pollito = function(c){ return '<ellipse cx="50" cy="62" rx="30" ry="26" fill="'+c('#ffe14d')+'" '+s+'/><circle cx="50" cy="34" r="18" fill="'+c('#ffe14d')+'" '+s+'/><path d="M44 38 L50 46 L56 38Z" fill="'+c('#ff9f2e')+'" '+s+'/><circle cx="43" cy="30" r="3" fill="'+K+'"/><circle cx="57" cy="30" r="3" fill="'+K+'"/><path d="M40 88 L38 96 M60 88 L62 96" '+s+'/>'; };
+I.gallina = function(c){ return '<path d="M40 18 Q44 6 50 14 Q54 4 60 16" fill="'+c('#e8524a')+'" '+s+'/><path d="M86 40 Q96 30 92 54 Q92 86 52 88 Q16 88 18 60 Q20 40 40 40 Q36 18 56 18 Q70 20 68 40Z" fill="#fff" '+s+'/><path d="M40 28 L30 32 L40 36Z" fill="'+c('#ff9f2e')+'" '+s+'/><circle cx="50" cy="28" r="3" fill="'+K+'"/><path d="M46 38 Q44 48 50 46" fill="'+c('#e8524a')+'" '+s+'/><path d="M40 64 Q56 76 72 60" fill="none" '+s+'/>'; };
+I.lapiz = function(c){ return '<path d="M20 74 L68 26 L80 38 L32 86 Z" fill="'+c('#ffc83d')+'" '+s+'/><path d="M20 74 L12 94 L32 86Z" fill="'+c('#ffe3b3')+'" '+s+'/><path d="M15 87 L12 94 L19 91Z" fill="'+K+'"/><path d="M68 26 L76 18 Q80 14 84 18 L88 22 Q92 26 88 30 L80 38Z" fill="'+c('#ff8fb8')+'" '+s+'/>'; };
+I.libro = function(c){ return '<path d="M50 26 Q30 16 8 22 L8 82 Q30 76 50 86 Q70 76 92 82 L92 22 Q70 16 50 26Z" fill="'+c('#ffffff')+'" '+s+'/><path d="M50 26 L50 86" '+s+'/><path d="M16 36 L40 38 M16 48 L40 50 M16 60 L40 62 M60 38 L84 36 M60 50 L84 48 M60 62 L84 60" stroke="'+c('#4fa3e0')+'" stroke-width="3" stroke-linecap="round"/>'; };
+I.taza = function(c){ return '<path d="M72 44 Q90 44 88 58 Q86 72 70 70" fill="none" '+s+'/><path d="M18 36 L76 36 L70 84 Q68 90 60 90 L34 90 Q26 90 24 84Z" fill="'+c('#4fa3e0')+'" '+s+'/><path d="M38 28 Q34 20 40 14 M52 28 Q48 20 54 14" fill="none" stroke="'+K+'" stroke-width="2.6" stroke-linecap="round"/>'; };
+I.vaso = function(c){ return '<path d="M24 14 L76 14 L70 90 L30 90Z" fill="#fff" '+s+'/><path d="M27 40 L73 40 L70 90 L30 90Z" fill="'+c('#8fd3ff')+'" '+s+'/>'; };
+I.zapato = function(c){ return '<path d="M8 72 L8 44 Q8 36 18 38 L30 40 Q42 52 58 54 L84 58 Q94 62 92 72 Q92 80 82 80 L14 80 Q8 80 8 72Z" fill="'+c('#e8524a')+'" '+s+'/><path d="M8 70 L92 70" '+s+'/><path d="M32 46 L38 40 M40 52 L46 46" '+s+'/>'; };
+I.bota = function(c){ return '<path d="M26 10 L56 10 L58 58 L82 64 Q92 68 90 80 L90 88 L24 88 L26 10Z" fill="'+c('#3fae6a')+'" '+s+'/><path d="M24 78 L90 78" '+s+'/><path d="M26 22 L56 22" '+s+'/>'; };
+I.gorro = function(c){ return '<circle cx="50" cy="16" r="9" fill="'+c('#ffffff')+'" '+s+'/><path d="M16 70 Q14 24 50 24 Q86 24 84 70Z" fill="'+c('#e8524a')+'" '+s+'/><rect x="10" y="66" width="80" height="18" rx="6" fill="'+c('#ffffff')+'" '+s+'/>'; };
+I.camiseta = function(c){ return '<path d="M36 12 Q50 22 64 12 L92 28 L82 46 L72 40 L72 90 L28 90 L28 40 L18 46 L8 28Z" fill="'+c('#4fa3e0')+'" '+s+'/>'; };
+I.pantalon = function(c){ return '<path d="M24 10 L76 10 L80 90 L58 90 L50 40 L42 90 L20 90Z" fill="'+c('#3b6fd1')+'" '+s+'/><path d="M24 22 L76 22" '+s+'/>'; };
+I.llave = function(c){ return '<circle cx="28" cy="50" r="18" fill="'+c('#ffc83d')+'" '+s+'/><circle cx="28" cy="50" r="7" fill="#fff" '+s+'/><path d="M46 44 L92 44 L92 56 L84 56 L84 66 L74 66 L74 56 L46 56Z" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.reloj = function(c){ return '<circle cx="50" cy="52" r="38" fill="'+c('#ffffff')+'" '+s+'/><circle cx="50" cy="52" r="30" fill="#fff" stroke="'+c('#4fa3e0')+'" stroke-width="4"/><path d="M50 52 L50 30 M50 52 L64 60" fill="none" '+s+'/><circle cx="50" cy="52" r="3" fill="'+K+'"/>'; };
+I.mesa = function(c){ return '<rect x="8" y="34" width="84" height="12" rx="3" fill="'+c('#a0693c')+'" '+s+'/><path d="M16 46 L16 88 M84 46 L84 88" stroke="'+K+'" stroke-width="'+SW+'"/><rect x="13" y="46" width="7" height="42" fill="'+c('#a0693c')+'" '+s+'/><rect x="80" y="46" width="7" height="42" fill="'+c('#a0693c')+'" '+s+'/>'; };
+I.silla = function(c){ return '<rect x="26" y="10" width="10" height="80" fill="'+c('#e7a95c')+'" '+s+'/><rect x="26" y="50" width="50" height="10" fill="'+c('#e7a95c')+'" '+s+'/><rect x="66" y="60" width="10" height="30" fill="'+c('#e7a95c')+'" '+s+'/><path d="M36 22 L36 30" '+s+'/>'; };
+I.cama = function(c){ return '<rect x="8" y="30" width="12" height="58" fill="'+c('#a0693c')+'" '+s+'/><rect x="80" y="48" width="12" height="40" fill="'+c('#a0693c')+'" '+s+'/><rect x="20" y="56" width="60" height="18" fill="'+c('#ff8fb8')+'" '+s+'/><rect x="22" y="44" width="20" height="12" rx="5" fill="#fff" '+s+'/>'; };
+I.cuna = function(c){ return '<path d="M10 40 L90 40 L84 76 L16 76Z" fill="'+c('#8fd3ff')+'" '+s+'/><path d="M24 40 L22 76 M38 40 L37 76 M50 40 L50 76 M62 40 L63 76 M76 40 L78 76" '+s+'/><path d="M16 76 L12 90 M84 76 L88 90" '+s+'/>'; };
+I.tijeras = function(c){ return '<circle cx="24" cy="72" r="13" fill="'+c('#ff5a6e')+'" '+s+'/><circle cx="24" cy="72" r="6" fill="#fff" '+s+'/><circle cx="56" cy="80" r="13" fill="'+c('#ff5a6e')+'" '+s+'/><circle cx="56" cy="80" r="6" fill="#fff" '+s+'/><path d="M32 62 L84 14 L78 30 L40 68Z" fill="#dfe3ea" '+s+'/><path d="M48 70 L92 32 L86 46 L54 76Z" fill="#dfe3ea" '+s+'/>'; };
+I.paraguas = function(c){ return '<path d="M10 50 Q12 14 50 12 Q88 14 90 50 Q80 42 70 50 Q60 42 50 50 Q40 42 30 50 Q20 42 10 50Z" fill="'+c('#8e5bd6')+'" '+s+'/><path d="M50 50 L50 82 Q50 92 40 90 Q34 88 36 82" fill="none" '+s+'/>'; };
+I.jabon = function(c){ return '<circle cx="34" cy="20" r="7" fill="#fff" '+s+'/><circle cx="52" cy="14" r="5" fill="#fff" '+s+'/><circle cx="64" cy="26" r="8" fill="#fff" '+s+'/><rect x="14" y="44" width="72" height="40" rx="18" fill="'+c('#ff9ec4')+'" '+s+'/>'; };
+I.toalla = function(c){ return '<rect x="18" y="10" width="64" height="12" rx="4" fill="'+c('#7a7f8c')+'" '+s+'/><path d="M22 22 L78 22 L78 90 L22 90Z" fill="'+c('#5fcfbf')+'" '+s+'/><path d="M22 74 L78 74 M22 80 L78 80" '+s+'/><path d="M22 22 L78 22 L78 90 L22 90Z" fill="none" '+s+'/>'; };
+I.grifo = function(c){ return '<path d="M14 30 L60 30 Q76 30 76 46 L76 56 L64 56 L64 46 Q64 42 60 42 L14 42Z" fill="'+c('#b8c0cc')+'" '+s+'/><rect x="34" y="18" width="12" height="12" fill="'+c('#b8c0cc')+'" '+s+'/><rect x="26" y="12" width="28" height="7" rx="3" fill="'+c('#e8524a')+'" '+s+'/><path d="M70 64 L70 72 M66 80 L66 88 M74 82 L74 92" stroke="'+c('#4fa3e0')+'" stroke-width="4" stroke-linecap="round"/>'; };
+I.cuchara = function(c){ return '<ellipse cx="34" cy="32" rx="16" ry="22" transform="rotate(-35 34 32)" fill="'+c('#dfe3ea')+'" '+s+'/><path d="M44 46 L86 88" stroke="'+K+'" stroke-width="10" stroke-linecap="round"/><path d="M44 46 L86 88" stroke="'+c('#dfe3ea')+'" stroke-width="4" stroke-linecap="round"/>'; };
+I.cepillo = function(c){ return '<rect x="8" y="58" width="70" height="12" rx="6" fill="'+c('#4fa3e0')+'" '+s+'/><rect x="60" y="40" width="26" height="18" fill="#fff" '+s+'/><path d="M64 40 L64 58 M70 40 L70 58 M76 40 L76 58 M82 40 L82 58" stroke="'+K+'" stroke-width="2"/>'; };
+I.vela = function(c){ return '<path d="M50 10 Q60 24 50 34 Q40 24 50 10Z" fill="'+c('#ffc83d')+'" '+s+'/><rect x="36" y="38" width="28" height="52" fill="'+c('#ff8fb8')+'" '+s+'/><path d="M50 34 L50 38" '+s+'/>'; };
+I.campana = function(c){ return '<path d="M50 12 Q76 14 76 50 L76 66 L86 76 L14 76 L24 66 L24 50 Q24 14 50 12Z" fill="'+c('#ffc83d')+'" '+s+'/><circle cx="50" cy="84" r="7" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.mochila = function(c){ return '<path d="M38 20 Q38 8 50 8 Q62 8 62 20" fill="none" '+s+'/><rect x="20" y="20" width="60" height="70" rx="14" fill="'+c('#ff9f2e')+'" '+s+'/><rect x="30" y="52" width="40" height="26" rx="6" fill="'+c('#ffc06e')+'" '+s+'/><path d="M30 60 L70 60" '+s+'/>'; };
+I.peine = function(c){ var t=''; for(var x=16;x<=84;x+=8) t+='<path d="M'+x+' 52 L'+x+' 80" '+s+'/>'; return '<rect x="10" y="34" width="80" height="18" rx="6" fill="'+c('#4fa3e0')+'" '+s+'/>'+t; };
+I.ojo = function(c){ return '<path d="M6 50 Q50 10 94 50 Q50 90 6 50Z" fill="#fff" '+s+'/><circle cx="50" cy="50" r="16" fill="'+c('#4fa3e0')+'" '+s+'/><circle cx="50" cy="50" r="7" fill="'+K+'"/>'; };
+I.mano = function(c){ return '<path d="M30 92 L26 56 Q22 40 14 36 Q10 30 18 30 Q26 32 30 44 L30 16 Q30 8 36 8 Q42 8 42 16 L42 40 L42 10 Q42 4 48 4 Q54 4 54 10 L54 40 L54 14 Q54 8 60 8 Q66 8 66 14 L66 42 L66 24 Q66 18 72 18 Q78 18 78 24 L78 60 Q78 80 66 92Z" fill="'+c('#ffd2a8')+'" '+s+'/>'; };
+I.pie = function(c){ return '<path d="M36 92 Q18 90 24 66 Q30 44 28 32 Q30 18 46 20 Q62 24 60 44 Q58 64 62 76 Q66 92 36 92Z" fill="'+c('#ffd2a8')+'" '+s+'/><circle cx="34" cy="12" r="6" fill="'+c('#ffd2a8')+'" '+s+'/><circle cx="48" cy="9" r="5" fill="'+c('#ffd2a8')+'" '+s+'/><circle cx="60" cy="12" r="4.5" fill="'+c('#ffd2a8')+'" '+s+'/><circle cx="69" cy="18" r="4" fill="'+c('#ffd2a8')+'" '+s+'/>'; };
+I.oreja = function(c){ return '<path d="M40 90 Q28 92 30 80 Q32 70 26 58 Q16 40 24 22 Q34 6 54 8 Q78 12 78 38 Q78 54 64 62 Q56 68 56 78 Q54 90 40 90Z" fill="'+c('#ffd2a8')+'" '+s+'/><path d="M40 52 Q34 34 48 26 Q62 24 62 38" fill="none" '+s+'/>'; };
+I.nino = function(c){ return '<circle cx="50" cy="20" r="13" fill="'+c('#ffd2a8')+'" '+s+'/><path d="M38 14 Q50 0 62 14 Q56 10 50 12 Q44 10 38 14Z" fill="'+c('#7a4b28')+'" '+s+'/><rect x="36" y="34" width="28" height="30" rx="5" fill="'+c('#4fa3e0')+'" '+s+'/><path d="M36 40 L22 56 M64 40 L78 56 M43 64 L40 92 M57 64 L60 92" fill="none" '+s+'/><circle cx="45" cy="20" r="2" fill="'+K+'"/><circle cx="55" cy="20" r="2" fill="'+K+'"/>'; };
+I.nina = function(c){ return '<path d="M34 22 Q34 4 50 4 Q66 4 66 22 L68 40 L32 40Z" fill="'+c('#a0693c')+'" '+s+'/><circle cx="50" cy="22" r="13" fill="'+c('#ffd2a8')+'" '+s+'/><path d="M36 40 L64 40 L74 72 L26 72Z" fill="'+c('#ff8fb8')+'" '+s+'/><path d="M38 44 L22 58 M62 44 L78 58 M44 72 L42 92 M56 72 L58 92" fill="none" '+s+'/><circle cx="45" cy="22" r="2" fill="'+K+'"/><circle cx="55" cy="22" r="2" fill="'+K+'"/>'; };
+I.circulo = function(c){ return '<circle cx="50" cy="50" r="38" fill="'+c('#4fa3e0')+'" '+s+'/>'; };
+I.cuadrado = function(c){ return '<rect x="14" y="14" width="72" height="72" fill="'+c('#ff5a6e')+'" '+s+'/>'; };
+I.triangulo = function(c){ return '<polygon points="50,10 92,86 8,86" fill="'+c('#ffc83d')+'" '+s+'/>'; };
+I.rectangulo = function(c){ return '<rect x="6" y="28" width="88" height="44" fill="'+c('#5cbf5c')+'" '+s+'/>'; };
+I.rombo = function(c){ return '<polygon points="50,6 90,50 50,94 10,50" fill="'+c('#8e5bd6')+'" '+s+'/>'; };
+I.stop = function(c){ return '<polygon points="32,6 68,6 94,32 94,68 68,94 32,94 6,68 6,32" fill="'+c('#e8524a')+'" '+s+'/><text x="50" y="60" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">STOP</text>'; };
+I.moneda = function(c){ return '<circle cx="50" cy="50" r="40" fill="'+c('#ffd84a')+'" '+s+'/><circle cx="50" cy="50" r="31" fill="none" stroke="'+K+'" stroke-width="2"/>'; };
+
+/* Dibujos «de secuencia» con estado (0 … n-1) */
+var SEQ = {
+  vaso:   {n:4, txt:['lleno','casi lleno','casi vacío','vacío'], f:function(k){var h=[60,40,18,0][k];return '<path d="M24 10 L76 10 L70 90 L30 90Z" fill="#fff" '+s+'/>'+(h?'<path d="M'+(30-(h*0.075)).toFixed(1)+' '+(90-h)+' L'+(70+(h*0.075)).toFixed(1)+' '+(90-h)+' L70 90 L30 90Z" fill="#8fd3ff" '+s+'/>':'');}},
+  vela:   {n:3, f:function(k){var h=[56,34,14][k];return '<path d="M50 '+(80-h-28)+' Q60 '+(80-h-14)+' 50 '+(80-h-4)+' Q40 '+(80-h-14)+' 50 '+(80-h-28)+'Z" fill="#ffc83d" '+s+'/><rect x="36" y="'+(84-h)+'" width="28" height="'+h+'" fill="#ff8fb8" '+s+'/><rect x="22" y="84" width="56" height="8" rx="3" fill="#b8c0cc" '+s+'/>';}},
+  planta: {n:4, f:function(k){var g='<path d="M12 86 L88 86 L80 96 L20 96Z" fill="#a0693c" '+s+'/>';
+            if(k===0) return g+'<ellipse cx="50" cy="80" rx="8" ry="5" fill="#a0693c" '+s+'/>';
+            if(k===1) return g+'<path d="M50 86 L50 70" '+s+'/><path d="M50 72 Q38 62 34 70 Q42 78 50 72Z M50 72 Q62 62 66 70 Q58 78 50 72Z" fill="#5cbf5c" '+s+'/>';
+            if(k===2) return g+'<path d="M50 86 L50 44" '+s+'/><path d="M50 66 Q34 52 28 62 Q38 74 50 66Z M50 54 Q66 40 72 50 Q62 62 50 54Z" fill="#5cbf5c" '+s+'/><circle cx="50" cy="40" r="7" fill="#5cbf5c" '+s+'/>';
+            return g+'<path d="M50 86 L50 40" '+s+'/><path d="M50 66 Q34 52 28 62 Q38 74 50 66Z M50 56 Q66 42 72 52 Q62 64 50 56Z" fill="#5cbf5c" '+s+'/>'+[0,1,2,3,4].map(function(i){var a=-Math.PI/2+i*2*Math.PI/5;return '<circle cx="'+(50+12*Math.cos(a)).toFixed(1)+'" cy="'+(28+12*Math.sin(a)).toFixed(1)+'" r="8" fill="#ff8fb8" '+s+'/>';}).join('')+'<circle cx="50" cy="28" r="6" fill="#ffcd3c" '+s+'/>';}},
+  helado: {n:4, f:function(k){var b='<path d="M30 52 L50 94 L70 52Z" fill="#e7a95c" '+s+'/>';var t=[[50,40,22],[50,44,17],[50,48,10]];return b+(k<3?'<circle cx="'+t[k][0]+'" cy="'+t[k][1]+'" r="'+t[k][2]+'" fill="#ff9ec4" '+s+'/>':'');}},
+  globo:  {n:3, f:function(k){var r=[10,18,27][k];return '<path d="M50 64 Q46 76 52 84 Q58 92 50 98" fill="none" '+s+'/><ellipse cx="50" cy="'+(63-r*1.1)+'" rx="'+(r*0.85)+'" ry="'+(r*1.1)+'" fill="#ff5a6e" '+s+'/>';}},
+  huevo:  {n:3, f:function(k){ if(k===0) return I.huevo(function(x){return x;});
+            if(k===1) return '<path d="M22 58 Q22 92 50 92 Q78 92 78 58 L70 50 L62 60 L54 48 L46 60 L38 48 L30 60Z" fill="#fff6e0" '+s+'/><path d="M30 40 Q40 22 52 26 Q66 24 70 44" fill="#ffe14d" '+s+'/><circle cx="46" cy="38" r="2.5" fill="'+K+'"/>';
+            return I.pollito(function(x){return x;});}},
+  manzana:{n:3, f:function(k){ var base=I.manzana(function(x){return x;});
+            if(k===0) return base;
+            if(k===1) return base+'<circle cx="84" cy="52" r="16" fill="#fff"/><path d="M78 36 Q68 52 78 68" fill="none" '+s+'/>';
+            return '<path d="M50 28 Q50 18 56 12" fill="none" '+s+'/><path d="M40 28 Q30 30 34 40 Q42 52 34 64 Q30 76 42 80 L58 80 Q70 76 66 64 Q58 52 66 40 Q70 30 60 28Z" fill="#fff6e0" '+s+'/><path d="M46 50 L48 54 M54 52 L52 56" '+s+'/>';}}
+};
+
+CQ.K = K; CQ.I = I; CQ.SEQ = SEQ;
+/* dib(nombre, {outline, size, cls}) → <svg> */
+CQ.dib = function(n, o){ o=o||{}; var f=I[n]; if(!f) return '';
+  var c = o.outline ? function(){return '#ffffff';} : (o.color ? function(){return o.color;} : function(x){return x;});
+  var sz = o.size||70;
+  return '<svg class="dib'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 100 100" width="'+sz+'" height="'+sz+'"'+(o.style?' style="'+o.style+'"':'')+'>'+f(c)+'</svg>'; };
+CQ.dibSeq = function(n, k, sz){ return '<svg class="dib" viewBox="0 0 100 100" width="'+(sz||70)+'" height="'+(sz||70)+'">'+SEQ[n].f(k)+'</svg>'; };
+
+/* ---------- Banco de palabras con dibujo ----------
+   w: palabra · sy: sílabas · cat: categoría · g: género (m/f) */
+var P = [
+ ['sol','sol','sol',  'nat','m'],['luna','luna','lu-na','nat','f'],['estrella','estrella','es-tre-lla','nat','f'],['nube','nube','nu-be','nat','f'],
+ ['corazon','corazón','co-ra-zón','obj','m'],['flor','flor','flor','nat','f'],['arbol','árbol','ár-bol','nat','m'],['hoja','hoja','ho-ja','nat','f'],['seta','seta','se-ta','nat','f'],
+ ['globo','globo','glo-bo','jug','m'],['pelota','pelota','pe-lo-ta','jug','f'],['casa','casa','ca-sa','obj','f'],
+ ['coche','coche','co-che','tra','m'],['autobus','autobús','au-to-bús','tra','m'],['barco','barco','bar-co','tra','m'],['avion','avión','a-vión','tra','m'],['bici','bici','bi-ci','tra','f'],['tren','tren','tren','tra','m'],
+ ['manzana','manzana','man-za-na','com','f'],['platano','plátano','plá-ta-no','com','m'],['pera','pera','pe-ra','com','f'],['uvas','uvas','u-vas','com','f'],['naranja','naranja','na-ran-ja','com','f'],['fresa','fresa','fre-sa','com','f'],
+ ['pan','pan','pan','com','m'],['queso','queso','que-so','com','m'],['huevo','huevo','hue-vo','com','m'],['leche','leche','le-che','com','f'],['zanahoria','zanahoria','za-na-ho-ria','com','f'],['helado','helado','he-la-do','com','m'],
+ ['gato','gato','ga-to','ani','m'],['perro','perro','pe-rro','ani','m'],['pato','pato','pa-to','ani','m'],['pez','pez','pez','ani','m'],['pajaro','pájaro','pá-ja-ro','ani','m'],['oso','oso','o-so','ani','m'],
+ ['abeja','abeja','a-be-ja','ani','f'],['conejo','conejo','co-ne-jo','ani','m'],['vaca','vaca','va-ca','ani','f'],['raton','ratón','ra-tón','ani','m'],['mariposa','mariposa','ma-ri-po-sa','ani','f'],
+ ['caracol','caracol','ca-ra-col','ani','m'],['tortuga','tortuga','tor-tu-ga','ani','f'],['rana','rana','ra-na','ani','f'],['cerdo','cerdo','cer-do','ani','m'],['pollito','pollito','po-lli-to','ani','m'],['gallina','gallina','ga-lli-na','ani','f'],
+ ['lapiz','lápiz','lá-piz','cla','m'],['libro','libro','li-bro','cla','m'],['taza','taza','ta-za','cas','f'],['vaso','vaso','va-so','cas','m'],['zapato','zapato','za-pa-to','rop','m'],['bota','bota','bo-ta','rop','f'],
+ ['gorro','gorro','go-rro','rop','m'],['camiseta','camiseta','ca-mi-se-ta','rop','f'],['pantalon','pantalón','pan-ta-lón','rop','m'],['llave','llave','lla-ve','cas','f'],['reloj','reloj','re-loj','cas','m'],
+ ['mesa','mesa','me-sa','cas','f'],['silla','silla','si-lla','cas','f'],['cama','cama','ca-ma','cas','f'],['cuna','cuna','cu-na','cas','f'],['tijeras','tijeras','ti-je-ras','cla','f'],['paraguas','paraguas','pa-ra-guas','cas','m'],
+ ['jabon','jabón','ja-bón','hig','m'],['toalla','toalla','to-a-lla','hig','f'],['grifo','grifo','gri-fo','hig','m'],['cuchara','cuchara','cu-cha-ra','cas','f'],['cepillo','cepillo','ce-pi-llo','hig','m'],['peine','peine','pei-ne','hig','m'],
+ ['vela','vela','ve-la','cas','f'],['campana','campana','cam-pa-na','cas','f'],['mochila','mochila','mo-chi-la','cla','f'],
+ ['ojo','ojo','o-jo','cue','m'],['mano','mano','ma-no','cue','f'],['pie','pie','pie','cue','m'],['oreja','oreja','o-re-ja','cue','f'],['nino','niño','ni-ño','per','m'],['nina','niña','ni-ña','per','f']
+].map(function(r){ return {id:r[0], w:r[1], sy:r[2].split('-'), cat:r[3], g:r[4], pl:(r[0]==='uvas'||r[0]==='tijeras')}; });
+CQ.P = P;
+CQ.CAT = {ani:'Animales',com:'Alimentos',tra:'Transportes',rop:'Ropa',nat:'Naturaleza',cas:'Cosas de casa',cla:'Cosas de clase',hig:'Aseo',cue:'Cuerpo',jug:'Juguetes',obj:'Cosas',per:'Personas'};
+CQ.pal = function(id){ for(var i=0;i<P.length;i++) if(P[i].id===id) return P[i]; return null; };
+CQ.sinTilde = function(t){ return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); };
+/* Letras de una palabra para graduar la lectura (ch, ll, rr, qu cuentan como grupos) */
+CQ.letrasDe = function(w){ var t=CQ.sinTilde(w).replace(/ch/g,'1').replace(/ll/g,'2').replace(/rr/g,'3').replace(/qu/g,'4'); return t.replace(/[aeiou]/g,'').split(''); };
+
+/* ---------- Azar con semilla (reproducible) ---------- */
+CQ.rng = function(seed){ var a=0; for(var i=0;i<seed.length;i++){a=(a<<5)-a+seed.charCodeAt(i);a|=0;}
+  var r=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  r.int=function(n){return Math.floor(r()*n);}; r.pick=function(arr){return arr[Math.floor(r()*arr.length)];};
+  r.shuf=function(arr){var b=arr.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;};
+  r.take=function(arr,n){return r.shuf(arr).slice(0,n);};
+  return r; };
+})();
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, K = CQ.K;
+var A = CQ.A = CQ.A || {};
+
+/* ---------- Ayudas de maquetación ---------- */
+var H = CQ.H = {};
+H.grid = function(items, cols, gap, extra){ return '<div class="g" style="grid-template-columns:repeat('+cols+',1fr);gap:'+(gap==null?14:gap)+'px;'+(extra||'')+'">'+items.join('')+'</div>'; };
+H.cel = function(html, extra){ return '<div class="c" style="'+(extra||'')+'">'+html+'</div>'; };
+H.caja = function(html, extra){ return '<div class="caja" style="'+(extra||'')+'">'+html+'</div>'; };
+H.modelo = function(html){ return '<div class="modelo">'+html+'</div>'; };
+H.lineas = function(n, alto){ var h=''; for(var i=0;i<n;i++) h+='<div class="linea" style="height:'+(alto||34)+'px"></div>'; return '<div class="lineas">'+h+'</div>'; };
+H.pauta = function(n){ var h=''; for(var i=0;i<n;i++) h+='<div class="pauta"><i></i></div>'; return h; };
+H.cuadros = function(n, tam){ var h=''; for(var i=0;i<n;i++) h+='<span class="cuadro" style="width:'+(tam||34)+'px;height:'+(tam||34)+'px"></span>'; return '<span class="cuadros">'+h+'</span>'; };
+H.circs = function(n, tam){ var h=''; for(var i=0;i<n;i++) h+='<span class="circ" style="width:'+(tam||30)+'px;height:'+(tam||30)+'px"></span>'; return '<span class="circs">'+h+'</span>'; };
+H.punto = '<span class="pto"></span>';
+H.inst = function(t){ return '<div class="inst">'+t+'</div>'; };
+H.fila = function(items, extra){ return '<div class="fila" style="'+(extra||'')+'">'+items.join('')+'</div>'; };
+H.sep = '<div class="sep">✂ · · · tapa o dobla por aquí · · · ✂</div>';
+H.esc = function(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+H.may = function(t){ return t.charAt(0).toUpperCase()+t.slice(1); };
+/* Dibujos utilizables (sin personas ni partes del cuerpo) */
+H.pool = function(cats){ return CQ.P.filter(function(p){ return (cats?cats.indexOf(p.cat)>=0:['cue','per'].indexOf(p.cat)<0); }).map(function(p){return p.id;}); };
+H.palabra = function(id){ var p=CQ.pal(id); return p?p.w:id; };
+H.art = function(id, pl){ var p=CQ.pal(id); if(!p) return ''; return (pl||p.pl) ? (p.g==='f'?'las':'los') : (p.g==='f'?'la':'el'); };
+H.un = function(id){ var p=CQ.pal(id); return p&&p.pl?(p.g==='f'?'unas':'unos'):(p&&p.g==='f'?'una':'un'); };
+H.plural = function(id){ var p=CQ.pal(id), w=p?p.w:id; if(p&&p.pl) return w; if(/[aeiouáéó]$/.test(w)) return w+'s'; if(/z$/.test(w)) return w.slice(0,-1)+'ces'; return w.replace(/ó(n)$/,'o$1').replace(/ú(s)$/,'u$1').replace(/í(n)$/,'i$1')+'es'; };
+H.es = function(id){ var p=CQ.pal(id); return p&&p.pl?'Son':'Es'; };
+/* Tamaño de los dibujos según la cantidad */
+H.tam = function(n){ return n<=6?110:n<=12?86:n<=20?72:n<=30?60:n<=42?50:42; };
+CQ.COLORES = [['rojo','#e8524a'],['azul','#3b82f6'],['amarillo','#facc15'],['verde','#22c55e'],['naranja','#fb923c'],['morado','#8b5cf6'],['rosa','#f472b6'],['marrón','#92400e']];
+H.colN = function(L){ return L<=0?3:L<=1?4:L<=2?5:7; };
+
+/* ===================== ATENCIÓN ===================== */
+A.rodeaModelo = function(x){ var L=x.L,r=x.r;
+  var dims=[[3,4],[4,4],[5,5],[6,6],[6,7],[7,7]][L], rows=dims[0], cols=dims[1], n=rows*cols;
+  var pool=H.pool(), tgt=r.pick(pool), otros=r.take(pool.filter(function(p){return p!==tgt;}), L<=1?3:L<=3?5:7);
+  var nt=Math.max(3,Math.round(n*(L<=1?0.3:0.22))), items=[];
+  for(var i=0;i<n;i++) items.push(i<nt?tgt:r.pick(otros)); items=r.shuf(items);
+  var t=H.tam(n);
+  return {tit:'Busca y rodea '+(CQ.pal(tgt).g==='f'?'todas las ':'todos los ')+H.plural(tgt), acc:'rodea',
+    body:H.modelo(dib(tgt,{size:80}))+H.grid(items.map(function(d){return H.cel(dib(d,{size:t}));}),cols,L>=3?8:12)+'<div class="cuenta">He encontrado: '+H.cuadros(1,44)+'</div>',
+    nota:'Hay '+nt+'. Que recorra la página fila a fila, de izquierda a derecha, señalando con el dedo.'};
+};
+A.tachaDiferente = function(x){ var L=x.L,r=x.r, filas=[4,5,5,6,7,7][L], por=[3,4,4,5,5,6][L], pool=H.pool(), sutil=L>=3, h='';
+  for(var f=0;f<filas;f++){ var a=r.pick(pool), b=r.pick(pool.filter(function(p){return p!==a;})), k=r.int(por), it=[];
+    for(var i=0;i<por;i++){ var d=(i===k&&!sutil)?b:a; it.push(H.cel(dib(d,{size:[90,80,74,66,60,56][L],style:(i===k&&sutil)?'transform:scaleX(-1)':''}))); }
+    h+=H.fila(it,'justify-content:space-around;margin-bottom:'+(L>=3?8:14)+'px;border-bottom:2px dashed #e2e8f0;padding-bottom:6px'); }
+  return {tit:sutil?'Tacha en cada fila el dibujo que mira hacia el otro lado':'Tacha en cada fila el dibujo que es diferente', acc:'tacha', body:h,
+    nota:sutil?'Los dibujos son iguales, pero uno está girado. Hay que fijarse bien en hacia dónde mira.':'Antes de tachar, que nombre los dibujos de la fila.'};
+};
+A.parejas = function(x){ var L=x.L,r=x.r,n=[3,4,5,6,6,7][L], it=r.take(H.pool(),n), der=r.shuf(it), t=[96,84,74,64,64,56][L], h='';
+  for(var i=0;i<n;i++) h+='<div class="fila par">'+dib(it[i],{size:t})+H.punto+'<span class="hueco"></span>'+H.punto+dib(der[i],{size:t})+'</div>';
+  return {tit:'Une cada dibujo con su pareja', acc:'une', body:'<div class="parejas">'+h+'</div>', nota:'Que ponga el dedo en el punto de la izquierda y busque la pareja antes de trazar la línea.'};
+};
+A.diferencias = function(x){ var L=x.L,r=x.r, c=[3,3,3,4,4,4][L], f=[2,2,3,3,4,4][L], nd=[1,2,2,3,4,5][L], pool=H.pool(), it=[];
+  for(var i=0;i<c*f;i++) it.push(r.pick(pool));
+  var b=it.slice(), pos=r.take(it.map(function(_,i){return i;}),nd); pos.forEach(function(p){ b[p]=r.pick(pool.filter(function(q){return q!==it[p];})); });
+  var t=[90,90,80,74,62,62][L];
+  var pan=function(arr){ return H.caja(H.grid(arr.map(function(d){return H.cel(dib(d,{size:t}));}),c,6),'padding:10px'); };
+  return {tit:'Mira los dos cuadros: rodea abajo lo que ha cambiado', acc:'mira', body:pan(it)+'<div style="height:14px"></div>'+pan(b)+'<div class="cuenta">Hay '+nd+' cambio'+(nd>1?'s':'')+'. He encontrado: '+H.circs(nd,30)+'</div>',
+    nota:'Comparad casilla a casilla, de una en una. Cada vez que encuentre un cambio, que coloree un círculo.'};
+};
+A.laberinto = function(x){ var L=x.L,r=x.r,N=[4,5,6,8,10,12][L], W=600, cs=W/N, vis=[],wall=[];
+  for(var i=0;i<N*N;i++){vis.push(false);wall.push([1,1,1,1]);} // N E S O
+  var st=[0]; vis[0]=true;
+  while(st.length){ var c=st[st.length-1],cx=c%N,cy=Math.floor(c/N),nb=[];
+    if(cy>0&&!vis[c-N])nb.push([c-N,0,2]); if(cx<N-1&&!vis[c+1])nb.push([c+1,1,3]); if(cy<N-1&&!vis[c+N])nb.push([c+N,2,0]); if(cx>0&&!vis[c-1])nb.push([c-1,3,1]);
+    if(!nb.length){st.pop();continue;} var p=r.pick(nb); wall[c][p[1]]=0; wall[p[0]][p[2]]=0; vis[p[0]]=true; st.push(p[0]); }
+  var d='';
+  for(var k=0;k<N*N;k++){ var X=(k%N)*cs,Y=Math.floor(k/N)*cs; if(wall[k][0]&&k>=N)d+='M'+X+' '+Y+'h'+cs; if(wall[k][3]&&k%N)d+='M'+X+' '+Y+'v'+cs; }
+  var par=r.pick([['perro','casa'],['abeja','flor'],['conejo','zanahoria'],['raton','queso'],['pajaro','arbol'],['pollito','gallina'],['nino','pelota'],['nina','libro']]);
+  var sz=Math.max(cs*0.8,34);
+  var svg='<svg viewBox="-4 -4 '+(W+8)+' '+(W+8)+'" width="560" height="560"><rect x="0" y="0" width="'+W+'" height="'+W+'" fill="#fffbe8" stroke="#4b5b77" stroke-width="7" rx="6"/><path d="'+d+'" stroke="#4b5b77" stroke-width="'+(N>8?5:7)+'" stroke-linecap="round" fill="none"/>'+
+    '<g transform="translate('+(cs*0.1)+','+(cs*0.1)+') scale('+(cs*0.8/100)+')">'+CQ.I[par[0]](function(c){return c;})+'</g>'+
+    '<g transform="translate('+(W-cs*0.9)+','+(W-cs*0.9)+') scale('+(cs*0.8/100)+')">'+CQ.I[par[1]](function(c){return c;})+'</g></svg>';
+  return {tit:'Ayuda '+(['nino','nina'].indexOf(par[0])>=0?'a'+(par[0]==='nina'?' la':'l')+' '+H.palabra(par[0]):(CQ.pal(par[0]).g==='f'?'a la ':'al ')+H.palabra(par[0]))+' a llegar '+(CQ.pal(par[1]).g==='f'?'a la ':'al ')+H.palabra(par[1]), acc:'repasa',
+    body:'<div style="text-align:center">'+svg+'</div>', nota:'Primero que recorra el camino con el dedo; después, con el lápiz, sin levantarlo y sin tocar las paredes.'};
+};
+A.coloreaSolo = function(x){ var L=x.L,r=x.r, dims=[[3,3],[4,4],[5,4],[5,5],[6,5],[6,6]][L], n=dims[0]*dims[1], pool=H.pool(), tgt=r.pick(pool), otros=r.take(pool.filter(function(p){return p!==tgt;}),L<=1?2:4), it=[];
+  var nt=Math.round(n*0.3); for(var i=0;i<n;i++) it.push(i<nt?tgt:r.pick(otros)); it=r.shuf(it);
+  return {tit:'Colorea solo '+H.art(tgt,true)+' '+H.plural(tgt), acc:'colorea',
+    body:H.modelo(dib(tgt,{size:70}))+H.grid(it.map(function(d){return H.cel(dib(d,{outline:1,size:H.tam(n)}));}),dims[1],10),
+    nota:'Hay '+nt+'. Que busque primero el dibujo, lo señale y luego lo coloree.'};
+};
+A.goNoGo = function(x){ var L=x.L,r=x.r, pool=H.pool(), tgt=r.pick(pool), dis=r.take(pool.filter(function(p){return p!==tgt;}),3), filas=[3,4,5,5,6,6][L], por=[5,6,7,8,8,9][L], h='', tot=0;
+  for(var f=0;f<filas;f++){ var it=[], stop=2+r.int(por-3);
+    for(var i=0;i<por;i++){ var d=(i===stop)?'stop':(r()<0.45?tgt:r.pick(dis)); if(d===tgt&&i<stop)tot++; it.push(H.cel(dib(d,{size:[70,62,56,52,52,48][L]}))); }
+    h+=H.fila(it,'justify-content:space-between;margin-bottom:16px;padding:6px 10px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'Rodea '+H.art(tgt,true)+' '+H.plural(tgt)+'… ¡pero para al llegar al STOP!', acc:'rodea', body:H.modelo(dib(tgt,{size:70})+'<span style="font-size:34px;margin:0 14px">→</span>'+dib('stop',{size:70}))+h,
+    nota:'Trabaja el freno (inhibición): en cada fila se rodea solo hasta la señal de STOP. Lo que hay después, no se toca. En total hay '+tot+'.'};
+};
+A.buscaLetras = function(x){ var L=x.L,r=x.r, sets=[['b','d','p','q'],['m','n','u'],['a','o','e'],['6','9'],['p','q','b'],['l','i','t']], set=r.pick(L<=2?[['a','o','e'],['6','9','8']]:sets), tgt=set[0], n=L<=2?36:L<=3?48:63, cols=L<=2?6:L<=3?8:9, it=[], nt=0;
+  for(var i=0;i<n;i++){ var c=r()<0.28?tgt:r.pick(set); if(c===tgt)nt++; it.push(c); }
+  return {tit:'Rodea todas las «'+tgt+'»', acc:'rodea', body:H.modelo('<span class="letra-gde">'+tgt+'</span>')+H.grid(it.map(function(c){return H.cel('<span class="letra-m">'+c+'</span>');}),cols,10)+'<div class="cuenta">He encontrado: '+H.cuadros(1,44)+'</div>',
+    nota:'Hay '+nt+'. Son letras o números que se parecen: que mire bien hacia dónde va cada palito o barriga.'};
+};
+A.codigo = function(x){ var L=x.L,r=x.r, n=L<=2?3:L<=3?4:5, sim=r.take(H.pool(),n), h='', clave='';
+  sim.forEach(function(s,i){ clave+='<div class="clave">'+dib(s,{size:50})+'<b>= '+(i+1)+'</b></div>'; });
+  var filas=L<=3?5:7, por=L<=3?5:6;
+  for(var f=0;f<filas;f++){ var it=[]; for(var i=0;i<por;i++){ var k=r.int(n); it.push('<div class="cod">'+dib(sim[k],{size:44})+'<span class="cuadro" style="width:38px;height:38px"></span></div>'); } h+=H.fila(it,'justify-content:space-between;margin-bottom:12px'); }
+  return {tit:'Escribe debajo de cada dibujo su número secreto', acc:'escribe', body:H.caja('<div class="fila" style="justify-content:center;gap:22px;flex-wrap:wrap">'+clave+'</div>','margin-bottom:16px')+h,
+    nota:'Al principio puede mirar la clave cada vez; poco a poco, intentad que la recuerde sin mirar.'};
+};
+A.igualPrimero = function(x){ var L=x.L,r=x.r, filas=[4,5,5,6,6,7][L], op=[3,3,4,4,5,5][L], pool=H.pool(), h='';
+  for(var f=0;f<filas;f++){ var m=r.pick(pool), o=r.take(pool.filter(function(p){return p!==m;}),op-1).concat([m]); o=r.shuf(o);
+    h+=H.fila(['<div class="mod-fila">'+dib(m,{size:64})+'</div>'].concat(o.map(function(d){return H.cel(dib(d,{size:64}));})),'justify-content:space-between;margin-bottom:12px'); }
+  return {tit:'Rodea el dibujo que es igual al primero', acc:'rodea', body:h, nota:'El primero de cada fila (en el recuadro) es el modelo.'};
+};
+
+/* ===================== MEMORIA ===================== */
+A.miraTapa = function(x){ var L=x.L,r=x.r, n=[2,2,3,4,5,6][L], pan=L<=2?2:1, h='';
+  for(var p=0;p<pan;p++){ var pool=H.pool(), vis=r.take(pool,n), op=r.shuf(vis.concat(r.take(pool.filter(function(q){return vis.indexOf(q)<0;}),n+(L>=3?2:1))));
+    h+=H.caja(H.fila(vis.map(function(d){return dib(d,{size:L<=2?84:74});}),'justify-content:center;gap:26px')+H.sep+H.grid(op.map(function(d){return H.cel(dib(d,{size:L<=2?70:62}));}),Math.min(op.length,L<=2?4:6),8),'margin-bottom:14px'); }
+  return {tit:'Mira, tapa y rodea lo que has visto', acc:'mira', body:h, nota:'Que mire los dibujos de arriba unos '+(L<=2?'10':'15')+' segundos y los nombre. Después, tapad esa parte y que rodee abajo los que ha visto.'};
+};
+A.queFalta = function(x){ var L=x.L,r=x.r, n=[3,3,4,4,5,6][L], pan=L<=2?2:3, h='';
+  for(var p=0;p<pan;p++){ var it=r.take(H.pool(),n), k=r.int(n), b=it.map(function(d,i){return i===k?'<span class="interr">?</span>':dib(d,{size:58});});
+    var op=r.shuf([it[k]].concat(r.take(H.pool().filter(function(q){return it.indexOf(q)<0;}),2)));
+    h+=H.caja(H.fila(it.map(function(d){return dib(d,{size:58});}),'justify-content:center;gap:18px')+H.sep+H.fila(b,'justify-content:center;gap:18px')+'<div class="fila" style="justify-content:center;gap:30px;margin-top:8px"><small>¿Cuál falta? Rodéalo:</small>'+op.map(function(d){return dib(d,{size:50});}).join('')+'</div>','margin-bottom:12px'); }
+  return {tit:'¿Qué dibujo se ha escondido?', acc:'piensa', body:h, nota:'Que mire la fila de arriba, la tape y diga qué falta en la de abajo. Después lo rodea.'};
+};
+A.escuchaHaz = function(x){ var L=x.L,r=x.r, n=L<=1?6:9, it=r.take(H.pool(),n), cols=CQ.COLORES.slice(0,H.colN(L)), ords=[], used=r.shuf(it);
+  var pasos=[1,2,2,3,3,4][L], nOrd=[4,3,4,3,4,3][L];
+  for(var o=0;o<nOrd;o++){ var p=[]; for(var k=0;k<pasos;k++){ var d=used[(o*pasos+k)%used.length], tipo=r.int(L<=0?1:3), c=r.pick(cols);
+      p.push(tipo===0?'colorea '+H.art(d)+' '+H.palabra(d)+' de '+c[0]:tipo===1?'tacha '+H.art(d)+' '+H.palabra(d):'rodea '+H.art(d)+' '+H.palabra(d)); }
+    ords.push(H.may(p.join(L>=3?', después ':' y '))+'.'); }
+  var guion='<div class="guion"><b>Lee en voz alta, una sola vez cada orden:</b><ol>'+ords.map(function(o){return '<li>'+o+'</li>';}).join('')+'</ol></div>';
+  return {tit:'Escucha y haz lo que te digo', acc:'escucha', body:H.grid(it.map(function(d){return H.cel(dib(d,{outline:1,size:n<=6?120:96}));}),3,18)+guion,
+    nota:'Se lee cada orden completa y no se repite. Si se equivoca, se vuelve a dar con apoyo de gestos.'};
+};
+A.secuenciaAuditiva = function(x){ var L=x.L,r=x.r, k=[2,2,3,4,5,5][L], rondas=L<=2?2:3, h='', guion=[];
+  for(var q=0;q<rondas;q++){ var it=r.take(H.pool(),k+2), sec=r.take(it,k);
+    guion.push(sec.map(function(d){return H.palabra(d);}).join(' – '));
+    h+=H.caja('<div class="mini">Ronda '+(q+1)+'</div>'+H.fila(it.map(function(d){return '<div class="cod">'+dib(d,{size:62})+'<span class="cuadro" style="width:34px;height:34px"></span></div>';}),'justify-content:space-around'),'margin-bottom:12px'); }
+  return {tit:'Escucha y pon el número en orden: 1, 2'+(k>2?', 3…':''), acc:'escucha', body:h+'<div class="guion"><b>Di estas palabras despacio y una sola vez:</b><ol>'+guion.map(function(g){return '<li>'+g+'</li>';}).join('')+'</ol></div>',
+    nota:'Que escriba 1 debajo de la primera palabra que oye, 2 debajo de la segunda… Si le cuesta, puede señalar antes de escribir.'};
+};
+A.memoriaPosiciones = function(x){ var L=x.L,r=x.r, N=L<=3?3:4, k=[2,2,3,3,4,5][L], pos=r.take(Array.from({length:N*N},function(_,i){return i;}),k), it=r.take(H.pool(),k);
+  var g1=[],g2=[]; for(var i=0;i<N*N;i++){ var j=pos.indexOf(i); g1.push(H.cel(j>=0?dib(it[j],{size:60}):'','border:2px solid #cbd5e1;border-radius:8px;height:84px;width:84px;display:flex;align-items:center;justify-content:center')); g2.push(H.cel('','border:2px solid #cbd5e1;border-radius:8px;height:84px;width:84px')); }
+  return {tit:'Mira dónde está cada dibujo, tapa y márcalo con una X', acc:'mira', body:'<div style="width:'+(N*95)+'px;margin:0 auto">'+H.grid(g1,N,6)+'</div>'+H.sep+'<div style="width:'+(N*95)+'px;margin:0 auto">'+H.grid(g2,N,6)+'</div>',
+    nota:'Que mire la cuadrícula de arriba unos 15 segundos. Tapadla y que marque con una X en la de abajo las casillas donde había dibujos (y diga cuál era).'};
+};
+A.memoriaTrabajo = function(x){ var L=x.L,r=x.r, dig=L<=3?3:L<=4?4:5, h='', guion=[];
+  for(var i=0;i<6;i++){ var s=[]; for(var j=0;j<dig-(i<3?1:0);j++) s.push(1+r.int(9)); guion.push(s.join(' – ')); h+='<div class="fila" style="gap:14px;margin-bottom:10px"><b style="width:30px">'+(i+1)+'.</b>'+H.cuadros(s.length,42)+'</div>'; }
+  var cal=[]; for(var c=0;c<4;c++){ var a=2+r.int(L<=3?5:8), b=1+r.int(4), d=1+r.int(3); cal.push('Piensa en '+a+', súmale '+b+' y quítale '+d+'.'); }
+  return {tit:'Escucha los números y escríbelos al revés', acc:'escucha', body:H.caja(h)+'<div class="guion"><b>Números (dilos despacio):</b><ol>'+guion.map(function(g){return '<li>'+g+'</li>';}).join('')+'</ol><b>Cálculo mental (sin escribir):</b><ol>'+cal.map(function(g){return '<li>'+g+' '+H.cuadros(1,30)+'</li>';}).join('')+'</ol></div>',
+    nota:'Si escribirlos al revés le cuesta mucho, empezad escribiéndolos en el mismo orden.'};
+};
+
+/* ===================== PERCEPCIÓN ===================== */
+A.coloresClave = function(x){ var L=x.L,r=x.r, cols=r.take(CQ.COLORES.slice(0,H.colN(L)),L<=0?3:L<=2?4:6), n=L<=1?6:9, it=r.take(H.pool(),n);
+  return {tit:'Colorea cada dibujo del color de su punto', acc:'colorea', body:H.grid(it.map(function(d,i){var c=cols[i%cols.length];return H.cel(dib(d,{outline:1,size:n<=6?120:100})+'<span class="dot" style="background:'+c[1]+'"></span>'+(L>=3?'<div class="mini">'+c[0]+'</div>':''),'position:relative');}),3,22),
+    nota:'Antes de colorear, que diga el nombre de cada color.'};
+};
+A.coloreaForma = function(x){ var L=x.L,r=x.r, fs=L<=1?['circulo','cuadrado','triangulo']:['circulo','cuadrado','triangulo','rectangulo'].concat(L>=4?['rombo']:[]), cols=r.take(CQ.COLORES.slice(0,5),fs.length), n=[9,12,16,20,20,25][L], it=[];
+  for(var i=0;i<n;i++) it.push(fs[i%fs.length]); it=r.shuf(it);
+  var clave=fs.map(function(f,i){return '<div class="clave">'+dib(f,{size:40,color:cols[i][1]})+'<b>'+cols[i][0]+'</b></div>';}).join('');
+  return {tit:'Colorea cada forma de su color', acc:'colorea', body:H.caja('<div class="fila" style="justify-content:center;gap:24px">'+clave+'</div>','margin-bottom:16px')+H.grid(it.map(function(f){return H.cel(dib(f,{outline:1,size:H.tam(n)}));}),L<=1?3:L<=3?4:5,14),
+    nota:'Que nombre cada forma: círculo, cuadrado, triángulo'+(L>=2?', rectángulo':'')+'.'};
+};
+A.formasRodea = function(x){ var L=x.L,r=x.r, fs=L<=1?['circulo','cuadrado','triangulo']:['circulo','cuadrado','triangulo','rectangulo','rombo'], tgt=r.pick(fs), n=[12,16,20,25,30,30][L], it=[], nt=0;
+  var nom={circulo:'círculos',cuadrado:'cuadrados',triangulo:'triángulos',rectangulo:'rectángulos',rombo:'rombos'};
+  for(var i=0;i<n;i++){ var f=r()<0.3?tgt:r.pick(fs); if(f===tgt)nt++; it.push(H.cel(dib(f,{size:H.tam(n)-10,color:r.pick(CQ.COLORES)[1]}))); }
+  return {tit:'Rodea todos los '+nom[tgt], acc:'rodea', body:H.modelo(dib(tgt,{size:60,outline:1}))+H.grid(it,L<=1?4:5,14), nota:'Hay '+nt+'. Los colores no importan: nos fijamos solo en la forma.'};
+};
+A.grandePequeno = function(x){ var L=x.L,r=x.r, filas=[4,5,5,6,6,6][L], h='', tres=L>=1;
+  for(var f=0;f<filas;f++){ var d=r.pick(H.pool()), sz=r.shuf(tres?[120,80,44]:[120,50]); h+=H.fila(sz.map(function(s){return H.cel(dib(d,{size:s}),'height:124px;display:flex;align-items:center;justify-content:center');}),'justify-content:space-around;border-bottom:2px dashed #e2e8f0'); }
+  return {tit:'Rodea el GRANDE y tacha el PEQUEÑO', acc:'rodea', body:h, nota:'Que diga en voz alta «grande» o «pequeño» al señalar cada uno.'+(tres?' El mediano no se marca.':'')};
+};
+A.ordenaTamano = function(x){ var L=x.L,r=x.r, k=[2,3,3,4,5,5][L], filas=[3,4,4,4,4,4][L], h='', sizes=[40,62,84,106,124].slice(5-k);
+  for(var f=0;f<filas;f++){ var d=r.pick(H.pool()), sz=r.shuf(sizes); h+=H.fila(sz.map(function(s){return '<div class="cod">'+H.cel(dib(d,{size:s}),'height:128px;display:flex;align-items:flex-end;justify-content:center')+'<span class="cuadro" style="width:36px;height:36px"></span></div>';}),'justify-content:space-around;margin-bottom:12px'); }
+  return {tit:'Ordena del más pequeño (1) al más grande ('+k+')', acc:'ordena', body:h, nota:'Que señale primero el más pequeño de la fila y escriba 1, después el siguiente…'};
+};
+A.series = function(x){ var L=x.L,r=x.r, filas=[4,5,5,6,6,6][L], h='', pats=[[0,1],[0,0,1],[0,1,1],[0,1,2],[0,0,1,1],[0,1,2,1]];
+  var maxP=[1,2,3,4,6,6][L];
+  for(var f=0;f<filas;f++){ var pat=r.pick(pats.slice(0,maxP)), els=r.take(H.pool(),3), len=[6,7,8,9,10,10][L], it=[];
+    for(var i=0;i<len;i++) it.push(els[pat[i%pat.length]]);
+    var falta=L>=4?2:1, sol=it.slice(len-falta);
+    var cel=it.map(function(d,i){return i>=len-falta?'<span class="interr pq">?</span>':dib(d,{size:[52,50,46,44,40,40][L]});});
+    var op=L<=3?'<span class="ops">'+r.shuf(els.slice(0,Math.max(2,Math.max.apply(null,pat)+1))).map(function(d){return dib(d,{size:34});}).join('')+'</span>':'';
+    h+=H.fila(cel.concat(op?[op]:[]),'justify-content:space-between;margin-bottom:12px;padding:6px 8px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'¿Qué viene después? '+(L<=3?'Rodea al final el que sigue':'Dibuja los que siguen'), acc:'piensa', body:h, nota:'Que lea la serie en voz alta («pez, sol, pez, sol…») para descubrir qué se repite.'};
+};
+A.copiaCuadricula = function(x){ var L=x.L,r=x.r, N=[3,3,4,5,6,7][L], k=[3,4,6,9,13,18][L], col=r.pick(CQ.COLORES.slice(0,4))[1], on=r.take(Array.from({length:N*N},function(_,i){return i;}),k), cs=Math.min(64,300/N);
+  var g=function(fill){ var h='<svg viewBox="0 0 '+(N*cs)+' '+(N*cs)+'" width="'+(N*cs*1.15)+'" height="'+(N*cs*1.15)+'">'; for(var i=0;i<N*N;i++){ h+='<rect x="'+(i%N*cs)+'" y="'+(Math.floor(i/N)*cs)+'" width="'+cs+'" height="'+cs+'" fill="'+(fill&&on.indexOf(i)>=0?col:'#fff')+'" stroke="#64748b" stroke-width="2"/>'; } return h+'</svg>'; };
+  return {tit:'Copia el dibujo en la cuadrícula de abajo', acc:'colorea', body:'<div style="text-align:center">'+g(true)+'</div><div style="height:30px"></div><div style="text-align:center">'+g(false)+'</div>',
+    nota:'Que cuente las casillas: «en la primera fila, la segunda está pintada…». Se puede colorear o hacer un punto.'};
+};
+A.simetria = function(x){ var L=x.L,r=x.r, N=L<=3?6:8, cs=40, half=N/2, on=[];
+  for(var y=0;y<N;y++) for(var xx=0;xx<half;xx++) if(r()<0.42) on.push([xx,y]);
+  var h='<svg viewBox="0 0 '+(N*cs)+' '+(N*cs)+'" width="'+(N*cs*1.3)+'" height="'+(N*cs*1.3)+'">';
+  for(var i=0;i<N*N;i++){ var X=i%N,Y=Math.floor(i/N),pt=on.some(function(p){return p[0]===X&&p[1]===Y;}); h+='<rect x="'+(X*cs)+'" y="'+(Y*cs)+'" width="'+cs+'" height="'+cs+'" fill="'+(pt?'#3b82f6':'#fff')+'" stroke="#94a3b8" stroke-width="1.5"/>'; }
+  h+='<line x1="'+(half*cs)+'" y1="-4" x2="'+(half*cs)+'" y2="'+(N*cs+4)+'" stroke="#e8524a" stroke-width="5" stroke-dasharray="10 6"/></svg>';
+  return {tit:'Completa el dibujo: la otra mitad es como un espejo', acc:'colorea', body:'<div style="text-align:center;margin-top:30px">'+h+'</div>', nota:'La línea roja es el espejo. La casilla pegada a la línea se colorea también pegada a la línea al otro lado.'};
+};
+A.detalles = A.igualPrimero;
+
+/* ===================== RAZONAMIENTO ===================== */
+var GRUPOS = {ani:'animales',com:'alimentos',tra:'transportes',rop:'ropa',cas:'cosas de casa',cla:'cosas de clase'}, GART = {ani:'los',com:'los',tra:'los',rop:'la',cas:'las',cla:'las'};
+A.clasificar = function(x){ var L=x.L,r=x.r, ng=L<=2?2:3, cats=r.take(Object.keys(GRUPOS),ng), por=[3,3,4,4,5,5][L], it=[];
+  cats.forEach(function(c){ it=it.concat(r.take(H.pool([c]),por)); }); it=r.shuf(it);
+  var cajas=cats.map(function(c){return '<div class="cat">'+H.may(GRUPOS[c])+'</div>';}).join('');
+  return {tit:'Une cada dibujo con su grupo', acc:'une', body:H.grid(it.map(function(d){return H.cel(dib(d,{size:H.tam(it.length)})+H.punto);}),L<=2?3:4,12)+'<div class="cats" style="margin-top:28px">'+cajas+'</div>',
+    nota:'Antes de unir, que diga si cada dibujo es '+cats.map(function(c){return GRUPOS[c];}).join(', ').replace(/, ([^,]*)$/,' o $1')+'.'};
+};
+A.intruso = function(x){ var L=x.L,r=x.r, filas=[3,4,5,5,6,6][L], h='', cats=Object.keys(GRUPOS);
+  for(var f=0;f<filas;f++){ var c=r.pick(cats), o=r.pick(cats.filter(function(q){return q!==c;})), it=r.shuf(r.take(H.pool([c]),3).concat([r.pick(H.pool([o]))]));
+    h+=H.fila(it.map(function(d){return H.cel(dib(d,{size:[80,76,70,62,58,58][L]}));}).concat(L>=3?['<span class="porque">¿Por qué? '+'<i></i></span>']:[]),'justify-content:space-around;margin-bottom:12px;padding:6px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'Tacha el dibujo que no es del grupo', acc:'tacha', body:h, nota:'Que explique por qué sobra: «porque es un transporte y los otros son animales».'};
+};
+var PARES = [['llave','casa'],['lapiz','libro'],['jabon','mano'],['paraguas','nube'],['bota','pie'],['taza','leche'],['abeja','flor'],['conejo','zanahoria'],['raton','queso'],['peine','nina'],['cuchara','helado'],['pez','barco'],['cama','luna'],['gallina','huevo'],['vaca','leche'],['toalla','grifo']];
+A.relaciones = function(x){ var L=x.L,r=x.r, n=[3,4,4,5,6,6][L], usados=[], ps=r.shuf(PARES).filter(function(p){ if(usados.indexOf(p[0])>=0||usados.indexOf(p[1])>=0) return false; usados.push(p[0],p[1]); return true; }).slice(0,n), der=r.shuf(ps.map(function(p){return p[1];})), h='';
+  for(var i=0;i<n;i++) h+='<div class="fila par">'+dib(ps[i][0],{size:76})+H.punto+'<span class="hueco"></span>'+H.punto+dib(der[i],{size:76})+'</div>';
+  return {tit:'¿Qué va con qué? Une cada pareja', acc:'une', body:'<div class="parejas">'+h+'</div>', nota:'Que explique la relación: «la llave abre la casa», «la abeja va a la flor».'};
+};
+A.analogias = function(x){ var L=x.L,r=x.r, filas=5, h='', ps=r.shuf(PARES);
+  for(var f=0;f<filas;f++){ var a=ps[f], b=ps[(f+5)%ps.length], op=r.shuf([b[1]].concat(r.take(H.pool().filter(function(q){return q!==b[1];}),2)));
+    h+=H.fila([dib(a[0],{size:56}),'<b class="flecha">→</b>',dib(a[1],{size:56}),'<span class="como">como</span>',dib(b[0],{size:56}),'<b class="flecha">→</b>','<span class="interr pq">?</span>','<span class="ops">'+op.map(function(d){return dib(d,{size:42});}).join('')+'</span>'],'justify-content:space-between;margin-bottom:14px;padding:8px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'Piensa: ¿cuál va en el hueco? Rodéalo', acc:'piensa', body:h, nota:'Leedlo así: «la llave va con la casa, como el lápiz va con…». Que explique por qué.'};
+};
+var ADIV = [['Tengo cuatro patas, digo «guau» y muevo la cola.','perro'],['Soy redondo y amarillo, salgo de día y doy calor.','sol'],['Vuelo de flor en flor y hago miel.','abeja'],['Me pones en los pies cuando llueve.','bota'],['Soy una fruta larga y amarilla.','platano'],['Tengo ruedas y llevo a muchos niños al cole.','autobus'],['Salgo de noche y a veces parezco una sonrisa.','luna'],['Sirvo para abrir la puerta de casa.','llave'],['Vivo en el agua y no tengo patas.','pez'],['Llevo mi casa a cuestas y voy muy despacio.','caracol'],['Me usas para escribir y dibujar.','lapiz'],['Soy blanca, doy leche y digo «muuu».','vaca'],['Me abres cuando llueve para no mojarte.','paraguas'],['Soy rojo, tengo un rabito y soy una fruta.','manzana'],['Salto mucho, tengo orejas largas y como zanahorias.','conejo'],['Vuelo por el cielo y llevo a muchas personas de viaje.','avion']];
+A.adivinanzas = function(x){ var L=x.L,r=x.r, ad=r.take(ADIV,L<=2?4:5), h='';
+  ad.forEach(function(a,i){ var op=r.shuf([a[1]].concat(r.take(H.pool().filter(function(q){return q!==a[1];}),2)));
+    h+=H.caja('<div class="adiv">'+(i+1)+'. '+a[0]+'</div>'+H.fila(op.map(function(d){return dib(d,{size:L<=2?70:60});}),'justify-content:space-around')+(L>=3?'<div class="fila" style="gap:8px"><small>Se llama:</small><i class="lin"></i></div>':''),'margin-bottom:10px'); });
+  return {tit:'Adivina, adivinanza: rodea la respuesta', acc:'piensa', body:h, nota:L<=2?'Leed la adivinanza en voz alta, despacio, dos veces.':'Que la lea él/ella y piense antes de mirar los dibujos.'};
+};
+A.seriesNum = function(x){ var L=x.L,r=x.r, h='', pasos=L<=3?[1,2]:L<=4?[2,5,10]:[2,3,5,10,-2,-5];
+  for(var f=0;f<7;f++){ var p=r.pick(pasos), ini=p<0?40+r.int(40):r.int(L<=3?10:30), len=7, hu=r.take([2,3,4,5,6],L<=3?2:3), it=[];
+    for(var i=0;i<len;i++) it.push(hu.indexOf(i)>=0?'<span class="cuadro" style="width:56px;height:48px"></span>':'<span class="num">'+(ini+p*i)+'</span>');
+    h+=H.fila(it,'justify-content:space-between;margin-bottom:14px;padding:6px 10px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'Completa las series de números', acc:'escribe', body:h, nota:'Que descubra de cuánto en cuánto va la serie mirando los dos primeros números.'};
+};
+
+/* ===================== ESPACIO ===================== */
+function escena(tipo, pos, d){ // tipo: mesa | caja | arbol ; pos: 0/1
+  var o='<svg viewBox="0 0 140 130" width="150" height="140">';
+  var ico=function(x,y,s){return '<g transform="translate('+x+','+y+') scale('+(s/100)+')">'+CQ.I[d](function(c){return c;})+'</g>';};
+  if(tipo==='mesa') o+=(pos?ico(52,90,34):ico(50,40,38))+'<g transform="translate(15,40) scale(1.1)">'+CQ.I.mesa(function(c){return c;})+'</g>';
+  if(tipo==='caja'){ var bx='<path d="M28 60 L112 60 L106 122 L34 122Z" fill="#e7a95c" stroke="'+K+'" stroke-width="3.6" stroke-linejoin="round"/><path d="M28 60 L10 40 M112 60 L130 40" stroke="'+K+'" stroke-width="3.6" stroke-linecap="round"/>';
+    o+= pos ? bx+ico(0,82,42) : ico(48,24,44)+bx; }
+  if(tipo==='arbol'){ var ar='<g transform="translate(20,0) scale(1.15)">'+CQ.I.arbol(function(c){return c;})+'</g>';
+    o+= pos ? ico(62,66,42)+ar : ar+ico(36,78,46); }
+  return o+'</svg>';
+}
+A.posiciones = function(x){ var L=x.L,r=x.r, tipo=x.tipo||r.pick(['mesa','caja','arbol']), txt={mesa:['ENCIMA de la mesa','DEBAJO de la mesa'],caja:['DENTRO de la caja','FUERA de la caja'],arbol:['DELANTE del árbol','DETRÁS del árbol']}[tipo], h='';
+  for(var q=0;q<2;q++){ h+='<div class="sub">Rodea el que está '+txt[q]+'</div>';
+    for(var f=0;f<2;f++){ var d=r.pick(['gato','pelota','pato','oso','conejo','globo','raton','pollito']), b=r.int(2);
+      h+=H.fila([escena(tipo,b,d),escena(tipo,1-b,d)],'justify-content:space-around;margin-bottom:6px'); } }
+  return {tit:{mesa:'ENCIMA y DEBAJO',caja:'DENTRO y FUERA',arbol:'DELANTE y DETRÁS'}[tipo], acc:'rodea', body:h, nota:'Jugad antes con objetos reales del aula: «pon el lápiz '+txt[0].toLowerCase()+'».'};
+};
+A.izqDer = function(x){ var L=x.L,r=x.r, h='';
+  for(var f=0;f<5;f++){ var c=r.pick(['arbol','casa','nino','nina']), a=r.pick(H.pool()), b=r.pick(H.pool().filter(function(q){return q!==a;})), lado=r.int(2);
+    h+='<div class="sub">Rodea lo que está a la '+(lado?'DERECHA':'IZQUIERDA')+' '+(c==='casa'?'de la casa':c==='nina'?'de la niña':c==='nino'?'del niño':'del árbol')+'</div>'+H.fila([dib(a,{size:66}),dib(c,{size:96}),dib(b,{size:66})],'justify-content:center;gap:50px;margin-bottom:4px'); }
+  return {tit:'IZQUIERDA y DERECHA', acc:'rodea', body:'<div class="fila" style="justify-content:space-between;margin-bottom:6px"><span class="mano-izq">✋ izquierda</span><span class="mano-der">derecha ✋</span></div>'+h,
+    nota:'Que levante la mano derecha antes de cada fila. Se puede poner una pulsera o un punto en la mano derecha.'};
+};
+A.caminos = function(x){ var L=x.L,r=x.r, n=[3,3,4,4,5,5][L], par=r.take(PARES,n), der=r.shuf(par.map(function(p,i){return i;})), W=620, Hh=n*120, svg='';
+  for(var i=0;i<n;i++){ var y1=60+i*120, y2=60+der[i]*120, c1=180+r.int(120), c2=300+r.int(140);
+    var dd='M90 '+y1+' C'+c1+' '+(y1+(r()-.5)*200)+' '+c2+' '+(y2+(r()-.5)*200)+' 530 '+y2; svg+='<path d="'+dd+'" fill="none" stroke="#d6e2f2" stroke-width="18" stroke-linecap="round"/><path d="'+dd+'" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 8"/>'; }
+  var it='';
+  for(var j=0;j<n;j++){ it+='<g transform="translate(10,'+(20+j*120)+') scale(.8)">'+CQ.I[par[j][0]](function(c){return c;})+'</g>'; it+='<g transform="translate(530,'+(20+der.indexOf(j)*120)+') scale(.8)">'+CQ.I[par[j][1]](function(c){return c;})+'</g>'; }
+  return {tit:'Sigue el camino con el dedo y después con el lápiz', acc:'repasa', body:'<div style="text-align:center;margin-top:20px"><svg viewBox="0 0 '+W+' '+Hh+'" width="'+W+'" height="'+Hh+'">'+svg+it+'</svg></div>',
+    nota:'Cada camino lleva a su pareja. Que lo siga sin saltar a otro camino cuando se cruzan. Usad un color distinto para cada uno.'};
+};
+A.coordenadas = function(x){ var L=x.L,r=x.r, N=L<=3?4:5, letras='ABCDE'.slice(0,N), cs=86, it=r.take(H.pool(),L<=3?4:6), ord=[];
+  it.forEach(function(d){ ord.push('Dibuja '+H.un(d)+' '+H.palabra(d)+' en la casilla <b>'+r.pick(letras.split(''))+(1+r.int(N))+'</b>.'); });
+  var g='<table class="coord"><tr><td></td>'+letras.split('').map(function(l){return '<th>'+l+'</th>';}).join('')+'</tr>';
+  for(var y=1;y<=N;y++){ g+='<tr><th>'+y+'</th>'; for(var xx=0;xx<N;xx++) g+='<td style="width:'+cs+'px;height:'+cs+'px"></td>'; g+='</tr>'; }
+  return {tit:'Lee y dibuja en la casilla que te digo', acc:'lee', body:'<div style="text-align:center">'+g+'</table></div><div class="guion"><ol>'+ord.map(function(o){return '<li>'+o+'</li>';}).join('')+'</ol></div>',
+    nota:'Para encontrar la casilla: primero la letra (columna, de arriba abajo) y después el número (fila). Un dibujo sencillo vale.'};
+};
+A.flechas = function(x){ var L=x.L,r=x.r, N=6, cs=70, ar={'→':[1,0],'←':[-1,0],'↑':[0,-1],'↓':[0,1]}, h='';
+  var codes=[]; for(var q=0;q<3;q++){ var px=r.int(N),py=r.int(N),seq=[],ox=px,oy=py; for(var k=0;k<(L<=3?4:6);k++){ var ops=Object.keys(ar).filter(function(a){var nx=px+ar[a][0],ny=py+ar[a][1];return nx>=0&&ny>=0&&nx<N&&ny<N;}), a=r.pick(ops); seq.push(a); px+=ar[a][0];py+=ar[a][1]; } codes.push({x:ox,y:oy,seq:seq}); }
+  var svg='<svg viewBox="0 0 '+(N*cs)+' '+(N*cs)+'" width="'+(N*cs)+'" height="'+(N*cs)+'">';
+  for(var i=0;i<N*N;i++) svg+='<rect x="'+(i%N*cs)+'" y="'+(Math.floor(i/N)*cs)+'" width="'+cs+'" height="'+cs+'" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>';
+  var colsS=['#e8524a','#3b82f6','#22c55e'];
+  codes.forEach(function(c,i){ svg+='<circle cx="'+(c.x*cs+cs/2)+'" cy="'+(c.y*cs+cs/2)+'" r="20" fill="'+colsS[i]+'"/><text x="'+(c.x*cs+cs/2)+'" y="'+(c.y*cs+cs/2+7)+'" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">'+(i+1)+'</text>'; });
+  svg+='</svg>';
+  h='<div style="text-align:center">'+svg+'</div>'+codes.map(function(c,i){return '<div class="fila codigo-fl"><span class="bola" style="background:'+colsS[i]+'">'+(i+1)+'</span> <b>'+c.seq.join(' ')+'</b></div>';}).join('');
+  return {tit:'Sigue las flechas desde cada punto y pinta dónde terminas', acc:'repasa', body:h, nota:'Cada flecha es una casilla. Que vaya trazando el camino con el color del punto.'};
+};
+
+/* ===================== TIEMPO ===================== */
+A.secuencias = function(x){ var L=x.L,r=x.r, k=[2,3,3,4,4,4][L], fams=Object.keys(CQ.SEQ), ok=fams.filter(function(f){return CQ.SEQ[f].n>=k;}), h='';
+  if(ok.length<3) k=3, ok=fams.filter(function(f){return CQ.SEQ[f].n>=k;});
+  var usadas=r.take(ok,3);
+  usadas.forEach(function(fm){ var S=CQ.SEQ[fm], est=[]; if(k===S.n) est=Array.from({length:k},function(_,i){return i;}); else { est=[0,S.n-1]; if(k>2) est.splice(1,0,Math.floor(S.n/2)); if(k>3) est.splice(2,0,Math.floor(S.n/2)+1); }
+    var mez=r.shuf(est); if(mez.join()===est.join()) mez=est.slice().reverse();
+    h+=H.caja(H.fila(mez.map(function(e){return '<div class="cod">'+CQ.dibSeq(fm,e,[90,86,86,80,80,80][L])+'<span class="cuadro" style="width:38px;height:38px"></span></div>';}),'justify-content:space-around'),'margin-bottom:14px'); });
+  return {tit:'¿Qué pasa primero? Ordena con '+(k===2?'1 y 2':k===3?'1, 2 y 3':'1, 2, 3 y 4'), acc:'ordena', body:h, nota:'Que cuente con sus palabras qué pasa: «primero el vaso está lleno, después…».'};
+};
+A.antesDespues = function(x){ var L=x.L,r=x.r, fams=r.take(Object.keys(CQ.SEQ),L<=2?4:5), h='';
+  fams.forEach(function(fm){ var S=CQ.SEQ[fm], a=0, b=S.n-1, sw=r.int(2), o=sw?[b,a]:[a,b];
+    h+=H.fila(o.map(function(e){return H.cel(CQ.dibSeq(fm,e,84),'border:2px solid #e2e8f0;border-radius:12px;padding:6px');}),'justify-content:center;gap:60px;margin-bottom:12px'); });
+  return {tit:'¿Qué pasa ANTES? Rodéalo', acc:'rodea', body:h, nota:'Que diga la frase completa: «Antes el helado estaba entero y después se lo comió».'};
+};
+A.diaNoche = function(x){ var L=x.L,r=x.r, dia=['sol','pelota','mochila','bici','flor','autobus'], noche=['luna','estrella','cama','vela','cuna'], it=r.shuf(r.take(dia,L<=2?3:4).concat(r.take(noche,L<=2?3:4)));
+  return {tit:'Une cada dibujo con el DÍA o con la NOCHE', acc:'une', body:'<div class="fila" style="justify-content:space-around;margin-bottom:28px"><div class="panel dia">'+dib('sol',{size:90})+'<b>DÍA</b></div><div class="panel noche">'+dib('luna',{size:90})+'<b>NOCHE</b></div></div>'+H.grid(it.map(function(d){return H.cel(dib(d,{size:84})+H.punto);}),4,14),
+    nota:'Hablad de lo que hacemos de día (ir al cole, jugar) y de noche (dormir, mirar la luna).'};
+};
+var DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+A.diasSemana = function(x){ var L=x.L,r=x.r, hu=r.take([0,1,2,3,4,5,6],L<=3?3:4), h='<div class="dias">'+DIAS.map(function(d,i){return '<div class="dia-c">'+(hu.indexOf(i)>=0?'<i class="lin"></i>':d)+'</div>';}).join('')+'</div>';
+  var q=''; for(var k=0;k<4;k++){ var i=r.int(7); q+='<div class="fila" style="gap:10px;margin:10px 0">Si hoy es <b>'+DIAS[i]+'</b>, ayer fue <i class="lin" style="width:150px"></i> y mañana será <i class="lin" style="width:150px"></i>.</div>'; }
+  return {tit:'Los días de la semana', acc:'escribe', body:H.caja('<div class="sub">Completa los días que faltan</div>'+h)+H.caja('<div class="sub">Ayer, hoy y mañana</div>'+q,'margin-top:16px')+H.caja('<div class="sub">Hoy es <i class="lin" style="width:200px"></i></div>','margin-top:16px'),
+    nota:'Cantad los días de la semana antes de empezar. Usad el calendario de clase como apoyo.'};
+};
+A.rutina = function(x){ var L=x.L,r=x.r, pasos=[['cama','Me despierto'],['jabon','Me lavo'],['camiseta','Me visto'],['taza','Desayuno'],['mochila','Me voy al cole']].slice(0,[3,4,4,5,5,5][L]), m=r.shuf(pasos);
+  return {tit:'¿Qué hago primero por la mañana? Ordena', acc:'ordena', body:H.grid(m.map(function(p){return H.cel('<div class="cod">'+dib(p[0],{size:110})+'<div class="mini">'+p[1]+'</div><span class="cuadro" style="width:44px;height:44px"></span></div>','border:2px solid #e2e8f0;border-radius:16px;padding:10px');}),3,18),
+    nota:'Que cuente su mañana con sus palabras usando «primero», «después» y «al final».'};
+};
+A.reloj = function(x){ var L=x.L,r=x.r, h='';
+  var rel=function(hh,mm){ var a=(hh%12+mm/60)*30*Math.PI/180, b=mm*6*Math.PI/180, n='';
+    for(var i=1;i<=12;i++){ var t=i*30*Math.PI/180; n+='<text x="'+(60+44*Math.sin(t)).toFixed(1)+'" y="'+(66-44*Math.cos(t)).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700">'+i+'</text>'; }
+    return '<svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="56" fill="#fff" stroke="'+K+'" stroke-width="4"/>'+n+'<line x1="60" y1="60" x2="'+(60+26*Math.sin(a)).toFixed(1)+'" y2="'+(60-26*Math.cos(a)).toFixed(1)+'" stroke="#e8524a" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="'+(60+40*Math.sin(b)).toFixed(1)+'" y2="'+(60-40*Math.cos(b)).toFixed(1)+'" stroke="#3b82f6" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="60" r="4"/></svg>'; };
+  var it=[]; for(var i=0;i<6;i++){ var hh=1+r.int(12), mm=L<=3?0:r.pick([0,30,0,15,45].slice(0,L<=4?2:5)); it.push(H.cel(rel(hh,mm)+'<div class="fila" style="justify-content:center;gap:6px">Son las <i class="lin" style="width:110px"></i></div>')); }
+  return {tit:'¿Qué hora es?', acc:'escribe', body:H.grid(it,2,24), nota:'La aguja corta (roja) marca la hora; la larga (azul), los minutos. '+(L<=3?'Hoy solo trabajamos «en punto».':'«Y media» es cuando la larga mira hacia abajo, al 6.')};
+};
+
+/* ===================== FUNCIONES EJECUTIVAS ===================== */
+var TAREAS=[['lavarme las manos',['jabon','toalla','grifo']],['ir al cole',['mochila','lapiz','libro']],['un día de lluvia',['paraguas','bota','gorro']],['dormir',['cama','luna']],['desayunar',['taza','leche','pan']],['peinarme',['peine']],['ir a la playa',['sol','pelota','barco']]];
+A.queNecesito = function(x){ var L=x.L,r=x.r, ts=r.take(TAREAS,L<=2?2:3), h='';
+  ts.forEach(function(t){ var dis=r.take(H.pool().filter(function(q){return t[1].indexOf(q)<0;}),L<=2?3:5), it=r.shuf(t[1].concat(dis));
+    h+=H.caja('<div class="sub">Para '+t[0]+' necesito…</div>'+H.fila(it.map(function(d){return dib(d,{size:L<=2?70:58});}),'justify-content:space-around;flex-wrap:wrap;gap:6px'),'margin-bottom:14px'); });
+  return {tit:'Piensa antes: rodea lo que necesitas', acc:'piensa', body:h, nota:'Que lo diga antes de rodear: «para lavarme las manos necesito jabón…». Trabaja la planificación.'};
+};
+A.cambiaRegla = function(x){ var L=x.L,r=x.r, c1=r.pick(['ani','com','tra']), c2=r.pick(['ani','com','tra'].filter(function(c){return c!==c1;})), h='';
+  var bloque=function(regla,acc,filas){ var o='<div class="regla">'+regla+'</div>'; for(var f=0;f<filas;f++){ var it=r.shuf(r.take(H.pool([c1]),3).concat(r.take(H.pool([c2]),3))).slice(0,L<=2?5:6); o+=H.fila(it.map(function(d){return dib(d,{size:56});}),'justify-content:space-between;margin-bottom:8px'); } return H.caja(o,'margin-bottom:14px'); };
+  h=bloque('① RODEA '+GART[c1]+' '+GRUPOS[c1],'rodea',2)+bloque('② ¡Cambio! Ahora TACHA '+GART[c1]+' '+GRUPOS[c1],'tacha',2)+bloque('③ ¡Otro cambio! RODEA '+GART[c2]+' '+GRUPOS[c2],'rodea',2);
+  return {tit:'¡Atención, que cambia la regla!', acc:'piensa', body:h, nota:'Leed la regla de cada recuadro antes de empezarlo. Si se equivoca al cambiar, recordadle la regla nueva sin penalizar.'};
+};
+A.pasos = function(x){ var L=x.L,r=x.r, t=r.pick(['lavarme los dientes','hacer un dibujo','preparar la mochila','lavarme las manos','ponerme el abrigo']);
+  var cajas=[1,2,3].concat(L>=4?[4]:[]).map(function(n){return '<div class="paso"><b>'+n+'</b><div class="dibujo-hueco"></div>'+(L>=3?H.lineas(1,30):'')+'</div>';}).join('');
+  return {tit:'Pienso los pasos para '+t, acc:'dibuja', body:'<div class="pasos">'+cajas+'</div>', nota:'Hablad de la tarea antes de dibujar: «¿qué hago primero?». Puede dibujar o escribir cada paso.'};
+};
+A.revisa = function(x){ var L=x.L,r=x.r, it=[];
+  for(var i=0;i<8;i++){ var a=r.int(L<=3?10:50)+1, b=r.int(L<=3?9:40)+1, s=r.int(2)?'+':'−'; if(s==='−'&&b>a){var t=a;a=b;b=t;} var res=s==='+'?a+b:a-b, mal=r()<0.4; it.push('<div class="op-rev"><span>'+a+' '+s+' '+b+' = '+(mal?res+(r.int(2)?1:-1):res)+'</span>'+H.circs(1,34)+'</div>'); }
+  return {tit:'Soy el maestro: revisa y corrige', acc:'piensa', body:'<div class="mini" style="text-align:center;margin-bottom:10px">Pon ✔ si está bien y ✘ si está mal. Corrige las que estén mal.</div>'+H.grid(it,2,16),
+    nota:'Revisar el trabajo es una estrategia: que compruebe cada operación con los dedos o con regletas si lo necesita.'};
+};
+A.autoeval = function(x){ var L=x.L, lista=(x.indsTrim||[]).slice(0,10);
+  var fil=lista.map(function(t){return '<tr><td>'+H.esc(t)+'</td><td class="car">😀</td><td class="car">🙂</td><td class="car">😟</td></tr>';}).join('');
+  return {tit:'¿Cómo lo hago? Pienso en lo que he aprendido', acc:'piensa', body:'<table class="autoev"><tr><th>Lo que hemos trabajado</th><th>Lo sé hacer</th><th>A veces</th><th>Me cuesta</th></tr>'+fil+'</table>'+H.caja('<div class="sub">Lo que más me ha gustado (dibújalo o escríbelo)</div><div class="dibujo-hueco" style="height:200px"></div>','margin-top:16px'),
+    nota:'Leed cada frase y que rodee la cara que le parezca. Es su opinión: no se corrige; sirve para hablar de cómo aprende.'};
+};
+A.juegoAdulto = function(x){ var t=x.juego||{}, pasos=t.pasos||['Preparad el material y explicad el juego con un ejemplo.','Jugad varias veces, primero con ayuda y luego sin ella.','Felicitad cada logro con palabras concretas.'];
+  return {tit:t.tit||('Jugamos: '+x.ind.toLowerCase()), acc:'juega', body:H.caja('<div class="sub">'+(t.dib?t.dib.map(function(d){return dib(d,{size:80});}).join(' '):dib('estrella',{size:70}))+'</div><ol class="juego">'+pasos.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ol>')+
+    '<table class="registro"><tr><th>Día</th><th>¿Cómo ha ido?</th></tr>'+[1,2,3,4].map(function(){return '<tr><td></td><td class="car">😀 &nbsp; 🙂 &nbsp; 😟</td></tr>';}).join('')+'</table>',
+    nota:'Esta ficha es para jugar con el adulto. Anotad el día y rodead cómo ha ido para ver la evolución.'};
+};
+A.completaDibujo = function(x){ var L=x.L,r=x.r, f=r.pick(['circulo','triangulo','cuadrado']), it=[]; for(var i=0;i<6;i++) it.push(H.cel(dib(f,{outline:1,size:110})));
+  return {tit:'Convierte cada forma en un dibujo distinto', acc:'dibuja', body:H.grid(it,2,40)+'<div class="mini" style="text-align:center;margin-top:10px">Por ejemplo: un círculo puede ser un sol, una pelota, una cara…</div>', nota:'No hay respuesta correcta: valoramos que invente y que explique qué ha dibujado.'};
+};
+A.dibujaLibre = function(x){ var r=x.r, t=r.pick(['Dibújate jugando con tus amigos','Dibuja lo que más te gusta hacer','Dibuja tu familia','Dibuja tu animal favorito y su casa']);
+  return {tit:t, acc:'dibuja', body:'<div class="dibujo-hueco" style="height:600px"></div>'+(x.L>=3?H.lineas(3):''), nota:'Al terminar, que cuente su dibujo. Apuntad sus palabras debajo si no escribe todavía.'};
+};
+/* ---------- Entorno ---------- */
+A.rodeaCategoria = function(x){ var L=x.L,r=x.r, c=x.cat||r.pick(['ani','com','tra','rop']), n=[9,12,16,16,20,20][L], si=r.take(H.pool([c]),Math.min(H.pool([c]).length,Math.round(n*0.4))), no=r.take(H.pool().filter(function(q){return CQ.pal(q).cat!==c;}),n-si.length), it=r.shuf(si.concat(no));
+  return {tit:'Rodea '+GART[c]+' '+GRUPOS[c], acc:'rodea', body:H.grid(it.map(function(d){return H.cel(dib(d,{size:H.tam(n)}));}),L<=1?3:4,14), nota:'Que nombre todos los dibujos: los que no son '+GRUPOS[c]+', ¿qué son?'};
+};
+A.transporteMedio = function(x){ var r=x.r, it=r.shuf(['coche','autobus','bici','tren','barco','avion']).slice(0,x.L<=2?4:6);
+  var medio=function(t,cl,svg){return '<div class="medio '+cl+'">'+H.punto+'<b>'+t+'</b>'+svg+'</div>';};
+  return {tit:'¿Por dónde va? Une cada transporte', acc:'une', body:'<div class="fila" style="align-items:stretch;gap:40px"><div style="flex:1">'+it.map(function(d){return '<div class="fila" style="justify-content:space-between;margin-bottom:14px">'+dib(d,{size:76})+H.punto+'</div>';}).join('')+'</div><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">'+medio('por la tierra','tierra','')+medio('por el aire','aire','')+medio('por el agua','agua','')+'</div></div>',
+    nota:'Hablad de por dónde va cada transporte y si lo ha usado alguna vez.'};
+};
+A.cuerpo = function(x){ var partes=['ojo','mano','pie','oreja'], h='<div class="fila" style="justify-content:space-between;align-items:center"><div>'+partes.slice(0,2).map(function(p){return '<div style="margin:60px 0">'+dib(p,{size:80})+H.punto+'</div>';}).join('')+'</div>'+dib(x.r.int(2)?'nino':'nina',{size:360,outline:1})+'<div>'+partes.slice(2).map(function(p){return '<div style="margin:60px 0">'+H.punto+dib(p,{size:80})+'</div>';}).join('')+'</div></div>';
+  return {tit:'Mi cuerpo: une cada parte con su sitio', acc:'une', body:h+(x.L>=3?'<div class="mini">Escribe: ojo, mano, pie, oreja.</div>':''), nota:'Que toque en su cuerpo cada parte antes de unir. Después puede colorear el dibujo.'};
+};
+A.cuentaRodea = function(x){ var L=x.L,r=x.r, max=[3,5,6,9,10,10][L], h='';
+  for(var f=0;f<5;f++){ var d=r.pick(H.pool()), n=1+r.int(max), ops=r.shuf([n].concat(r.take(Array.from({length:max},function(_,i){return i+1;}).filter(function(q){return q!==n;}),2)));
+    h+=H.fila(['<div class="cuenta-box">'+Array.from({length:n},function(){return dib(d,{size:n>6?34:44});}).join('')+'</div>','<span class="ops num-ops">'+ops.map(function(o){return '<span class="nc">'+o+'</span>';}).join('')+'</span>'],'justify-content:space-between;margin-bottom:12px'); }
+  return {tit:'Cuenta y rodea el número', acc:'cuenta', body:h, nota:'Que cuente tocando cada dibujo con el dedo y diga el último número fuerte: «¡tres!».'};
+};
+A.muchosPocos = function(x){ var r=x.r, h='';
+  for(var f=0;f<4;f++){ var d=r.pick(H.pool()), a=1+r.int(2), b=6+r.int(4), o=r.int(2)?[a,b]:[b,a];
+    h+=H.fila(o.map(function(n){return '<div class="cuenta-box" style="width:300px">'+Array.from({length:n},function(){return dib(d,{size:40});}).join('')+'</div>';}),'justify-content:space-around;margin-bottom:12px'); }
+  return {tit:'Rodea donde hay MUCHOS y tacha donde hay POCOS', acc:'rodea', body:h, nota:'Usad también objetos reales: «¿dónde hay muchos lápices?».'};
+};
+CQ.ADIV = ADIV; CQ.GRUPOS = GRUPOS; CQ.PARES = PARES; CQ.DIAS = DIAS;
+})();
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A;
+
+/* Nivel lector de una palabra en 1.º (orden de consonantes del centro):
+   1 = m p l s t d n · 2 = + f r(suave) c(ca,co,cu) b v ñ · 3 = el resto y trabadas */
+CQ.nivelLector = function(w){ var t0=String(w).toLowerCase(), t=t0.normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(/ñ/.test(t0)) t+='Ñ';
+  if(/[bcdfgpt][lr]/.test(t)||/[gjhzxkwyq]/.test(t)||/ll|ch|rr|^r/.test(t)||/c[ei]/.test(t)) return 3;
+  if(/[frcbvÑ]/.test(t)) return 2; return 1; };
+/* Palabras con dibujo que puede leer: L<3 todas (las lee el adulto) · 1.º según trimestre */
+H.leibles = function(x){ return CQ.P.filter(function(p){ return x.L!==3 || CQ.nivelLector(p.w)<=x.T; }).map(function(p){return p.id;}); };
+H.trazo = function(t, h){ var w=Math.round(h*0.8*Math.max(1,t.length*0.75)); return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><text x="'+(w/2)+'" y="'+(h*0.8)+'" text-anchor="middle" font-family="Andika,Fredoka,Arial" font-size="'+(h*0.92)+'" fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6">'+t+'</text></svg>'; };
+H.frases = function(x){ if(x.L===3&&x.T===1) return FRASES_T1; if(x.L===3) return FRASES.concat(FRASES_T1).filter(function(f){return f.split(' ').every(function(w){return CQ.nivelLector(w)<=x.T;});}).concat(FRASES_T1); return FRASES; };
+H.pauta1 = function(txt){ return '<div class="modelo-ligada">'+H.esc(txt)+'</div>'; };
+
+/* ===================== LENGUAJE ORAL ===================== */
+A.lamina = function(x){ var L=x.L,r=x.r, an=r.take(['gato','perro','pato','conejo','pajaro','oso','pollito','raton'],3), ob=r.take(['pelota','globo','flor','bici','seta'],2), q=[];
+  var g=function(id,xx,y,s){return '<g transform="translate('+xx+','+y+') scale('+(s/100)+')">'+CQ.I[id](function(c){return c;})+'</g>';};
+  var svg='<svg viewBox="0 0 640 420" width="640" height="420" class="lam"><rect width="640" height="420" rx="18" fill="#dff1ff"/><rect y="270" width="640" height="150" fill="#bfe8a6"/>'+
+    g('sol',520,20,90)+g('nube',90,30,110)+g('nube',300,10,90)+g('casa',380,120,170)+g('arbol',60,110,170)+g(an[0],230,250,100)+g(an[1],460,300,90)+g(an[2],120,300,80)+g(ob[0],330,320,70)+g(ob[1],560,300,60)+(x.r.int(2)?g('nino',250,140,120):g('nina',250,140,120))+'</svg>';
+  q=['¿Qué ves en el dibujo?','¿Qué animales hay? ¿Cuántos?','¿Qué hace '+(svg.indexOf('nina')>0?'la niña':'el niño')+'?','¿Qué tiempo hace? ¿Cómo lo sabes?','¿Qué hay al lado de la casa?','Inventa un nombre para '+H.art(an[0])+' '+H.palabra(an[0])+'.'];
+  return {tit:'Mira la lámina y habla', acc:'habla', body:'<div style="text-align:center">'+svg+'</div>'+(L>=3?H.caja('<div class="sub">Escribe una frase sobre la lámina</div>'+H.pauta(2),'margin-top:12px'):'')+'<div class="guion"><b>Preguntas para conversar:</b><ol>'+q.slice(0,L<=1?4:6).map(function(t){return '<li>'+t+'</li>';}).join('')+'</ol></div>',
+    nota:'Si contesta con una palabra, repetid su respuesta en una frase completa («Sí, el gato está en la hierba») para que la imite.'};
+};
+A.siNo = function(x){ var L=x.L,r=x.r, it=r.take(H.pool(),6), cart=it.map(function(d){ var v=r.int(2), w=v?d:r.pick(H.pool().filter(function(q){return q!==d;}));
+    return H.cel(dib(d,{size:100})+'<div class="pregunta">¿'+H.es(w)+' '+H.un(w)+' '+H.palabra(w)+'?</div><div class="sino"><span>SÍ</span><span>NO</span></div>','border:2px solid #e2e8f0;border-radius:16px;padding:8px'); });
+  return {tit:'Escucha la pregunta y rodea SÍ o NO', acc:'escucha', body:H.grid(cart,2,16), nota:'Leed cada pregunta en voz alta. Animad a responder con la palabra («sí, es un gato»), no solo con la cabeza.'};
+};
+A.silabas = function(x){ var L=x.L,r=x.r, max=L<=1?3:4, ps=r.take(CQ.P.filter(function(p){return p.sy.length<=max&&['cue','per'].indexOf(p.cat)<0;}),L<=1?5:6), h='';
+  ps.forEach(function(p){ h+='<div class="fila sil">'+dib(p.id,{size:66})+'<span class="sil-pal">'+(L<=2?p.sy.join('-').toUpperCase():'')+'</span>'+H.circs(max,40)+(L>=3?'<span class="sil-esc">'+H.cuadros(1,40)+'</span>':'')+'</div>'; });
+  return {tit:'Da palmadas y colorea un círculo por cada palmada', acc:'cuenta', body:h, nota:'Decid la palabra despacio dando una palmada por sílaba: «ga-to» (dos palmadas). '+(L>=3?'En el cuadrado, que escriba el número.':'')};
+};
+var RIMAS=[['gato','pato'],['casa','taza'],['raton','jabon'],['mesa','fresa'],['bota','pelota'],['luna','cuna'],['seta','camiseta'],['gato','zapato']];
+A.rimas = function(x){ var L=x.L,r=x.r, n=L<=1?3:L<=3?4:5, us=[], ps=r.shuf(RIMAS).filter(function(p){if(us.indexOf(p[0])>=0)return false;us.push(p[0]);return true;}).slice(0,n), der=r.shuf(ps.map(function(p){return p[1];})), h='';
+  for(var i=0;i<n;i++) h+='<div class="fila par">'+dib(ps[i][0],{size:80})+H.punto+'<span class="hueco"></span>'+H.punto+dib(der[i],{size:80})+'</div>';
+  return {tit:'Une los que suenan igual al final', acc:'une', body:'<div class="parejas">'+h+'</div>', nota:'Decid las dos palabras alargando el final: «ga-TOOO, pa-TOOO». Riman porque terminan igual.'};
+};
+A.sonidoInicial = function(x){ var L=x.L,r=x.r, ini=function(p){return CQ.sinTilde(p.w).charAt(0);};
+  var cand=L<=2?['a','o','e','u','m','p','s']:['m','p','l','s','t','c','b','g','f','r','n','v'];
+  var pool=CQ.P.filter(function(p){return ['per'].indexOf(p.cat)<0;}), letras=cand.filter(function(l){return pool.filter(function(p){return ini(p)===l;}).length>=3;}), l=r.pick(letras);
+  var si=r.take(pool.filter(function(p){return ini(p)===l;}),Math.min(5,pool.filter(function(p){return ini(p)===l;}).length)), no=r.take(pool.filter(function(p){return ini(p)!==l;}),12-si.length), it=r.shuf(si.concat(no));
+  var fon=l==='c'?'/k/':'/'+l+'/';
+  return {tit:'Rodea los dibujos que empiezan por '+fon, acc:'rodea', body:H.modelo('<span class="letra-gde trazo">'+l.toUpperCase()+' '+l+'</span>')+H.grid(it.map(function(p){return H.cel(dib(p.id,{size:96})+(L>=3?'<div class="mini">'+p.w+'</div>':''));}),4,14),
+    nota:'Decid cada palabra alargando el primer sonido: «mmmmano». No miramos cómo se escribe, sino cómo suena.'};
+};
+A.letraRepasa = function(x){ var L=x.L,r=x.r, l=x.letra||r.pick(L<=1?['a','o','i','u','e']:['a','e','i','o','u','m','p','l','s']);
+  var dibs=CQ.P.filter(function(p){return CQ.sinTilde(p.w).charAt(0)===l;}).slice(0,4).map(function(p){return dib(p.id,{size:80});});
+  return {tit:'La '+l.toUpperCase()+': repasa y rodea los dibujos que empiezan por '+l.toUpperCase(), acc:'repasa', body:'<div class="fila" style="justify-content:center;gap:40px">'+H.trazo(l.toUpperCase(),170)+H.trazo(l,170)+'</div><div class="fila" style="justify-content:center;gap:14px;margin:10px 0 20px">'+Array.from({length:6},function(){return H.trazo(l,90);}).join('')+'</div>'+H.grid(r.shuf(dibs.concat(r.take(H.pool(),8-dibs.length)).map(function(h){return typeof h==='string'&&h.indexOf('<svg')===0?h:dib(h,{size:80});})).map(function(h){return H.cel(h);}),4,14),
+    nota:'Repasad la letra con el dedo en el aire y en la mesa antes del lápiz. Empezad por el punto verde.'};
+};
+A.escrituraDibujo = function(x){ var r=x.r, it=[];
+  ['A','m','sol','3','P','casa','5','o','E'].forEach(function(t){ it.push({t:t,es:1}); }); r.take(H.pool(),7).forEach(function(d){ it.push({d:d}); });
+  it=r.take(it,12);
+  return {tit:'Rodea lo que está ESCRITO (letras y palabras)', acc:'rodea', body:H.grid(it.map(function(o){return H.cel(o.d?dib(o.d,{size:86}):'<span class="letra-m" style="font-size:'+(o.t.length>1?40:60)+'px">'+o.t+'</span>','height:110px;display:flex;align-items:center;justify-content:center');}),4,14),
+    nota:'Diferenciamos dibujo y escritura. Si rodea un número, hablad de que también es escritura, pero de números.'};
+};
+A.nombre = function(x){ return {tit:'Escribo mi nombre', acc:'escribe', body:H.caja('<div class="sub">El adulto escribe aquí el nombre en '+(x.L<=2?'MAYÚSCULAS':'letra de clase')+':</div><div class="nombre-modelo"></div>')+H.caja('<div class="sub">Ahora lo copio yo:</div>'+H.pauta(5),'margin-top:16px')+H.caja('<div class="sub">Dibujo mi cara</div><div class="dibujo-hueco" style="height:180px"></div>','margin-top:16px'),
+  nota:'Escribid el nombre con letra grande. Que diga cada letra mientras la escribe.'}; };
+var VERBOS=[['come','com',2],['tiene','*',1],['toma','com',1],['pide','*',1],['mira','*',2],['coge','*',3]];
+A.frasePicto = function(x){ var L=x.L,r=x.r, h='', T=L===3?x.T:3, leib=H.leibles(x);
+  var suj=['nino','nina','gato','perro','oso','pato'].filter(function(q){return L!==3||leib.indexOf(q)>=0;}), vb=VERBOS.filter(function(v){return L!==3||v[2]<=T;});
+  for(var f=0;f<(L<=2?4:5);f++){ var s=r.pick(suj), v=r.pick(vb), po=H.pool(v[1]==='com'?['com']:['jug','cla','rop','com']).filter(function(q){return L!==3||leib.indexOf(q)>=0;}), o=r.pick(po.length?po:H.pool(['com']));
+    var frase=H.may(H.art(s))+' '+H.palabra(s)+' '+v[0]+' '+H.un(o)+' '+H.palabra(o)+'.';
+    h+=H.caja(H.fila([dib(s,{size:70}),'<span class="verbo">'+v[0]+'</span>',dib(o,{size:70})],'justify-content:center;gap:28px')+(L>=3?H.pauta(1):'<div class="mini" style="text-align:center">('+frase+')</div>'),'margin-bottom:10px'); }
+  return {tit:L>=3?'Lee los dibujos y escribe la frase':'Lee la frase con los dibujos', acc:L>=3?'escribe':'habla', body:h, nota:'Que diga la frase completa señalando cada dibujo: «El niño come una manzana». Cuidad que no se salte el artículo.'};
+};
+var FRASES_T1=['Mi mamá me mima','La mesa es de Lola','El pato nada','Toni pide sopa','Lola tiene un oso','Papá toma té','El sol sale','Pepe pinta la mesa','Mi tío pasea','Lola pela la patata','Ana toma la sopa','El mono salta'];
+var FRASES=['El gato toma la leche','Mi mamá me lee un cuento','La niña salta a la comba','El perro corre por el parque','Hoy hace mucho sol','Me gusta comer fresas','El pato nada en el lago','Mi amigo tiene una bici roja','Vamos al cole en autobús','La abeja vuela sobre la flor','Por la noche sale la luna','Me lavo las manos con jabón'];
+A.ordenaFrase = function(x){ var L=x.L,r=x.r, fs=r.take(H.frases(x),4), h='';
+  fs.forEach(function(f){ var w=f.split(' '), m=r.shuf(w); if(m.join(' ')===f) m=w.slice().reverse(); h+=H.caja('<div class="fila" style="gap:8px;flex-wrap:wrap;justify-content:center">'+m.map(function(p){return '<span class="tarjeta">'+p+'</span>';}).join('')+'</div>'+H.pauta(1),'margin-bottom:10px'); });
+  return {tit:'Ordena las palabras y escribe la frase', acc:'ordena', body:h, nota:'Si le cuesta, que recorte las palabras y las mueva hasta que la frase «suene bien». Recordad: mayúscula al principio y punto al final.'};
+};
+A.articulos = function(x){ var L=x.L,r=x.r, it=r.take(H.pool(['ani','com','jug','cla','rop','cas']),6), cel=it.map(function(d){ var pl=r.int(2), n=pl?3:1;
+    return H.cel('<div class="cuenta-box" style="height:110px">'+Array.from({length:n},function(){return dib(d,{size:pl?54:84});}).join('')+'</div>'+(L<=2?'<div class="sino"><span>uno</span><span>muchos</span></div>':'<div class="sino art"><span>el</span><span>la</span><span>los</span><span>las</span></div><div class="mini">'+H.palabra(d)+(pl?'…':'')+'</div>'),'border:2px solid #e2e8f0;border-radius:16px;padding:8px'); });
+  return {tit:L<=2?'¿Hay UNO o MUCHOS? Rodéalo y dilo':'Rodea la palabra que va delante', acc:'rodea', body:H.grid(cel,2,16), nota:L<=2?'Que lo diga en voz alta: «el gato» / «los gatos». Exagerad la -s final del plural.':'Que lea en voz alta la palabra con el artículo para comprobar si suena bien: «las manzanas».'};
+};
+A.preguntas = function(x){ var L=x.L,r=x.r, s=r.pick(['nino','nina']), an=r.pick(['gato','perro','conejo','pato']), lug=r.pick(['casa','arbol','mesa']), ob=r.pick(['pelota','globo','libro','helado']);
+  var g=function(id,xx,y,sz){return '<g transform="translate('+xx+','+y+') scale('+(sz/100)+')">'+CQ.I[id](function(c){return c;})+'</g>';};
+  var svg='<svg viewBox="0 0 600 300" width="600" height="300"><rect width="600" height="300" rx="16" fill="#eef7ff"/><rect y="220" width="600" height="80" fill="#c9ecb2"/>'+g(lug,360,70,180)+g(s,140,80,150)+g(ob,230,150,60)+g(an,60,190,80)+'</svg>';
+  var Q=[['¿Quién juega?',[s,an==='gato'?'perro':'gato','vaca']],['¿Qué tiene en la mano?',[ob,'lapiz','zapato']],['¿Qué animal está cerca?',[an,'pez','abeja']],['¿Qué hay detrás?',[lug,'coche','barco']]];
+  var h=Q.map(function(q){ return '<div class="fila" style="justify-content:space-between;margin:8px 0;padding:6px 12px;background:#f8fafc;border-radius:12px"><b>'+q[0]+'</b><span class="ops">'+r.shuf(q[1]).map(function(d){return dib(d,{size:54});}).join('')+'</span></div>'; }).join('');
+  return {tit:'Mira, escucha la pregunta y rodea la respuesta', acc:'escucha', body:'<div style="text-align:center">'+svg+'</div>'+h, nota:'Después de rodear, que responda con una frase: «Juega '+(s==='nina'?'la niña':'el niño')+'».'};
+};
+/* ---------- Cuentos y textos ---------- */
+var CUENTOS_INF=[
+ {t:'El gato Lolo',x:'Lolo es un gato naranja. Un día encontró una pelota roja en el jardín. Jugó con la pelota toda la tarde. Por la noche, se durmió en su cama.',q:[['¿Quién es Lolo?',['gato','perro','pato']],['¿Qué encontró?',['pelota','globo','libro']],['¿Dónde se durmió?',['cama','mesa','barco']]]},
+ {t:'La abeja Pita',x:'La abeja Pita vuela de flor en flor. Tiene mucha sed y bebe agua de un vaso. Después vuelve a su casa, que está en un árbol.',q:[['¿Quién es Pita?',['abeja','mariposa','pajaro']],['¿Dónde vuela?',['flor','coche','cama']],['¿Dónde está su casa?',['arbol','barco','casa']]]},
+ {t:'El conejo con hambre',x:'Un conejo blanco tenía mucha hambre. Buscó en el huerto y encontró una zanahoria muy grande. Se la comió y se fue a dormir bajo la luna.',q:[['¿Quién tenía hambre?',['conejo','oso','vaca']],['¿Qué encontró?',['zanahoria','manzana','queso']],['¿Qué había en el cielo al dormir?',['luna','sol','avion']]]},
+ {t:'Un día de lluvia',x:'Hoy llueve mucho. Ana se pone las botas y coge el paraguas. Va al cole en autobús y llega muy contenta.',q:[['¿Qué se pone Ana en los pies?',['bota','gorro','camiseta']],['¿Qué coge para no mojarse?',['paraguas','pelota','libro']],['¿Cómo va al cole?',['autobus','bici','barco']]]},
+ {t:'El pato Cuac',x:'El pato Cuac nada en el lago. Ve un pez azul y un barco pequeño. Por la tarde sale el sol y Cuac se seca las plumas.',q:[['¿Quién nada en el lago?',['pato','gato','perro']],['¿Qué ve en el agua?',['pez','vaca','coche']],['¿Qué sale por la tarde?',['sol','luna','estrella']]]}];
+var TEXTOS=[
+ /* 1.º · trimestre 1 (m p l s t d n) */
+ {L:3,T:1,t:'Mi pato Tito',x:'Mi pato es Tito. Tito nada en la pila. Mamá mima a Tito. Tito pide pan.',q:[['¿Cómo se llama el pato?',['Tito','Pepe','Lolo']],['¿Dónde nada Tito?',['en la pila','en el mar','en la mesa']],['¿Qué pide Tito?',['pan','sal','leche']]]},
+ {L:3,T:1,t:'La moto de Lola',x:'Lola tiene una moto. La moto es lila. Lola pasea en su moto. Lola mete la moto en su patio.',q:[['¿Qué tiene Lola?',['una moto','un pato','una mesa']],['¿De qué color es la moto?',['lila','roja','azul']],['¿Dónde mete la moto?',['en su patio','en la mesa','en la pila']]]},
+ {L:3,T:1,t:'El oso Nono',x:'Nono es un oso. Nono pide miel. Su mamá le da la miel. Nono se la toma.',q:[['¿Quién es Nono?',['un oso','un pato','un tomate']],['¿Qué pide Nono?',['miel','pan','sopa']],['¿Quién le da la miel?',['su mamá','Tito','Lola']]]},
+ {L:3,T:2,t:'La foca Fina',x:'Fina es una foca. Fina come peces en el mar. Un día vio un barco rojo. Fina saludó al barco con su aleta.',q:[['¿Qué es Fina?',['una foca','un pez','un barco']],['¿Qué come Fina?',['peces','fresas','pan']],['¿De qué color era el barco?',['rojo','azul','verde']]]},
+ {L:3,T:2,t:'El cumple de Rubén',x:'Hoy es el cumple de Rubén. Su mamá hace una tarta. Vienen sus amigos al parque. Rubén sopla las velas y pide un deseo.',q:[['¿Qué día es hoy?',['el cumple de Rubén','lunes','Navidad']],['¿Qué hace su mamá?',['una tarta','una sopa','una cama']],['¿Qué sopla Rubén?',['las velas','el globo','la sopa']]]},
+ {L:3,T:3,t:'La granja del abuelo',x:'Los domingos voy a la granja del abuelo. Allí hay una vaca, tres gallinas y un burro gris. Me gusta dar de comer a las gallinas. El abuelo me deja coger los huevos.',q:[['¿Cuándo va a la granja?',['los domingos','los lunes','en verano']],['¿Cuántas gallinas hay?',['tres','dos','cinco']],['¿Qué coge con el abuelo?',['los huevos','las flores','la leche']]]},
+ /* 2.º */
+ {L:4,t:'El dragón que no echaba fuego',x:'Había una vez un dragón pequeño llamado Bruno. Todos los dragones echaban fuego por la boca, pero Bruno solo echaba burbujas. Los otros dragones se reían de él. Un día, el bosque empezó a arder y nadie sabía qué hacer. Bruno sopló y sopló, y sus burbujas de agua apagaron el fuego. Desde entonces, todos los dragones quieren ser sus amigos.',q:[['¿Cómo se llamaba el dragón?',0],['¿Qué echaba Bruno por la boca?',0],['¿Qué pasó en el bosque?',0],['¿Por qué crees que ahora todos quieren ser sus amigos?',1]]},
+ {L:4,t:'Las plantas de clase',x:'En nuestra clase tenemos tres macetas. En cada una plantamos una semilla de girasol. Todos los días las regamos con un poco de agua y las ponemos junto a la ventana para que les dé el sol. Al cabo de dos semanas salieron unas hojas verdes. ¡Ahora los girasoles son casi tan altos como nosotros!',q:[['¿Cuántas macetas hay en la clase?',0],['¿Qué plantaron?',0],['¿Por qué ponen las macetas junto a la ventana?',1],['¿Cuánto tardaron en salir las hojas?',0]]},
+ {L:4,t:'El perro perdido',x:'Al volver del cole, Marta encontró un perro pequeño en la puerta de su casa. Tenía frío y estaba muy sucio. Marta le dio agua y lo tapó con una manta. En su collar había un número de teléfono. Su padre llamó y una señora vino a buscarlo. La señora estaba tan contenta que les regaló una caja de galletas.',q:[['¿Dónde encontró Marta al perro?',0],['¿Cómo estaba el perro?',0],['¿Cómo supieron de quién era?',1],['¿Por qué les regaló galletas la señora?',1]]},
+ /* 3.º */
+ {L:5,t:'El faro de la isla',x:'En una pequeña isla vivía Tomás, el farero. Cada noche subía los ciento veinte escalones del faro para encender la gran luz que guiaba a los barcos. Una noche de tormenta, la luz se apagó. Tomás buscó una linterna, subió corriendo y, con mucho esfuerzo, consiguió arreglar la bombilla justo cuando un barco de pescadores se acercaba a las rocas. Gracias a él, los pescadores llegaron sanos y salvos al puerto. Al día siguiente, todo el pueblo le preparó una fiesta para darle las gracias.',q:[['¿Dónde vivía Tomás?',0],['¿Cuántos escalones tenía el faro?',0],['¿Qué pasó la noche de la tormenta?',0],['¿Qué habría pasado si Tomás no hubiera arreglado la luz?',1],['Escribe un título diferente para el texto.',1]]},
+ {L:5,t:'Las hormigas',x:'Las hormigas son insectos que viven en grupo en unas casas llamadas hormigueros. En un hormiguero puede haber miles de hormigas, y cada una tiene un trabajo: unas buscan comida, otras cuidan de los huevos y otras protegen la entrada. La reina es la única que pone huevos. Las hormigas son muy fuertes: pueden cargar objetos que pesan mucho más que ellas. Además, se comunican entre sí dejando un olor por el camino.',q:[['¿Cómo se llama la casa de las hormigas?',0],['Nombra dos trabajos que hacen las hormigas.',0],['¿Quién pone los huevos?',0],['¿Para qué crees que dejan un olor por el camino?',1],['¿Cuál es la idea más importante del texto?',1]]},
+ {L:5,t:'La excursión',x:'El viernes, la clase de tercero fue de excursión al río. Llevaban mochilas con bocadillos, agua y una libreta para apuntar todo lo que vieran. La maestra les explicó que el agua del río venía de la nieve de las montañas. Vieron patos, ranas y hasta una garza. A la hora de comer empezó a nublarse, así que recogieron rápido. Justo cuando subían al autobús, empezó a llover con fuerza.',q:[['¿Qué día fue la excursión?',0],['¿De dónde venía el agua del río?',0],['¿Qué animales vieron?',0],['¿Por qué recogieron rápido?',1],['¿Qué crees que hicieron después en clase con la libreta?',1]]}];
+A.cuento = function(x){ var L=x.L,r=x.r;
+  if(L<=2){ var c=r.pick(CUENTOS_INF);
+    return {tit:'Escucha el cuento: «'+c.t+'»', acc:'escucha', body:'<div class="guion" style="font-size:17px"><b>Lee el cuento en voz alta, despacio:</b><p>'+c.x+'</p></div>'+c.q.map(function(q,i){ return H.caja('<div class="sub">'+(i+1)+'. '+q[0]+'</div>'+H.fila(r.shuf(q[1]).map(function(d){return dib(d,{size:L<=1?90:80});}),'justify-content:space-around'),'margin-top:12px'); }).join(''),
+      nota:'Leed el cuento dos veces. En la segunda, parad para que señale en los dibujos. Después, que lo cuente con sus palabras.'}; }
+  var c2=r.pick(TEXTOS.filter(function(t){return t.L===L&&(!t.T||t.T<=x.T);}));
+  var qs=c2.q.map(function(q,i){ return '<div class="preg">'+(i+1)+'. '+q[0]+(q[1]&&q[1].map?'<div class="fila" style="gap:16px;margin-top:6px">'+r.shuf(q[1]).map(function(o){return '<span class="opc">'+o+'</span>';}).join('')+'</div>':(q[1]===1?' <span class="inf">pienso</span>':'')+H.pauta(1))+'</div>'; }).slice(0,4).join('');
+  return {tit:'Leo y comprendo: «'+c2.t+'»', acc:'lee', body:'<div class="texto">'+c2.x+'</div>'+qs, nota:L===3?'Que lea el texto dos veces (la segunda, más seguido). En las preguntas, rodea la respuesta correcta.':'Las preguntas con «pienso» no están escritas en el texto: hay que deducirlas. Que vuelva al texto para buscar pistas.'};
+};
+A.describe = function(x){ var L=x.L,r=x.r, d=r.pick(H.pool(['ani','com','tra','jug','cas'])), q=['¿Qué es?','¿De qué color es?','¿Es grande o pequeño?','¿Dónde lo podemos encontrar?','¿Para qué sirve? / ¿Qué hace?','¿En qué se parece a otra cosa?'];
+  return {tit:'Describe el dibujo: ¿cómo es?', acc:'habla', body:'<div style="text-align:center">'+dib(d,{size:220})+'</div>'+q.slice(0,L<=1?3:L<=2?5:6).map(function(t){return '<div class="preg">'+t+(L>=3?H.pauta(1):'')+'</div>';}).join(''),
+    nota:'Que responda con frases completas. Si dice una palabra, ampliadla vosotros: «Sí, es rojo y redondo».'};
+};
+var SALUDOS=[['Llegas al cole por la mañana.','Buenos días'],['Te vas a casa.','Adiós'],['Un amigo te presta un lápiz.','Gracias'],['Quieres que te pasen el agua.','Por favor'],['Le das un golpe sin querer a un compañero.','Perdón'],['Ves a tu maestra en la calle.','Hola'],['Es el cumpleaños de tu prima.','Felicidades']];
+A.saludos = function(x){ var L=x.L,r=x.r, s=r.take(SALUDOS,5), ops=['Hola','Adiós','Gracias','Por favor','Perdón','Buenos días','Felicidades'];
+  return {tit:'¿Qué dices? Rodea la palabra mágica', acc:'habla', body:s.map(function(q,i){ return H.caja('<div class="sub">'+(i+1)+'. '+q[0]+'</div><div class="fila" style="gap:12px;justify-content:center;flex-wrap:wrap">'+r.shuf([q[1]].concat(r.take(ops.filter(function(o){return o!==q[1];}),2))).map(function(o){return '<span class="opc bocadillo">'+o+'</span>';}).join('')+'</div>','margin-bottom:10px'); }).join(''),
+    nota:'Representad cada situación como un pequeño teatro, con turnos: primero habla uno y luego el otro.'};
+};
+A.narraVinetas = function(x){ var L=x.L,r=x.r, fm=r.pick(Object.keys(CQ.SEQ).filter(function(f){return CQ.SEQ[f].n>=3;})), S=CQ.SEQ[fm], est=Array.from({length:Math.min(S.n,L<=2?3:4)},function(_,i){return i;}), m=r.shuf(est);
+  return {tit:'Ordena las viñetas y cuenta la historia', acc:'ordena', body:H.grid(m.map(function(e){return H.cel(CQ.dibSeq(fm,e,150)+'<span class="cuadro" style="width:42px;height:42px"></span>','border:3px solid #cbd5e1;border-radius:16px;padding:10px');}),2,20)+(L>=3?H.caja('<div class="sub">Escribe la historia: Primero… Después… Al final…</div>'+H.pauta(L>=4?4:3),'margin-top:14px'):''),
+    nota:'Que use «primero», «después» y «al final». Si cuenta poco, haced preguntas: «¿y qué pasó luego?».'};
+};
+
+/* ===================== LECTURA Y ESCRITURA ===================== */
+A.leeUneSilaba = function(x){ var L=x.L,r=x.r, ps=r.take(CQ.P.filter(function(p){return H.leibles(x).indexOf(p.id)>=0&&p.sy.length>=2;}),5), der=r.shuf(ps.map(function(p){return p.sy[0];})), h='';
+  for(var i=0;i<ps.length;i++) h+='<div class="fila par">'+dib(ps[i].id,{size:74})+H.punto+'<span class="hueco"></span>'+H.punto+'<span class="silaba">'+der[i]+'</span></div>';
+  return {tit:'Lee la sílaba y únela con el dibujo que empieza así', acc:'une', body:'<div class="parejas">'+h+'</div>', nota:'Que diga el nombre del dibujo dando palmadas y se fije en la primera palmada.'};
+};
+A.leeUnePalabra = function(x){ var L=x.L,r=x.r, ps=r.take(H.leibles(x).filter(function(id){return ['per','cue'].indexOf(CQ.pal(id).cat)<0;}),L<=3?5:6), der=r.shuf(ps.map(function(id){return H.palabra(id);})), h='';
+  for(var i=0;i<ps.length;i++) h+='<div class="fila par">'+dib(ps[i],{size:70})+H.punto+'<span class="hueco"></span>'+H.punto+'<span class="palabra">'+der[i]+'</span></div>';
+  return {tit:'Lee y une cada palabra con su dibujo', acc:'une', body:'<div class="parejas">'+h+'</div>', nota:'Primero que lea todas las palabras en voz alta; luego busca los dibujos.'};
+};
+A.leeFrase = function(x){ var L=x.L,r=x.r, ps=L>=4&&CQ.ADIV?r.take(CQ.ADIV.map(function(q){return q[1];}),4):r.take(H.leibles(x).filter(function(id){return ['per','cue'].indexOf(CQ.pal(id).cat)<0;}),4), h='';
+  ps.forEach(function(id){ var t=r.int(3), f=t===0?H.es(id)+' '+H.un(id)+' '+H.palabra(id)+'.':t===1?'Mi '+H.palabra(id)+' es de Lola.':(L===3&&x.T<2?'Es '+H.un(id)+' '+H.palabra(id)+'.':'Mira '+H.art(id)+' '+H.palabra(id)+'.');
+    if(L>=4){ var ad=(CQ.ADIV||[]).filter(function(q){return q[1]===id;})[0]; f=ad?ad[0]:H.es(id)+' '+H.un(id)+' '+H.palabra(id)+'.'; }
+    var op=r.shuf([id].concat(r.take(H.pool().filter(function(q){return q!==id;}),2)));
+    h+=H.caja('<div class="frase">'+f+'</div>'+H.fila(op.map(function(d){return dib(d,{size:70});}),'justify-content:space-around'),'margin-bottom:12px'); });
+  return {tit:'Lee la frase y rodea el dibujo', acc:'lee', body:h, nota:'Que lea la frase entera antes de mirar los dibujos.'};
+};
+A.fluidez = function(x){ var L=x.L,r=x.r, ws;
+  if(L<=2) ws=r.shuf(['a','e','i','o','u','A','E','I','O','U','ma','pa','mo','pe','su']).slice(0,15);
+  else { var base=H.leibles(x).map(function(id){return H.palabra(id);}); var extra=x.L===3&&x.T===1?['mamá','papá','sopa','pato','mesa','pala','lata','dedo','nido','topo','misa','mono']:['bonito','cuaderno','fresa','sábado','camino','pelota','ventana','dibujo','trompeta','planeta','bufanda','tortuga']; ws=r.shuf(base.concat(extra)).slice(0,L<=3?20:30); }
+  var cols=L<=2?5:5;
+  var tab='<table class="flu"><tr><th>Intento</th><th>Fecha</th><th>Tiempo</th><th>Errores</th></tr>'+[1,2,3].map(function(i){return '<tr><td>'+i+'.º</td><td></td><td></td><td></td></tr>';}).join('')+'</table>';
+  return {tit:'Leo cada vez más rápido y mejor', acc:'lee', body:H.grid(ws.map(function(w){return H.cel('<span class="pal-flu">'+w+'</span>');}),cols,8,'border:3px solid #e2e8f0;border-radius:16px;padding:14px')+'<div style="height:20px"></div>'+tab,
+    nota:'Cronometrad la lectura de toda la tabla, de izquierda a derecha. Se repite en días distintos: ¡el objetivo es mejorar su propia marca!'};
+};
+A.separaPalabras = function(x){ var r=x.r, fs=r.take(H.frases(x),5);
+  return {tit:'Separa las palabras con una raya y copia la frase', acc:'escribe', body:fs.map(function(f){return H.caja('<div class="frase junta">'+f.replace(/ /g,'').toLowerCase()+'</div>'+H.pauta(1),'margin-bottom:10px');}).join(''),
+    nota:'Que lea en voz alta y dé una palmada en cada palabra. Al copiar, que deje un espacio de un dedo entre palabras.'};
+};
+A.dictado = function(x){ var L=x.L,r=x.r, ws=r.take(H.leibles(x).map(function(id){return H.palabra(id);}),L<=3?6:5), fs=r.take(H.frases(x),L>=4?3:1);
+  return {tit:'Dictado: escucha y escribe', acc:'escribe', body:'<div class="mini">Palabras</div>'+ws.map(function(_,i){return '<div class="fila" style="gap:10px"><b>'+(i+1)+'.</b><div style="flex:1">'+H.pauta(1)+'</div></div>';}).join('')+'<div class="mini" style="margin-top:12px">Frases</div>'+fs.map(function(){return H.pauta(1);}).join('')+'<div class="guion"><b>Para dictar:</b> '+ws.join(', ')+'. <br><b>Frases:</b> '+fs.map(function(f){return f.replace(/\.?$/,'.');}).join(' ')+'</div>',
+    nota:'Dictad despacio, en sílabas si hace falta. Al terminar, que revise con el modelo y corrija con otro color.'};
+};
+A.copia = function(x){ var L=x.L,r=x.r, fs=r.take(H.frases(x),L<=3?3:4);
+  return {tit:'Copia la frase con tu mejor letra', acc:'escribe', body:fs.map(function(f){return H.caja(H.pauta1(f.replace(/\.?$/,'.'))+H.pauta(2),'margin-bottom:12px');}).join(''), nota:'Fijaos en la postura, cómo coge el lápiz y en enlazar bien las letras. Mejor poco y bien hecho.'};
+};
+A.completaLetra = function(x){ var L=x.L,r=x.r, ps=r.take(H.leibles(x).filter(function(id){return ['per','cue'].indexOf(CQ.pal(id).cat)<0&&H.palabra(id).length>=3;}),6);
+  return {tit:'Escribe la letra que falta', acc:'escribe', body:H.grid(ps.map(function(id){ var w=H.palabra(id), k=r.int(w.length), m=w.split('').map(function(c,i){return i===k?'<span class="cuadro" style="width:38px;height:44px;vertical-align:middle"></span>':c;}).join('');
+      return H.cel(dib(id,{size:100})+'<div class="palabra" style="margin-top:6px">'+m+'</div>','border:2px solid #e2e8f0;border-radius:16px;padding:10px'); }),2,18), nota:'Que diga la palabra despacio, sonido a sonido, para descubrir qué letra falta.'};
+};
+A.mayuscula = function(x){ var r=x.r, fs=r.take(['mi perro se llama toby.','lola vive en santa fe.','el lunes vamos a granada.','pedro y ana juegan.','mi maestra se llama rosa.','vivo en andalucía.','el gato de marta es gris.'],5);
+  return {tit:'Escribe bien: mayúscula al empezar y en los nombres', acc:'escribe', body:fs.map(function(f){return H.caja('<div class="frase" style="text-align:left">'+f+'</div>'+H.pauta(1),'margin-bottom:10px');}).join(''), nota:'Recordad: mayúscula al principio de la frase y en los nombres de personas, animales y lugares.'};
+};
+var ORTO={
+ 'b/v':[['_aca','v'],['_arco','b'],['_ici','b'],['nu_e','b'],['_ela','v'],['li_ro','b'],['hier_a','b'],['_aso','v'],['a_ión','v'],['_ota','b']],
+ 'r/rr':[['pe_o','rr'],['ca_o','r'],['pe_a','r'],['go_o','rr'],['to_e','rr'],['ma_iposa','r'],['ca_eta','rr'],['tie_a','rr'],['lo_o','r'],['ca_acol','r']],
+ 'c/qu':[['_eso','qu'],['_asa','c'],['bar_o','c'],['_ilo','qu'],['mos_ito','qu'],['_ola','c'],['pa_ete','qu'],['_ubo','c']],
+ 'g/j':[['_ato','g'],['_irafa','j'],['ore_a','j'],['ami_o','g'],['_ugar','j'],['to_a','g'],['_ente','g'],['_amón','j']],
+ 'h':[['_oja','h'],['_uevo','h'],['_elado','h'],['_ielo','h'],['_oso','-'],['_ola','h'],['_ilo','h'],['_uva','-']],
+ 'mp/mb':[['ca_o','mp'],['ta_or','mb'],['co_rar','mp'],['ho_re','mb'],['li_io','mp'],['so_rero','mb'],['ca_ana','mp'],['a_ulancia','mb']]};
+A.ortografia = function(x){ var L=x.L,r=x.r, k=x.orto||r.pick(L<=3?['r/rr','c/qu']:L<=4?['b/v','r/rr','c/qu','mp/mb']:['b/v','g/j','h','mp/mb']), ws=r.shuf(ORTO[k]).slice(0,8);
+  return {tit:'Completa con '+(k==='h'?'h (o nada)':k), acc:'escribe', body:H.grid(ws.map(function(w){return H.cel('<span class="palabra">'+w[0].replace('_','<span class="cuadro" style="width:46px;height:44px;vertical-align:middle"></span>')+'</span>','padding:10px;border-bottom:2px dashed #e2e8f0');}),2,14)+H.caja('<div class="sub">Escribe una frase con dos de estas palabras</div>'+H.pauta(2),'margin-top:18px'),
+    nota:'Soluciones: '+ws.map(function(w){return w[0].replace('_',w[1]==='-'?'':w[1]);}).join(', ')+'.'};
+};
+var SINON=[['contento','feliz'],['bonito','precioso'],['empezar','comenzar'],['rápido','veloz'],['hablar','charlar'],['enfadado','enojado'],['casa','hogar'],['mirar','observar']], ANTON=[['alto','bajo'],['frío','caliente'],['día','noche'],['abrir','cerrar'],['subir','bajar'],['lleno','vacío'],['rápido','lento'],['grande','pequeño']];
+A.sinonimos = function(x){ var r=x.r, t=r.int(2), ps=r.take(t?ANTON:SINON,5), der=r.shuf(ps.map(function(p){return p[1];})), h='';
+  for(var i=0;i<5;i++) h+='<div class="fila par"><span class="palabra">'+ps[i][0]+'</span>'+H.punto+'<span class="hueco"></span>'+H.punto+'<span class="palabra">'+der[i]+'</span></div>';
+  return {tit:t?'Une cada palabra con su CONTRARIO (antónimo)':'Une las palabras que significan lo mismo (sinónimos)', acc:'une', body:'<div class="parejas">'+h+'</div>'+H.caja('<div class="sub">Escribe una frase con una de las parejas</div>'+H.pauta(2),'margin-top:12px'), nota:'Comprobad cambiando una palabra por otra en una frase: si se entiende igual, son sinónimos.'};
+};
+A.familia = function(x){ var r=x.r, fams=[['pan','panadero','panadería','empanada'],['flor','florero','floristería','florecer'],['mar','marinero','marino','marea'],['libro','librería','librero','librito']], f=r.pick(fams.slice(0,4));
+  return {tit:'Familias de palabras: '+f[0], acc:'escribe', body:'<div class="familia"><span class="raiz">'+f[0]+'</span><div class="fila" style="justify-content:space-around;margin-top:20px">'+f.slice(1).map(function(w){return '<span class="tarjeta">'+w+'</span>';}).join('')+'</div></div>'+H.caja('<div class="sub">Busca tú la familia de «'+r.pick(['zapato','agua','casa','jardín'])+'»</div>'+H.pauta(3),'margin-top:20px')+H.caja('<div class="sub">Escribe una frase con dos palabras de la familia</div>'+H.pauta(2),'margin-top:14px'),
+    nota:'Las palabras de una familia comparten un trozo (la raíz) y tienen significados relacionados.'};
+};
+A.ideaPrincipal = function(x){ var r=x.r, t=r.pick(TEXTOS.filter(function(z){return z.L>=4;}));
+  return {tit:'¿De qué trata el texto?', acc:'lee', body:'<div class="texto">'+t.x+'</div><div class="preg">1. ¿De qué trata el texto? Escríbelo en una frase.'+H.pauta(2)+'</div><div class="preg">2. Subraya en el texto las dos frases más importantes.</div><div class="preg">3. Ponle otro título.'+H.pauta(1)+'</div>',
+    nota:'La idea principal responde a «¿de qué va?» en pocas palabras. Que lo diga en voz alta antes de escribir.'};
+};
+A.escribeFrase = function(x){ var L=x.L,r=x.r, it=r.take(H.pool(['ani','jug','tra','com']),L<=3?3:4);
+  return {tit:'Mira el dibujo y escribe una frase', acc:'escribe', body:it.map(function(d){return H.caja('<div class="fila" style="gap:16px">'+dib(d,{size:90})+'<div style="flex:1"><div class="mini">¿Quién/qué es? ¿Cómo es? ¿Qué hace?</div>'+H.pauta(L>=4?2:1)+'</div></div>','margin-bottom:12px');}).join(''),
+    nota:'Primero que diga la frase en voz alta; si suena bien, la escribe. Mayúscula al principio y punto al final.'};
+};
+A.redaccion = function(x){ var r=x.r, tema=r.pick(['Un día en la playa','Mi mascota imaginaria','La excursión más divertida','El día que encontré un tesoro','Mi superpoder']);
+  return {tit:'Escribo una historia: «'+tema+'»', acc:'escribe', body:'<div class="plan"><div><b>Inicio</b><small>¿Quién? ¿Dónde? ¿Cuándo?</small></div><div><b>Desarrollo</b><small>¿Qué pasó?</small></div><div><b>Final</b><small>¿Cómo terminó?</small></div></div>'+H.pauta(9),
+    nota:'Primero rellenad juntos el plan con palabras sueltas; después, que escriba. Revisad mayúsculas y puntos al final.'};
+};
+A.describeEscrito = function(x){ var r=x.r, d=r.pick(['gato','perro','oso','conejo','tortuga','vaca']);
+  return {tit:'Describo a '+H.art(d)+' '+H.palabra(d), acc:'escribe', body:'<div class="fila" style="gap:20px;align-items:flex-start">'+dib(d,{size:170})+'<div class="plan vert" style="flex:1"><div><b>¿Cómo es por fuera?</b><small>tamaño, color, cuerpo</small></div><div><b>¿Cómo es por dentro?</b><small>carácter</small></div><div><b>¿Qué hace?</b><small>costumbres</small></div></div></div>'+H.pauta(7),
+    nota:'Usad adjetivos variados. Una descripción va ordenada: de arriba abajo, o de lo general a lo particular.'};
+};
+A.opinion = function(x){ var r=x.r, t=r.pick(['¿Es mejor el verano o el invierno?','¿Deberíamos tener más recreo?','¿Qué es mejor, leer un libro o ver una película?','¿Es buena idea tener una mascota en casa?']);
+  return {tit:'Doy mi opinión: '+t, acc:'escribe', body:H.caja('<div class="sub">Yo pienso que…</div>'+H.pauta(2))+H.caja('<div class="sub">porque… (razón 1)</div>'+H.pauta(2),'margin-top:10px')+H.caja('<div class="sub">Además… (razón 2)</div>'+H.pauta(2),'margin-top:10px')+H.caja('<div class="sub">Otras personas pueden pensar que… pero yo…</div>'+H.pauta(2),'margin-top:10px'),
+    nota:'Una opinión siempre va con razones. Debatid antes en voz alta, escuchando la opinión contraria.'};
+};
+A.funcional = function(x){ var r=x.r, t=r.int(2);
+  if(t) return {tit:'Escribo una carta', acc:'escribe', body:'<div class="carta"><div style="text-align:right">Santa Fe, <i class="lin" style="width:200px"></i></div><div>Querido/a <i class="lin" style="width:260px"></i>:</div>'+H.pauta(6)+'<div style="text-align:right">Un abrazo,<br><i class="lin" style="width:200px"></i></div></div>', nota:'Repasad las partes de una carta: lugar y fecha, saludo, cuerpo, despedida y firma.'};
+  return {tit:'Escribo instrucciones: cómo lavarse los dientes', acc:'escribe', body:'<div class="mini">Usa: primero, después, luego, por último.</div>'+[1,2,3,4,5].map(function(n){return '<div class="fila" style="gap:10px"><b class="bola" style="background:#3b82f6">'+n+'</b><div style="flex:1">'+H.pauta(1)+'</div></div>';}).join('')+H.caja('<div class="sub">Material que necesito</div>'+H.pauta(1),'margin-top:12px'),
+    nota:'Las instrucciones van en orden y con verbos de acción: coge, pon, frota, enjuaga…'};
+};
+A.exposicion = function(x){ var r=x.r, t=r.pick(['Mi animal favorito','Mi juego preferido','Mi familia','Lo que hago el fin de semana']);
+  return {tit:'Preparo mi exposición: «'+t+'»', acc:'habla', body:'<div class="pasos">'+[1,2,3].map(function(n){return '<div class="paso"><b>Idea '+n+'</b><div class="dibujo-hueco" style="height:150px"></div>'+(x.L>=3?H.lineas(2,28):'')+'</div>';}).join('')+'</div>'+H.caja('<div class="sub">Mi lista para hablar bien</div><div class="check">☐ Miro a quien me escucha &nbsp; ☐ Hablo alto y claro &nbsp; ☐ No corro &nbsp; ☐ Uso mis dibujos</div>','margin-top:16px'),
+    nota:'Ensayad la exposición dos veces. Después, que la cuente al grupo o a la familia usando la ficha como guion.'};
+};
+A.registroLector = function(x){ return {tit:'Mi registro de lectura', acc:'lee', body:'<table class="registro lector"><tr><th>Fecha</th><th>Título</th><th>Me ha gustado</th></tr>'+[1,2,3,4,5,6].map(function(){return '<tr><td></td><td></td><td class="car">😀 🙂 😟</td></tr>';}).join('')+'</table>'+H.caja('<div class="sub">El libro que más me ha gustado y por qué</div>'+H.pauta(3),'margin-top:16px'),
+  nota:'Leed cada día un rato juntos. Lo importante es disfrutar: que elija lo que le apetece leer.'}; };
+CQ.TEXTOS=TEXTOS; CQ.FRASES=FRASES;
+})();
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A;
+var CU = {UM:['UM','#eab308'],C:['C','#16a34a'],D:['D','#dc2626'],U:['U','#2563eb']};
+var cab = function(ks){ return ks.map(function(k){return '<th style="color:'+CU[k][1]+'">'+CU[k][0]+'</th>';}).join(''); };
+var ord = function(n){ return n>=1000?['UM','C','D','U']:n>=100?['C','D','U']:['D','U']; };
+
+A.numCDU = function(x){ var L=x.L,r=x.r, mil=/mil|9999/.test(CQ.sinTilde(x.ind+' '+x.obj)), max=L<=3?99:(mil?9999:999), min=L<=3?10:100, ks=ord(max), ns=[]; for(var i=0;i<5;i++) ns.push(min+r.int(max-min+1));
+  var t1='<table class="cdu"><tr><th>Número</th>'+cab(ks)+'</tr>'+ns.map(function(n){return '<tr><td class="n">'+n+'</td>'+ks.map(function(){return '<td></td>';}).join('')+'</tr>';}).join('')+'</table>';
+  var t2='<table class="cdu"><tr>'+cab(ks)+'<th>Número</th></tr>'+[0,1,2,3].map(function(){var n=min+r.int(max-min+1),d=String(n).padStart(ks.length,'0').split('');return '<tr>'+d.map(function(c){return '<td class="n">'+c+'</td>';}).join('')+'<td></td></tr>';}).join('')+'</table>';
+  return {tit:'Descompongo y compongo números', acc:'escribe', body:'<div class="sub">Escribe cada cifra en su casilla</div>'+t1+'<div class="sub" style="margin-top:20px">Escribe el número</div>'+t2,
+    nota:'Colores del cole: '+ks.map(function(k){return CU[k][0]+' '+{UM:'amarillo',C:'verde',D:'rojo',U:'azul'}[k];}).join(', ')+'. Se colorean las letras, no los números. Podéis usar regletas o bloques.'};
+};
+A.comparar = function(x){ var L=x.L,r=x.r, max=L<=3?99:/mil|9999/.test(CQ.sinTilde(x.ind+' '+x.obj))?9999:999, it=[];
+  for(var i=0;i<10;i++){ var a=r.int(max), b=r()<0.15?a:r.int(max); if(L>=4&&r()<0.5) b=a+(r.int(2)?10:-10)*(1+r.int(3)); it.push('<div class="cmp"><span class="num">'+a+'</span><span class="circ" style="width:46px;height:46px"></span><span class="num">'+Math.max(0,b)+'</span></div>'); }
+  var lista=[]; for(var j=0;j<(L<=3?5:6);j++) lista.push(r.int(max));
+  return {tit:'Compara con >, < o =', acc:'escribe', body:H.grid(it,2,16)+H.caja('<div class="sub">Ordena de menor a mayor: '+lista.join(' · ')+'</div>'+H.pauta(1),'margin-top:20px'),
+    nota:'La boca del cocodrilo (>) siempre se abre hacia el número mayor. Comparad primero las cifras de la izquierda.'};
+};
+function opV(a,b,s){ var w=Math.max(String(a).length,String(b).length)+1, la=String(a).padStart(w,' '), lb=String(b).padStart(w,' ');
+  var fila=function(t,sig){ return '<tr>'+'<td class="sg">'+(sig||'')+'</td>'+t.split('').map(function(c){return '<td>'+(c===' '?'':c)+'</td>';}).join('')+'</tr>'; };
+  return '<table class="opv"><tr><td></td>'+Array.from({length:w},function(){return '<td class="lleva"></td>';}).join('')+'</tr>'+fila(la)+fila(lb,s)+'<tr class="res"><td></td>'+Array.from({length:w},function(){return '<td></td>';}).join('')+'</tr></table>'; }
+A.sumas = function(x){ var L=x.L,r=x.r, it=[];
+  for(var i=0;i<8;i++){ var a,b; if(L<=3){ a=10+r.int(60); b=r.int(30); if(a%10+b%10>9) b-=b%10; } else if(L<=4){ a=15+r.int(70); b=5+r.int(25); } else { a=100+r.int(800); b=50+r.int(200); }
+    if(L>=5&&i>=6){ var c=10+r.int(90); it.push(opV(a,b,'+').replace('<tr class="res">','<tr><td class="sg">+</td>'+String(c).padStart(String(a).length+1,' ').split('').map(function(q){return '<td>'+(q===' '?'':q)+'</td>';}).join('')+'</tr><tr class="res">')); continue; }
+    it.push(opV(a,b,'+')); }
+  return {tit:'Sumas'+(L>=4?' (con llevadas)':''), acc:'cuenta', body:H.grid(it,4,22), nota:L>=4?'Empezamos siempre por las unidades. Si pasa de 9, «me llevo una» y la escribo arriba, en las decenas.':'Empezamos por las unidades (azul) y seguimos con las decenas (rojo).'};
+};
+A.restas = function(x){ var L=x.L,r=x.r, it=[];
+  for(var i=0;i<8;i++){ var a,b; if(L<=3){ a=20+r.int(70); b=r.int(a%10+1)+10*r.int(Math.floor(a/10)); } else if(L<=4){ a=30+r.int(60); b=r.int(a-10); } else { a=200+r.int(700); b=20+r.int(a-100); } it.push(opV(a,b,'−')); }
+  return {tit:'Restas'+(L>=4?' (con llevadas)':''), acc:'cuenta', body:H.grid(it,4,22)+H.caja('<div class="sub">Comprueba una resta con una suma</div><div style="height:110px"></div>','margin-top:14px'),
+    nota:'Si arriba hay menos unidades que abajo, las unidades «le piden una al vecino» (a las decenas). Comprobad: resultado + lo que quito = lo de arriba.'};
+};
+A.tablas = function(x){ var L=x.L,r=x.r, tbs=L<=4?[2,5,10]:[2,3,4,5,10], t=r.pick(tbs), h='';
+  var arr=''; for(var i=0;i<3;i++){ var n=2+r.int(4), dots=''; for(var k=0;k<n;k++) dots+='<div class="fila" style="gap:4px;justify-content:center">'+Array.from({length:t},function(){return '<span class="pto" style="width:14px;height:14px"></span>';}).join('')+'</div>';
+    arr+=H.cel('<div style="margin-bottom:6px">'+dots+'</div>'+n+' veces '+t+' = <span class="cuadro" style="width:44px;height:36px"></span>','border:2px solid #e2e8f0;border-radius:12px;padding:8px'); }
+  var tabla='<div class="tabla-mult">'+Array.from({length:10},function(_,i){return '<div>'+t+' × '+(i+1)+' = <span class="cuadro" style="width:52px;height:34px"></span></div>';}).join('')+'</div>';
+  return {tit:'La tabla del '+t, acc:'cuenta', body:H.grid([arr],1)+'<div class="sub" style="margin-top:14px">Completa la tabla</div>'+tabla, nota:'Multiplicar es sumar el mismo número varias veces: 3 × '+t+' = '+t+' + '+t+' + '+t+'. Recitad la tabla contando de '+t+' en '+t+'.'};
+};
+var NOM=['Ana','Leo','Sara','Hugo','Lucía','Omar','Nora','Iker','Aya','Pablo'];
+A.problemas = function(x){ var L=x.L,r=x.r, ps=[];
+  for(var i=0;i<(L<=3?3:3);i++){ var n=r.pick(NOM), it=r.pick([['canicas','canica'],['cromos','cromo'],['caramelos','caramelo'],['lápices','lápiz'],['pegatinas','pegatina']]), a=L<=3?3+r.int(10):12+r.int(L<=4?40:300), b=L<=3?1+r.int(6):5+r.int(L<=4?30:150), tipo=r.int(L>=5?4:2), txt;
+    if(tipo===0) txt=n+' tiene '+a+' '+it[0]+'. Le regalan '+b+' más. ¿Cuántos '+it[0]+' tiene ahora?';
+    else if(tipo===1) txt=n+' tenía '+(a+b)+' '+it[0]+' y ha perdido '+b+'. ¿Cuántos '+it[0]+' le quedan?';
+    else if(tipo===2) txt='En clase hay '+(3+r.int(4))+' mesas y en cada mesa hay '+(2+r.int(4))+' '+it[0]+'. ¿Cuántos '+it[0]+' hay en total?';
+    else txt=n+' tiene '+a+' '+it[0]+' y su hermana '+b+' más que '+(n==='Ana'||n==='Sara'||n==='Lucía'||n==='Nora'||n==='Aya'?'ella':'él')+'. ¿Cuántos tiene su hermana?';
+    ps.push(H.caja('<div class="texto" style="margin:0 0 8px;font-size:18px">'+(i+1)+'. '+txt+'</div><div class="prob"><div><b>Datos</b></div><div><b>Operación</b></div><div><b>Solución</b></div></div>','margin-bottom:12px')); }
+  return {tit:'Resuelvo problemas', acc:'piensa', body:ps.join(''), nota:'Pasos: 1) leo dos veces, 2) subrayo los datos, 3) ¿qué me preguntan?, 4) ¿junto o quito?, 5) opero y compruebo si tiene sentido.'};
+};
+var mon=function(v){ var cent=v<1, t=cent?Math.round(v*100)+'':''+v, col=cent?(v>=0.1?'#facc15':'#d97706'):'#cbd5e1', w=cent?56:66;
+  return '<svg viewBox="0 0 100 100" width="'+w+'" height="'+w+'"><circle cx="50" cy="50" r="44" fill="'+col+'" stroke="#2b2d42" stroke-width="4"/>'+(cent?'':'<circle cx="50" cy="50" r="30" fill="#facc15" stroke="#2b2d42" stroke-width="2"/>')+'<text x="50" y="'+(cent?52:56)+'" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="'+(cent?30:36)+'">'+t+'</text>'+(cent?'<text x="50" y="74" text-anchor="middle" font-size="14" font-family="Arial">cént.</text>':'<text x="50" y="80" text-anchor="middle" font-size="13" font-family="Arial">€</text>')+'</svg>'; };
+A.monedas = function(x){ var L=x.L,r=x.r, vals=L<=4?[1,2]:[0.1,0.2,0.5,1,2], h='';
+  for(var i=0;i<5;i++){ var n=2+r.int(L<=4?3:4), ms=[]; for(var k=0;k<n;k++) ms.push(r.pick(vals));
+    h+=H.fila(['<div class="fila" style="gap:6px;flex-wrap:wrap;width:440px">'+ms.map(mon).join('')+'</div>','<span>Hay <span class="cuadro" style="width:80px;height:40px"></span> €</span>'],'justify-content:space-between;margin-bottom:12px;padding:6px 10px;background:#f8fafc;border-radius:12px'); }
+  return {tit:'¿Cuánto dinero hay?', acc:'cuenta', body:h+(L>=5?H.caja('<div class="sub">Compras un helado de 1,50 € y pagas con 2 €. ¿Cuánto te devuelven?</div><div style="height:60px"></div>','margin-top:10px'):''),
+    nota:'Cuenta primero las monedas más grandes. Usad monedas de juguete para hacer la compra de verdad.'};
+};
+A.medir = function(x){ var L=x.L,r=x.r, cols=['#e8524a','#3b82f6','#22c55e','#f59e0b','#8b5cf6','#ec4899'], h='';
+  for(var i=0;i<6;i++){ var cm=3+r.int(12); h+='<div class="fila" style="gap:14px;margin:14px 0"><span style="display:inline-block;width:'+cm+'cm;height:9px;border-radius:5px;background:'+cols[i]+'"></span><span style="margin-left:auto">mide <span class="cuadro" style="width:56px;height:38px"></span> cm</span></div>'; }
+  return {tit:'Mide con la regla y escribe cuántos centímetros', acc:'cuenta', body:h+H.caja('<div class="sub">Dibuja una línea de 8 cm y otra de 5 cm</div><div style="height:120px"></div>','margin-top:10px'),
+    nota:'Importante: imprimir a tamaño real (100 %, sin «ajustar a la página») para que las medidas sean exactas. Se empieza a medir desde el 0 de la regla.'};
+};
+A.fracciones = function(x){ var L=x.L,r=x.r, it=[];
+  for(var i=0;i<6;i++){ var p=r.pick([2,4,3]), c=1+r.int(p-1), tipo=r.int(2), svg;
+    if(tipo){ svg='<svg viewBox="0 0 120 120" width="130" height="130"><circle cx="60" cy="60" r="54" fill="#fff" stroke="#2b2d42" stroke-width="3"/>'; for(var k=0;k<p;k++){ var a=k*2*Math.PI/p-Math.PI/2; svg+='<line x1="60" y1="60" x2="'+(60+54*Math.cos(a)).toFixed(1)+'" y2="'+(60+54*Math.sin(a)).toFixed(1)+'" stroke="#2b2d42" stroke-width="3"/>'; } svg+='</svg>'; }
+    else { svg='<svg viewBox="0 0 160 80" width="170" height="85">'; for(var j=0;j<p;j++) svg+='<rect x="'+(4+j*152/p)+'" y="4" width="'+(152/p)+'" height="72" fill="#fff" stroke="#2b2d42" stroke-width="3"/>'; svg+='</svg>'; }
+    it.push(H.cel(svg+'<div class="frac"><span>'+c+'</span><span>'+p+'</span></div><div class="mini">Colorea '+(c===1?{2:'la mitad',3:'un tercio',4:'un cuarto'}[p]:c+'/'+p)+'</div>','border:2px solid #e2e8f0;border-radius:12px;padding:8px')); }
+  return {tit:'Colorea la fracción', acc:'colorea', body:H.grid(it,3,16), nota:'El número de abajo dice en cuántas partes iguales está partido; el de arriba, cuántas coloreo.'};
+};
+A.pictograma = function(x){ var L=x.L,r=x.r, fr=r.take(['manzana','platano','pera','fresa','naranja','uvas'],4), ns=fr.map(function(){return 1+r.int(6);});
+  var t='<table class="picto">'+fr.map(function(f,i){return '<tr><td>'+dib(f,{size:44})+'</td><td>'+Array.from({length:ns[i]},function(){return dib('corazon',{size:30});}).join('')+'</td></tr>';}).join('')+'</table>';
+  var q=['¿Cuál es la fruta favorita de la clase?','¿Cuántos niños prefieren '+H.palabra(fr[0])+'?','¿Cuántos votos hay en total?','¿Cuántos votos más tiene '+H.art(fr[1])+' '+H.palabra(fr[1])+' que '+H.art(fr[2])+' '+H.palabra(fr[2])+'?'];
+  return {tit:'Leo un gráfico: la fruta favorita', acc:'lee', body:'<div class="mini">Cada ❤ es un voto</div>'+t+q.slice(0,L<=3?3:4).map(function(z,i){return '<div class="preg">'+(i+1)+'. '+z+H.pauta(1)+'</div>';}).join('')+(L>=5?H.caja('<div class="sub">Dibuja un gráfico de barras con estos datos</div><div style="height:150px"></div>','margin-top:8px'):''),
+    nota:'Contad juntos los votos de cada fila antes de responder.'};
+};
+A.geometria = function(x){ var fs=['triangulo','cuadrado','rectangulo','rombo','circulo'];
+  return {tit:'Las formas: cuento lados y vértices', acc:'cuenta', body:'<table class="geo"><tr><th>Forma</th><th>Nombre</th><th>Lados</th><th>Vértices</th></tr>'+fs.map(function(f){return '<tr><td>'+dib(f,{size:66})+'</td><td></td><td></td><td></td></tr>';}).join('')+'</table>'+H.caja('<div class="sub">Busca en clase algo con forma de rectángulo y dibújalo</div><div style="height:110px"></div>','margin-top:10px'),
+    nota:'Los lados son las líneas; los vértices, las esquinas donde se juntan. Marcadlos con colores distintos al contarlos.'};
+};
+A.dobles = function(x){ var r=x.r, it=[]; for(var i=0;i<12;i++){ var n=1+r.int(i<6?10:20); it.push('<div class="cmp">'+(i<6?'El doble de '+n+' es':'La mitad de '+(n*2)+' es')+' <span class="cuadro" style="width:54px;height:40px"></span></div>'); }
+  return {tit:'Dobles y mitades', acc:'cuenta', body:H.grid(it,2,16), nota:'Doble: sumar el número dos veces. Mitad: repartir en dos partes iguales. Usad los dedos o regletas.'};
+};
+
+/* ===================== JUEGOS CON EL ADULTO ===================== */
+CQ.JUEGOS = {
+ sonidos:{tit:'Jugamos: ¿qué suena?',dib:['vaca','perro','campana','coche'],pasos:['Imitad o haced sonar objetos y animales (campana, coche, perro…) con los ojos del niño/a cerrados.','Que diga qué ha sonado y lo señale en los dibujos.','Después, que diga si el sonido está cerca o lejos y de dónde viene.','Terminad con «sonido o silencio»: se mueve cuando suena y se queda quieto en el silencio.']},
+ puzzle:{tit:'Jugamos: hacemos puzles',dib:['estrella','casa'],pasos:['Recortad el dibujo de la página siguiente en 4 piezas (luego 6).','Mirad juntos el dibujo entero antes de recortar.','Que lo vuelva a montar; si se atasca, dejad una pieza puesta como pista.','Pegadlo en una hoja cuando lo consiga.']},
+ escondite:{tit:'Jugamos: ¿dónde está?',dib:['pelota','taza'],pasos:['Esconded un juguete bajo una taza delante de él/ella.','Moved las tazas despacio (2 tazas; luego 3).','Que busque el juguete y diga dónde estaba: «debajo de la taza roja».','Esconded objetos en el aula y dad pistas: «está cerca de la puerta».']},
+ turnos:{tit:'Jugamos: ahora tú, ahora yo',dib:['pelota','stop'],pasos:['Usad un juego de mesa sencillo o pasaros una pelota diciendo «mi turno», «tu turno».','Usad una tarjeta de turno: solo juega quien la tiene.','Jugad a «semáforo»: verde, se mueve; rojo, se para.','Felicitad cada vez que espera sin tocar.']},
+ simbolico:{tit:'Jugamos a ser otros',dib:['nino','gato','taza'],pasos:['Jugad a las cocinitas, a los médicos o a la tienda con objetos de clase.','Usad un objeto como si fuera otro: un bloque es un teléfono, una caja es un coche.','Imitad acciones de casa: barrer, comer, dormir al muñeco.','Al final, que haga con plastilina algo de lo que ha jugado.']},
+ generaliza:{tit:'Lo hago también en casa y en clase',dib:['casa','mochila'],pasos:['Elegid juntos lo aprendido en esta unidad que se puede hacer en casa.','La familia lo practica 5 minutos al día y rodea la cara en la tabla.','En clase, la tutora o el tutor lo observa y lo anota.','Celebrad cuando lo haga sin que se lo recuerden.']},
+ atencionConjunta:{tit:'Jugamos a mirar juntos',dib:['globo','pajaro'],pasos:['Sentaos frente a frente. Señalad un objeto llamativo y decid «¡mira!».','Esperad a que mire el objeto y después a vosotros. Celebradlo.','Cambiad: que sea él/ella quien señale algo para enseñároslo.','Llamadle por su nombre desde distintos sitios y reforzad cuando se gire.']},
+ comunicacion:{tit:'Jugamos a pedir',dib:['pelota','globo','helado'],pasos:['Poned un juguete que le guste a la vista, pero fuera de su alcance.','Esperad a que lo pida (mirada, gesto, señalar o palabra).','Dadle el modelo: «¿quieres la pelota? Pelota».','Poco a poco, pedid un poco más: de la mirada al gesto, del gesto a la palabra.']},
+ praxias:{tit:'Jugamos con la boca y la lengua',dib:['ojo','sol'],pasos:['Delante del espejo: sacar la lengua, llevarla a un lado y a otro, arriba y abajo.','Soplar velas, molinillos y pompas de jabón.','Repetir sílabas con el sonido que se trabaja: «ma, me, mi, mo, mu».','Decir palabras con ese sonido mirando los dibujos del cuadernillo.']},
+ conversacion:{tit:'Jugamos a conversar',dib:['nino','nina'],pasos:['Elegid un tema (el fin de semana, la comida favorita).','Usad un objeto que se pasa: quien lo tiene, habla; los demás escuchan.','Haced una pregunta y esperad la respuesta; después, que pregunte él/ella.','Practicad saludar y despedirse al entrar y salir del aula.']}
+};
+})();
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A;
+
+/* Nivel mínimo de cada ficha (0=3 años … 5=3.º) */
+var MIN = {memoriaTrabajo:3,simetria:3,coordenadas:3,flechas:4,reloj:3,diasSemana:3,revisa:3,ortografia:3,sinonimos:4,familia:5,ideaPrincipal:4,redaccion:4,describeEscrito:4,opinion:5,funcional:5,registroLector:3,
+  leeUneSilaba:2,leeUnePalabra:3,leeFrase:3,dictado:3,copia:3,separaPalabras:3,completaLetra:3,mayuscula:3,ordenaFrase:3,analogias:3,seriesNum:3,adivinanzas:1,codigo:2,memoriaPosiciones:2,
+  numCDU:3,comparar:3,sumas:3,restas:3,tablas:4,problemas:3,monedas:4,medir:4,fracciones:5,pictograma:3,geometria:4,dobles:4,escrituraDibujo:0,izqDer:3,cambiaRegla:1,diferencias:1};
+var MAX = {coloresClave:3,posiciones:3,grandePequeno:3,muchosPocos:2,cuentaRodea:3,escrituraDibujo:2,siNo:2,diaNoche:3,cuerpo:3,transporteMedio:4,letraRepasa:3,articulos:4,frasePicto:4,lamina:5,coloreaForma:3,silabas:4,rimas:4,sonidoInicial:4};
+
+/* Reglas: palabras clave del indicador/objetivo → fichas posibles (de más a menos específica) */
+var R = [
+ [/pictograma|grafico|datos en tabla/, ['pictograma']],
+ [/valor posicional|numeracion|lee y escribe numeros|c-d-u|ordena numeros|mayor a menor|compara usando/, ['numCDU','comparar','seriesNum','problemas']],
+ [/resta|prestar/, ['restas']],
+ [/suma|llevada|sumandos|combinaciones basicas/, ['sumas']],
+ [/multiplic|tablas? de|tablas del|dobles|triples|propiedad conmutativa/, ['tablas','dobles']],
+ [/reparto/, ['tablas','problemas']],
+ [/moneda|billete|vueltas|dinero/, ['monedas']],
+ [/usa regla|regla para|longitud|medida|centimetro|\bmetro/, ['medir']],
+ [/fraccion|mitad|cuarto|partes iguales/, ['fracciones']],
+ [/lados|vertices|formas en el entorno|dibuja formas/, ['geometria','formasRodea']],
+ [/series? numeric/, ['seriesNum']],
+ [/mentalmente|opera con numeros|calculo mental|retiene|memoria de trabajo|recuerda inicio|mantiene informacion|recuerda informacion mientras|mantiene el hilo/, ['memoriaTrabajo','secuenciaAuditiva','escuchaHaz','codigo','memoriaPosiciones']],
+ [/problema|operacion/, ['problemas','queNecesito']],
+ [/estima cantidad|estrategias (de )?calculo|calculo en situaciones|cotidianos|confianza con numeros/, ['sumas','problemas','monedas']],
+ [/acertijo/, ['adivinanzas','analogias']],
+ [/laberint/, ['laberinto']],
+ [/sigue caminos|sigue con (la )?mirada|sigue objetos/, ['caminos','laberinto']],
+ [/figura.?fondo/, ['coloreaSolo','rodeaModelo']],
+ [/dia.?noche/, ['diaNoche']],
+ [/rutina/, ['rutina','secuencias']],
+ [/dias (de la )?semana|ayer|hoy|manana/, ['diasSemana']],
+ [/duracion|reloj|hora/, ['reloj']],
+ [/antes.?despues/, ['antesDespues','secuencias']],
+ [/viñeta|vineta|ordena secuencia|secuencias? (de )?imagen|secuencias? tempor|secuencia \d eventos|secuencia eventos|narra inicio|ordena .*imagen/, ['secuencias','narraVinetas']],
+ [/atiende a cuentos|atiende cuentos/, ['cuento','escuchaHaz']],
+ [/expone|exposicion/, ['exposicion']],
+ [/carta|email|instrucciones claras|formulario|toma notas/, ['funcional']],
+ [/inicio-desarrollo|estructura inicio/, ['redaccion']],
+ [/planifica textos|revisa escrito|revisa y corrige textos/, ['redaccion','escribeFrase']],
+ [/responde a su nombre|comparte atencion|mira donde|senala objeto|busca atencion/, ['juego:atencionConjunta','lamina']],
+ [/rima/, ['rimas']],
+ [/lee silab|silabas directas|lee palabras|automatiza (palabras )?frecuentes|silabeo|decodific/, ['leeUneSilaba','leeUnePalabra','fluidez']],
+ [/segmenta|silaba|palmad/, ['silabas']],
+ [/sonido inicial|fonema inicial|empiezan por/, ['sonidoInicial']],
+ [/discrimina sonido|sonidos del entorno|identifica sonido|discrimina auditiv/, ['juego:sonidos','sonidoInicial']],
+ [/conciencia fonologica/, ['silabas','rimas','sonidoInicial']],
+ [/letras? (similar|parecid)|discrimina letras/, ['buscaLetras']],
+ [/reconoce nombre escrito|nombre escrito/, ['nombre','letraRepasa']],
+ [/dibujo.?escritura/, ['escrituraDibujo']],
+ [/identifica letras|reconoce letras/, ['letraRepasa','buscaLetras']],
+ [/reconoce palabras globalmente/, ['leeUnePalabra','fluidez']],
+ [/copia figuras|reproduce en cuadricula|copia .*precision/, ['copiaCuadricula','simetria']],
+ [/plano|cuadricula/, ['coordenadas','flechas']],
+ [/izquierda|derecha/, ['izqDer']],
+ [/\barriba\b|\babajo\b|encima|debajo/, ['posiciones:mesa']],
+ [/dentro/, ['posiciones:caja']],
+ [/delante|detras/, ['posiciones:arbol']],
+ [/describe posicion|\bposiciones\b/, ['coordenadas','izqDer']],
+ [/colores?/, ['coloresClave','coloreaForma']],
+ [/formas? geometric|reconoce formas/, ['formasRodea','coloreaForma']],
+ [/ordena por tamano|ordena .*tamano/, ['ordenaTamano']],
+ [/grande.?pequen|compara tamano|tamano/, ['grandePequeno','ordenaTamano']],
+ [/serie|patron/, ['series','seriesNum']],
+ [/clasifica|agrupa|categori|criterios/, ['clasificar','intruso']],
+ [/diferente en|intruso|sobra/, ['intruso','tachaDiferente']],
+ [/localiza diferencias|diferencias|detalles/, ['diferencias','tachaDiferente']],
+ [/empareja|iguales|parejas/, ['parejas','igualPrimero']],
+ [/puzzle|puzle/, ['juego:puzzle','copiaCuadricula']],
+ [/causa.?efecto|relaciona causa/, ['relaciones','adivinanzas']],
+ [/busca objeto|no visible|escond/, ['queFalta','juego:escondite']],
+ [/herramienta|pide ayuda|varias soluciones|intenta/, ['queNecesito','laberinto']],
+ [/recuerda .*imagen|memoria visual/, ['miraTapa','queFalta']],
+ [/encuentra objeto/, ['queFalta','memoriaPosiciones']],
+ [/repite secuencia|memoria auditiva|ritmos?/, ['secuenciaAuditiva','escuchaHaz']],
+ [/nombres? (de )?compan/, ['juego:conversacion','secuenciaAuditiva']],
+ [/instruccion|ordenes|sigue pasos|sigue .*paso|rutina 2 pasos|consigna/, ['escuchaHaz','pasos']],
+ [/recuerda contenidos|evoca|relaciona con previo|aplica procedimientos|recuerda|memoria/, ['miraTapa','memoriaPosiciones','adivinanzas']],
+ [/inhib|stop|espera turno|impuls|semaforo|freno/, ['goNoGo','juego:turnos']],
+ [/acepta cambios|flexib|alternativa|adapta estrategia|cambia actividad|cambios de plan/, ['cambiaRegla','completaDibujo']],
+ [/corrige errores|revisa su trabajo|revisa/, ['revisa','autoeval']],
+ [/organiza material|anticipa lo que|necesita|planific/, ['queNecesito','pasos']],
+ [/divide tarea|pasos en orden|sigue pasos/, ['pasos','rutina']],
+ [/atencion sostenida|mantiene atencion|finaliza tareas|sin distraerse|permanece sentado|atiende a cuentos|trabaja sin/, ['rodeaModelo','codigo','tachaDiferente']],
+ [/selectiva|localiza objetos|busca elementos|filtra|distractor|selecciona/, ['rodeaModelo','coloreaSolo','goNoGo']],
+ [/atencion|concentracion/, ['rodeaModelo','tachaDiferente','igualPrimero']],
+ [/ser otro personaje|simbolico|como si fuera|imita acciones|plastilina|representa con/, ['juego:simbolico','completaDibujo']],
+ [/garabatea|creativ|construye|experimenta|propone juegos|dibuja/, ['completaDibujo','dibujaLibre']],
+ [/animales/, ['rodeaCategoria:ani','clasificar']],
+ [/alimentos/, ['rodeaCategoria:com','clasificar']],
+ [/transportes?/, ['transporteMedio','rodeaCategoria:tra']],
+ [/partes del cuerpo|cuerpo/, ['cuerpo']],
+ [/entorno/, ['clasificar','rodeaCategoria']],
+ /* comunicativo */
+ [/intencion comunicativa|usa (la )?mirada|gestos?|pide mediante|pide lo que|senala para|muestra objetos/, ['juego:comunicacion','siNo','preguntas','queNecesito','lamina']],
+ [/vocaliz|primeras palabras|produce \d|comprende \d|palabras familiares/, ['lamina','siNo','rodeaCategoria','parejas','silabas','describe']],
+ [/responde si.?no|si\/no/, ['siNo','preguntas']],
+ [/nombra objetos|identifica objetos|nombres cercanos|aprende nuevas/, ['rodeaCategoria','describe','clasificar','lamina','adivinanzas','intruso']],
+ [/articula|vocales|consonantes|inteligib|pronuncia|sonidos? trabajad/, ['juego:praxias','sonidoInicial','silabas']],
+ [/sinonim|antonim/, ['sinonimos']],
+ [/familias? de palabras/, ['familia']],
+ [/diccionario|significado por contexto|comprende en contexto|define palabras|vocabulario/, ['sinonimos','describe','leeUnePalabra']],
+ [/combina dos palabras|frases? (de )?\d|frases? (cortas|propias|completas)|incorpora verbos|estructura (de )?frase/, ['frasePicto','ordenaFrase','escribeFrase']],
+ [/articulos?|plural|genero y numero|concordancia/, ['articulos']],
+ [/negacion/, ['siNo','escuchaHaz']],
+ [/que.?quien|pregunta|responde (preguntas|abiertas|literales)|por que/, ['preguntas','cuento','siNo']],
+ [/saluda|saludos|intercambios|mantiene tema|interlocutor|registro|turno|conversa|pragmat|adapta comunicacion/, ['saludos','juego:conversacion']],
+ [/anticipa eventos|identifica personajes|cuento|predice/, ['cuento','narraVinetas']],
+ [/inferenc|implicit|deduce|figurad|relaciona causa/, ['cuento','ideaPrincipal']],
+ [/idea principal|ideas principales|tema/, ['ideaPrincipal','cuento']],
+ [/comprende (frases|textos|explicaciones)|comprension|literal|informacion explicita|datos concretos|personajes y hechos|capta/, ['cuento','leeFrase']],
+ [/fluidez|velocidad|regresion|lee frases|lee con|entonacion|pausas|expresiv|lee para otros|lee .*ante/, ['fluidez','leeFrase','cuento','separaPalabras']],
+ [/copia/, ['copia']],
+ [/dictado/, ['dictado']],
+ [/separa palabras/, ['separaPalabras']],
+ [/mayuscula/, ['mayuscula','copia']],
+ [/ortograf|reglas|omision|sustitucion|acentua|b\/v|g\/j/, ['ortografia','completaLetra']],
+ [/relatos?|narrativ|escribe .*historia|finales|dialogos/, ['redaccion','narraVinetas']],
+ [/describe (personas|lugares|personajes)|descriptiv|adjetivos/, ['describeEscrito','describe']],
+ [/describe|descripcion|compara tamano\/color/, ['describe','lamina']],
+ [/narra|cuenta experiencias|discurso|conectores|coherencia|secuencia 2 eventos/, ['narraVinetas','lamina']],
+ [/expone|exposicion|explica procedimientos|apoyo visual|organiza discurso/, ['exposicion']],
+ [/opinion|argument|defiende|razones|contrarios|hecho de opinion/, ['opinion']],
+ [/carta|email|instrucciones claras|formulario|notas/, ['funcional']],
+ [/planifica textos|revisa escrito|redacta|textos? de|escribe \d|oraciones|completa textos|produccion|presenta legibles|escribe/, ['escribeFrase','redaccion']],
+ [/placer|libros|disfruta|lecturas realizadas|recomienda/, ['registroLector']],
+ [/lee|lectura|lector/, ['leeFrase','fluidez']],
+ [/comunica eficazmente|competencia comunicativa/, ['lamina','exposicion']],
+ /* generalización (al final para no tapar lo anterior) */
+ [/generaliz|transfiere|otros contextos|otras areas|a casa|vacaciones|progreso|autonomia creciente|mantiene logros|valora su esfuerzo|identifica que sabe|pide aclaracion/, ['autoeval','juego:generaliza']]
+];
+CQ.REGLAS = R;
+CQ.clasifica = function(ind, obj, area){ var t=CQ.sinTilde(ind), o=CQ.sinTilde(obj||''), res=[];
+  R.forEach(function(rr){ if(rr[0].test(t)) res=res.concat(rr[1]); });
+  if(!res.length) R.forEach(function(rr){ if(rr[0].test(o)) res=res.concat(rr[1]); });
+  if(!res.length) res = /comunic|lengua|al_|tel|lecto/.test(area||'') ? ['lamina','describe','cuento'] : ['rodeaModelo','intruso','series'];
+  if(/comunic|lengua|al_|tel|lecto/.test(area||'')) res=res.map(function(v){return v==='revisa'?'ortografia':v;});
+  return res.filter(function(v,i){return res.indexOf(v)===i;}); };
+
+/* ---------- Iconos de acción ---------- */
+var ACC = {
+ rodea:'<ellipse cx="20" cy="20" rx="14" ry="10" fill="none" stroke="currentColor" stroke-width="3.5"/>',
+ tacha:'<path d="M9 9 L31 31 M31 9 L9 31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ colorea:'<path d="M10 32 L13 24 L28 9 L33 14 L18 29Z" fill="currentColor"/>',
+ une:'<circle cx="8" cy="20" r="4" fill="currentColor"/><circle cx="32" cy="20" r="4" fill="currentColor"/><path d="M8 20 Q20 6 32 20" fill="none" stroke="currentColor" stroke-width="3"/>',
+ mira:'<path d="M4 20 Q20 4 36 20 Q20 36 4 20Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="currentColor"/>',
+ escucha:'<path d="M14 30 Q8 30 9 22 Q8 8 20 8 Q31 8 30 19 Q30 25 24 28 Q20 30 20 34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
+ repasa:'<path d="M5 26 Q12 10 19 26 Q26 42 34 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="4 4" stroke-linecap="round"/>',
+ cuenta:'<text x="20" y="27" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor" font-family="Arial">123</text>',
+ habla:'<path d="M6 10 H34 V27 H16 L9 33 V27 H6Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+ escribe:'<path d="M6 32 H34 M10 26 L26 8 L31 12 L15 30 L9 31Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+ lee:'<path d="M20 12 Q12 7 5 9 V31 Q12 29 20 33 Q28 29 35 31 V9 Q28 7 20 12Z M20 12 V33" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+ piensa:'<path d="M14 26 Q7 20 10 13 Q14 5 22 6 Q31 8 31 17 Q31 22 26 26 V30 H14Z M15 34 H25" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
+ ordena:'<text x="20" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="Arial">1·2·3</text>',
+ dibuja:'<path d="M8 30 Q14 16 20 24 Q26 32 32 12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+ juega:'<rect x="7" y="7" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="14" cy="14" r="2.6" fill="currentColor"/><circle cx="26" cy="26" r="2.6" fill="currentColor"/><circle cx="20" cy="20" r="2.6" fill="currentColor"/>'
+};
+var accIco = function(a){ return '<svg viewBox="0 0 40 40" width="30" height="30">'+(ACC[a]||ACC.mira)+'</svg>'; };
+var ACC_TXT = {rodea:'Rodea',tacha:'Tacha',colorea:'Colorea',une:'Une',mira:'Mira',escucha:'Escucha',repasa:'Repasa',cuenta:'Cuenta',habla:'Habla',escribe:'Escribe',lee:'Lee',piensa:'Piensa',ordena:'Ordena',dibuja:'Dibuja',juega:'Juega'};
+var PAL = ['#3b82f6','#8b5cf6','#f59e0b','#10b981','#ec4899','#06b6d4','#f97316','#6366f1','#84cc16','#ef4444','#0ea5e9','#a855f7','#14b8a6','#eab308','#64748b'];
+var NIVELES = ['Infantil 3 años','Infantil 4 años','Infantil 5 años','1.º de Primaria','2.º de Primaria','3.º de Primaria'];
+CQ.NIVELES = NIVELES;
+CQ.nivelDeCurso = function(c){ c=CQ.sinTilde(c||''); if(/3 anos/.test(c))return 0; if(/4 anos/.test(c))return 1; if(/5 anos|infantil/.test(c))return 2; var m=c.match(/(\d)/); if(m){var n=+m[1]; return Math.min(5,Math.max(3,n+2));} return 2; };
+
+/* Nombre corto de un objetivo para la cabecera */
+CQ.corto = function(t){ t=String(t||'').replace(/^(mejorar|desarrollar|ampliar|consolidar|dominar|iniciar|comprender|manejar|reconocer|interpretar|generalizar|fomentar|preparar|producir|resolver|usar|trabajar|potenciar|estimular|favorecer|adquirir|afianzar|reforzar)\s+(la |el |los |las |de |del )?/i,''); t=t.charAt(0).toUpperCase()+t.slice(1); return t.length>34?t.slice(0,32).replace(/\s+\S*$/,'')+'…':t; };
+
+/* ---------- Páginas ---------- */
+function pagina(o){ var col=o.color||'#3b82f6';
+  return '<section class="pag" style="--c:'+col+'"><div class="marco">'+
+   '<header class="cab"><span class="chip">'+accIco(o.acc)+'<span>'+H.esc(o.sec)+'</span></span><span class="nom">Nombre: <i></i></span></header>'+
+   '<div class="tit">'+accIco(o.acc)+'<h2>'+o.tit+'</h2></div>'+
+   '<div class="cuerpo"><div class="cont">'+o.body+'</div></div>'+
+   '<footer class="pie"><div class="adulto"><b>Para el adulto:</b> '+o.nota+(o.ind?' <span class="ind">· Indicador: '+H.esc(o.ind)+'</span>':'')+'</div><div class="estr">¿Cómo me ha salido? <span>☆ ☆ ☆</span></div><span class="np">'+o.num+'</span></footer>'+
+   '</div></section>'; }
+
+/* ---------- Construcción del cuadernillo ---------- */
+CQ.construir = function(op){
+  var a=op.alumno||{}, p=op.programa||{}, T=+op.trimestre||1, L=op.nivel, area=p.tipo||'', porInd=op.porIndicador||2;
+  var r=CQ.rng((op.semilla||'')+'|'+(a.siglas||'')+'|'+(op.pid||'')+'|'+T+'|'+L+'|'+porInd);
+  var objs=(p.objetivos||[]).map(function(o,oi){return {o:o,oi:oi};}).filter(function(x){return +(x.o.trimestre||1)===T;});
+  var ev=a.evaluaciones||{}, usos={}, pags=[], resumen=[], indsTrim=[];
+  objs.forEach(function(ob, k){ var col=PAL[k%PAL.length], sec=CQ.corto(ob.o.descripcion), inds=[];
+    (ob.o.indicadores||[]).forEach(function(ind, ii){ var e=ev[op.pid+'_'+ob.oi+'_'+ii+'_T'+T]; if(op.soloPendientes&&e==='C') return; inds.push(ind); indsTrim.push(ind); });
+    if(!inds.length) return;
+    var paginasObj=[];
+    inds.forEach(function(ind){
+      var cand=CQ.clasifica(ind, ob.o.descripcion, area).filter(function(c){ var id=c.split(':')[0]; if(id==='juego') return true; if(!A[id]) return false; return L>=(MIN[id]||0) && L<=(MAX[id]==null?9:MAX[id]); });
+      if(!cand.length) cand=CQ.clasifica('', ob.o.descripcion, area).filter(function(c){var id=c.split(':')[0];return id==='juego'||(A[id]&&L>=(MIN[id]||0)&&L<=(MAX[id]==null?9:MAX[id]));});
+      if(!cand.length) cand=/comunic|lengua|al_/.test(area)?['lamina','describe']:['rodeaModelo','intruso'];
+      var n=Math.min(porInd, cand.filter(function(c){return c.indexOf('juego')!==0;}).length||1), elegidas=[];
+      var orden=cand.map(function(c,i){return {c:c,p:i+2.6*(usos[c]||0)};}).sort(function(x,y){return x.p-y.p;}).map(function(o){return o.c;});
+      for(var i=0;i<orden.length&&elegidas.length<n;i++){ if(orden[i].indexOf('juego')===0 && elegidas.some(function(e){return e.indexOf('juego')===0;})) continue; elegidas.push(orden[i]); }
+      elegidas.forEach(function(c){ usos[c]=(usos[c]||0)+1; var sp=c.split(':'), id=sp[0], arg=sp[1], fx={L:L,r:CQ.rng(r()+'|'+c+'|'+ind),ind:ind,obj:ob.o.descripcion,T:T,indsTrim:indsTrim};
+        var res;
+        try{
+          if(id==='juego') res=A.juegoAdulto(Object.assign(fx,{juego:CQ.JUEGOS[arg]}));
+          else { if(arg){ if(id==='posiciones') fx.tipo=arg; if(id==='rodeaCategoria') fx.cat=arg; } res=A[id](fx); }
+        }catch(err){ console.warn('Cuadernillo: error en la ficha',id,err); res=A.rodeaModelo(fx); }
+        paginasObj.push({sec:sec,color:col,acc:res.acc,tit:res.tit,body:res.body,nota:res.nota,ind:ind}); });
+    });
+    resumen.push({sec:ob.o.descripcion,color:col,inds:inds,desde:pags.length,n:paginasObj.length});
+    pags=pags.concat(paginasObj);
+  });
+  return {paginas:pags, resumen:resumen, indsTrim:indsTrim};
+};
+
+var ORD=['1.er','2.º','3.er'];
+CQ.html = function(op){
+  var a=op.alumno||{}, p=op.programa||{}, T=+op.trimestre||1, L=op.nivel, nomArea=op.nombreArea||'Programa específico';
+  var b=CQ.construir(op), logo=op.logo||'', curso=op.curso||'', primera=op.incluirAsiSoy!==false&&T===1;
+  var html='', num=1, inicio=primera?2:1;
+  /* Portada */
+  var deco=['sol','nube','pajaro','arbol','casa','flor','gato','pato','globo'];
+  html+='<section class="pag portada"><div class="marco"><div class="port-in">'+(logo?'<img class="logo" src="'+logo+'" alt="CEIP Capitulaciones">':'')+
+    '<h1>Mi cuadernillo<br><span>de trabajo</span></h1><div class="port-area">'+H.esc(nomArea)+'</div><div class="port-trim">'+ORD[T-1]+' trimestre · '+H.esc(NIVELES[L])+'</div>'+
+    '<div class="port-deco">'+deco.map(function(d,i){return dib(d,{size:[60,70,50,110,120,60,64,58,70][i]});}).join('')+'</div>'+
+    '<div class="port-nom">Me llamo: <i></i></div><div class="port-pie">Aula de Pedagogía Terapéutica · CEIP Capitulaciones'+(curso?' · Curso '+H.esc(curso):'')+'</div></div></div></section>';
+  /* Guía para el adulto */
+  var pg=inicio;
+  var filas=b.resumen.map(function(rs){ var t='<tr><td><span class="tag" style="background:'+rs.color+'">'+H.esc(CQ.corto(rs.sec))+'</span></td><td>'+rs.inds.map(H.esc).join(' · ')+'</td><td class="pp">'+(rs.n?'pág. '+(pg)+'–'+(pg+rs.n-1):'')+'</td></tr>'; pg+=rs.n; return t; }).join('');
+  html+='<section class="pag guia"><div class="marco"><h2 class="gtit">Para la maestra, el maestro y la familia</h2>'+
+    '<p>Este cuadernillo se ha preparado a partir del <b>programa específico</b> («'+H.esc(nomArea)+'») del '+ORD[T-1]+' trimestre. Está pensado para un nivel de <b>'+H.esc(NIVELES[L])+'</b> y trabaja, con fichas cortas y mucho apoyo visual, los indicadores de este trimestre'+(op.soloPendientes?' que todavía no están conseguidos':'')+':</p>'+
+    '<table class="gtab">'+filas+'</table>'+
+    '<h3>Cómo usarlo</h3><ul><li>Una o dos fichas por sesión, cortas y con descansos. Mejor terminar con ganas que cansados.</li><li>Leer siempre la orden en voz alta y señalar el dibujo de la acción.</li><li>Pedir que nombre los dibujos antes de empezar: así trabajamos también el lenguaje.</li><li>Al terminar cada ficha, colorear las estrellas que se ha ganado. ¡Celebrar el esfuerzo!</li><li>Abajo, en cada página, hay una nota para el adulto con ideas y el indicador que se trabaja.</li></ul>'+
+    '<div class="leyenda">'+Object.keys(ACC_TXT).map(function(k){return '<span>'+accIco(k)+ACC_TXT[k]+'</span>';}).join('')+'</div></div></section>';
+  /* Así soy yo */
+  if(primera) html+=pagina({sec:'Mi cuadernillo',color:'#3b82f6',acc:'dibuja',tit:'¡Hola! Así soy yo',num:num++,body:'<div class="yo"><div class="dibujo-hueco" style="height:380px;border-color:#facc15;border-width:6px;border-style:solid"><span class="mini">Dibuja tu cara</span></div><div class="fila" style="gap:14px;margin-top:20px;font-size:22px">Me llamo: <i class="lin" style="flex:1"></i></div><div class="fila" style="gap:14px;margin-top:20px;font-size:22px"><span style="white-space:nowrap">Tengo estos años (rodea):</span> '+[3,4,5,6,7,8,9].map(function(n){return '<span class="nc">'+n+'</span>';}).join('')+'</div><div class="fila" style="gap:14px;margin-top:24px;font-size:22px">Mi color favorito: '+dib('corazon',{outline:1,size:60})+'</div></div>',nota:'Ayudad a escribir su nombre y animadle a dibujarse con ojos, nariz, boca y pelo.'});
+  else num=1;
+  /* Fichas */
+  b.paginas.forEach(function(pq){ pq.num=num++; html+=pagina(pq); });
+  /* Autoevaluación y diploma */
+  var ae=A.autoeval({L:L,indsTrim:b.indsTrim}); html+=pagina({sec:'Pienso en lo que aprendo',color:'#64748b',acc:ae.acc,tit:ae.tit,body:ae.body,nota:ae.nota,num:num++});
+  html+='<section class="pag diploma"><div class="marco"><div class="dip">'+(logo?'<img class="logo" src="'+logo+'" alt="">':'')+'<h1>¡Lo he conseguido!</h1><div class="estrellas">★ ★ ★ ★ ★</div><p>Este diploma es para</p><i class="lin" style="width:70%;display:block;margin:30px auto"></i><p>por terminar su cuadernillo del '+ORD[T-1]+' trimestre<br>con mucho esfuerzo.</p><div class="port-deco">'+['sol','globo','globo','estrella','corazon'].map(function(d){return dib(d,{size:64});}).join('')+'</div><div class="firmas"><span>Fecha: <i class="lin"></i></span><span>Firma: <i class="lin"></i></span></div></div></div></section>';
+  return {html:html, total:b.paginas.length, resumen:b.resumen};
+};
+
+/* ---------- Hoja de estilos del cuadernillo ---------- */
+CQ.CSS = '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#e2e8f0;font-family:Fredoka,"Andika","Segoe UI",Arial,sans-serif;color:#1e293b;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+'.barra{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #cbd5e1;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:system-ui,Arial}.barra b{font-size:15px}.barra button{border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;background:#2563eb;color:#fff}.barra .sec{background:#e2e8f0;color:#1e293b}.barra small{color:#64748b}'+
+'.pag{width:210mm;height:297mm;margin:12px auto;background:#fff;padding:7mm;page-break-after:always;break-after:page;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}'+
+'.marco{height:100%;border:2.5px solid color-mix(in srgb,var(--c,#3b82f6) 45%,#fff);border-radius:22px;padding:14px 18px 10px;display:flex;flex-direction:column;position:relative}'+
+'.cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.chip{display:inline-flex;align-items:center;gap:6px;background:var(--c);color:#fff;border-radius:20px;padding:3px 12px 3px 6px;font-weight:600;font-size:13px}.chip svg{width:20px;height:20px;background:#fff;color:var(--c);border-radius:50%;padding:2px}'+
+'.nom{font-size:13px;font-weight:600}.nom i{display:inline-block;width:200px;border-bottom:2px dotted #94a3b8}'+
+'.tit{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:14px;padding:8px 14px;margin-bottom:12px}.tit svg{color:var(--c);flex:none;background:#fff;border-radius:50%;padding:2px;width:36px;height:36px}.tit h2{margin:0;font-size:21px;line-height:1.2;font-weight:600}'+
+'.cuerpo{flex:1;overflow:hidden;font-size:17px;display:flex;flex-direction:column;justify-content:center;min-height:0}.cont{transform-origin:top left}'+
+'.pie{display:flex;align-items:flex-end;gap:12px;border-top:1.5px solid #e2e8f0;padding-top:6px;margin-top:6px;font-size:10.5px;color:#475569}.adulto{flex:1;line-height:1.3}.adulto b{color:var(--c)}.ind{color:#94a3b8}.estr{white-space:nowrap}.estr span{font-size:20px;color:#94a3b8;letter-spacing:2px}.np{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}'+
+'.g{display:grid;align-items:center;justify-items:center}svg.dib,.fila>svg{flex-shrink:0}.c{text-align:center}.dib{display:inline-block;vertical-align:middle}'+
+'.fila{display:flex;align-items:center}.caja{border:2.5px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:16px;padding:10px 14px}'+
+'.modelo{width:max-content;margin:0 auto 14px;border:3px dashed var(--c);border-radius:16px;padding:6px 14px;display:flex;align-items:center}'+
+'.sep{text-align:center;color:#94a3b8;font-size:12px;border-top:2px dashed #cbd5e1;margin:10px 0;padding-top:2px}'+
+'.cuenta{margin-top:14px;text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}'+
+'.cuadros,.circs{display:inline-flex;gap:8px;vertical-align:middle}.cuadro{display:inline-block;border:2.5px solid #64748b;border-radius:8px;background:#fff}.circ{display:inline-block;border:2.5px solid #64748b;border-radius:50%;background:#fff}'+
+'.pto{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);margin:0 8px}'+
+'.parejas{display:flex;flex-direction:column;gap:12px;margin-top:6px}.par{justify-content:space-between}.hueco{flex:1}'+
+'.mod-fila{border:3px solid var(--c);border-radius:12px;padding:4px;background:color-mix(in srgb,var(--c) 8%,#fff)}'+
+'.interr{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border:3px dashed var(--c);border-radius:12px;font-size:34px;font-weight:700;color:var(--c)}.interr.pq{width:48px;height:48px;font-size:26px}'+
+'.ops{display:inline-flex;gap:6px;border-left:3px solid #e2e8f0;padding-left:10px;align-items:center}'+
+'.clave{display:flex;align-items:center;gap:6px;font-size:20px}.cod{display:inline-flex;flex-direction:column;align-items:center;gap:4px}'+
+'.fila small{white-space:nowrap}.mini{font-size:13px;color:#64748b;text-align:center}.sub{font-weight:600;font-size:16px;margin:4px 0 8px;text-align:center}'+
+'.guion{margin-top:14px;background:#fffbeb;border:2px solid #fde68a;border-radius:14px;padding:8px 14px;font-size:14px;line-height:1.45;font-family:Andika,Arial}.guion ol{margin:4px 0 0 18px;padding:0}.guion p{margin:4px 0}'+
+'.dot{position:absolute;top:4px;right:16%;width:24px;height:24px;border-radius:50%;border:2px solid #334155}'+
+'.letra-gde{font-family:Andika,Arial;font-size:64px;font-weight:700;color:var(--c);line-height:1}.letra-m{font-family:Andika,Arial;font-size:44px;line-height:1}'+
+'.num{font-family:Andika,Arial;font-size:28px;font-weight:700;min-width:56px;text-align:center}.flecha{font-size:28px;color:#64748b}.como{font-size:14px;color:#64748b}'+
+'.adiv{font-family:Andika,Arial;font-size:17px;margin-bottom:6px}.lin{display:inline-block;border-bottom:2px solid #94a3b8;min-width:120px;height:26px;flex:1}'+
+'.cats{display:flex;justify-content:space-around;gap:14px}.cat{border:3px solid var(--c);border-radius:16px;padding:40px 10px 12px;min-width:170px;text-align:center;font-weight:700;font-size:18px;position:relative}.cat:before{content:"";position:absolute;top:10px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--c)}'+
+'.porque{font-size:13px;display:flex;flex-direction:column;width:150px;color:#64748b}.porque i{border-bottom:2px solid #94a3b8;height:24px}'+
+'.panel{width:260px;height:190px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:22px;position:relative}.panel:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;background:var(--c)}.dia{background:#fef9c3;border:3px solid #facc15}.noche{background:#1e3a8a;color:#fff;border:3px solid #1e3a8a}'+
+'.dias{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.dia-c{border:2px solid #cbd5e1;border-radius:12px;padding:12px 6px;text-align:center;font-weight:600;min-height:50px;display:flex;align-items:center;justify-content:center}'+
+'.op-rev{display:flex;align-items:center;justify-content:space-between;width:100%;font-family:Andika,Arial;font-size:24px;border:2px solid #e2e8f0;border-radius:12px;padding:8px 14px}'+
+'table{border-collapse:collapse}.autoev,.registro,.flu,.geo,.cdu,.gtab,.picto{width:100%}.autoev td,.autoev th,.registro td,.registro th,.flu td,.flu th,.geo td,.geo th,.cdu td,.cdu th{border:2px solid #cbd5e1;padding:8px;text-align:center}.autoev td:first-child{text-align:left;font-size:15px}.car{font-size:26px}.registro td{height:52px}.flu td{height:40px}.geo td{height:76px}'+
+'.cdu td,.cdu th{font-size:26px;height:52px;font-family:Andika,Arial}.cdu th{font-weight:800}.cdu .n{font-weight:700}'+
+'.juego{font-size:17px;line-height:1.5;font-family:Andika,Arial}.juego li{margin-bottom:8px}'+
+'.pasos{display:flex;gap:12px}.paso{flex:1;border:2.5px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:16px;padding:10px}.paso b{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;align-items:center;justify-content:center;margin-bottom:6px;font-size:14px;padding:0 6px;width:auto;min-width:30px}'+
+'.dibujo-hueco{border:2.5px dashed #cbd5e1;border-radius:16px;height:240px;display:flex;align-items:flex-end;justify-content:center;padding:6px}'+
+'.lineas{margin-top:6px}.linea{border-bottom:2px solid #cbd5e1}.pauta{height:50px;border-bottom:2.5px solid #94a3b8;position:relative;margin:4px 0}.pauta i{position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed #cbd5e1}'+
+'.medio{height:150px;border-radius:16px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:20px}.tierra{background:linear-gradient(#fff 55%,#d6c3a5 55%)}.aire{background:#dbeafe}.agua{background:linear-gradient(#fff 35%,#93c5fd 35%)}'+
+'.cuenta-box{width:330px;min-height:90px;border:2.5px solid #e2e8f0;border-radius:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:6px}'+
+'.nc{flex:none;display:inline-flex;width:48px;height:48px;border:2.5px solid #64748b;border-radius:50%;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin:0 4px;font-family:Andika,Arial}'+
+'.mano-izq,.mano-der{background:#f1f5f9;border-radius:10px;padding:4px 12px;font-weight:600}'+
+'.coord{margin:0 auto;border-collapse:collapse}.coord td{border:2px solid #94a3b8}.coord th{font-size:22px;padding:6px 10px;color:var(--c)}'+
+'.codigo-fl{gap:12px;font-size:26px;margin:8px 0;justify-content:center}.bola{display:inline-flex;width:34px;height:34px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:18px}'+
+'.pregunta{font-family:Andika,Arial;font-size:18px;margin:6px 0}.sino{display:flex;justify-content:center;gap:16px}.sino span{border:2.5px solid #64748b;border-radius:14px;padding:4px 16px;font-weight:700;font-size:20px}.sino.art span{padding:4px 10px;font-size:18px}'+
+'.sil{gap:16px;margin:10px 0}.sil-pal{font-family:Andika,Arial;font-size:22px;font-weight:700;min-width:150px;letter-spacing:2px}'+
+'.tarjeta{border:2.5px solid var(--c);border-radius:10px;padding:4px 12px;font-family:Andika,Arial;font-size:22px;background:color-mix(in srgb,var(--c) 6%,#fff)}.verbo{border:3px solid #f59e0b;border-radius:14px;padding:6px 18px;font-family:Andika,Arial;font-size:26px;font-weight:700;background:#fffbeb}'+
+'.silaba,.palabra{font-family:Andika,Arial;font-size:30px;font-weight:700}.frase{font-family:Andika,Arial;font-size:26px;text-align:center;margin:2px 0 8px}.frase.junta{letter-spacing:1px;word-break:break-all}'+
+'.pal-flu{font-family:Andika,Arial;font-size:26px}.modelo-ligada{font-family:"Playwrite ES","Playwrite ES Deco",Andika,cursive;font-size:30px;margin:4px 0 6px}'+
+'.texto{font-family:Andika,Arial;font-size:18.5px;line-height:1.55;background:#f8fafc;border-left:5px solid var(--c);border-radius:10px;padding:10px 16px;margin-bottom:10px}'+
+'.preg{font-family:Andika,Arial;font-size:17px;margin:8px 0}.opc{border:2px solid #94a3b8;border-radius:12px;padding:3px 12px}.inf{font-size:12px;background:#ede9fe;color:#6d28d9;border-radius:8px;padding:1px 8px}.bocadillo{border-radius:20px;font-size:20px;padding:6px 16px}'+
+'.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:8px}.plan div{border:2.5px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:14px;padding:8px;min-height:120px;display:flex;flex-direction:column}.plan small{color:#64748b}.plan.vert{grid-template-columns:1fr}.plan.vert div{min-height:70px}'+
+'.familia{text-align:center;margin-top:10px}.raiz{display:inline-block;background:var(--c);color:#fff;border-radius:16px;padding:10px 30px;font-size:34px;font-weight:700}'+
+'.carta{font-family:Andika,Arial;font-size:18px;display:flex;flex-direction:column;gap:12px}.check{font-size:16px;line-height:2}'+
+'.cmp{display:flex;align-items:center;gap:10px;justify-content:center;font-family:Andika,Arial;font-size:20px}'+
+'.opv{border-collapse:collapse;font-family:Andika,Arial;font-size:30px;margin:0 auto}.opv td{width:34px;height:40px;text-align:center}.opv .lleva{height:22px;font-size:16px}.opv .sg{width:24px;color:#64748b}.opv .res td{border-top:3px solid #1e293b;height:48px}'+
+'.tabla-mult{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px;font-family:Andika,Arial;font-size:24px}'+
+'.prob{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}.prob div{border:2px solid #cbd5e1;border-radius:10px;min-height:110px;padding:4px 8px;font-size:14px;color:#64748b}'+
+'.frac{display:inline-flex;flex-direction:column;align-items:center;font-family:Andika,Arial;font-size:24px;font-weight:700;margin-top:4px}.frac span:first-child{border-bottom:3px solid #1e293b;padding:0 8px}'+
+'.picto td{border-bottom:2px solid #e2e8f0;padding:4px}.picto td:first-child{width:70px}'+
+'.lam{border-radius:18px}.yo{padding:10px 20px}'+
+'.portada .marco,.guia .marco,.diploma .marco{border-color:#bfdbfe}.port-in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;background:linear-gradient(#eff6ff,#fff 60%,#fefce8);border-radius:18px;padding:30px 20px}.logo{height:120px}'+
+'.portada h1{font-size:60px;margin:10px 0 0;color:#1d4ed8;line-height:1.05;font-weight:700}.portada h1 span{font-size:40px;color:#f59e0b}.port-area{font-size:24px;font-weight:600;background:#fff;border:2.5px solid #bfdbfe;border-radius:30px;padding:8px 26px}.port-trim{font-size:19px;color:#475569}'+
+'.port-deco{display:flex;align-items:flex-end;justify-content:center;gap:8px;flex-wrap:nowrap}.port-deco svg{max-width:11%}.port-nom{font-size:26px;width:85%;display:flex;gap:10px}.port-nom i{flex:1;border-bottom:3px dotted #64748b}.port-pie{font-size:13px;color:#64748b}'+
+'.guia .marco{padding:24px 28px;font-family:Andika,Arial;font-size:14.5px;line-height:1.45}.gtit{font-family:Fredoka,Arial;color:#1d4ed8;margin:0 0 10px}.gtab td{border-bottom:1px solid #e2e8f0;padding:5px 6px;vertical-align:top;font-size:12.5px}.gtab .pp{white-space:nowrap;color:#64748b}.tag{display:inline-block;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700;font-family:Fredoka,Arial}'+
+'.leyenda{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.leyenda span{display:flex;align-items:center;gap:6px;font-weight:600;color:#1d4ed8}.leyenda svg{color:#2563eb;width:26px;height:26px}'+
+'.dip{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-around;text-align:center;background:#fffbeb;border:4px solid #facc15;border-radius:18px;padding:30px;font-size:22px}.dip h1{font-size:54px;color:#e11d48;margin:0}.estrellas{font-size:64px;color:#facc15;letter-spacing:10px;-webkit-text-stroke:2px #b45309}.firmas{display:flex;gap:40px;width:100%}.firmas span{flex:1;display:flex;gap:8px}'+
+'@media print{body{background:#fff}.barra{display:none}.pag{margin:0;box-shadow:none}}';
+
+var AJUSTE = 'function ajustar(){document.querySelectorAll(".cuerpo").forEach(function(c){var k=c.firstChild;if(!k)return;k.style.zoom=1;k.style.width="100%";var H=c.clientHeight,W=c.clientWidth,h=k.scrollHeight;if(!h)return;var z=Math.min(1.7,H/h);for(var i=0;i<14;i++){k.style.zoom=z;var ok=k.scrollHeight*z<=H+1&&k.scrollWidth<=k.clientWidth+1;if(ok)break;z*=0.94;}if(z<1.03&&z>0.97){k.style.zoom=1;k.style.width="100%";}});}'+
+  'window.addEventListener("load",function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ajustar();setTimeout(ajustar,400);});});window.addEventListener("beforeprint",ajustar);';
+CQ.documento = function(op, cuerpo){ return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>'+H.esc(op.titulo||'Cuadernillo')+'</title>'+
+  '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Playwrite+ES:wght@300&display=swap" rel="stylesheet">'+
+  '<style>'+CQ.CSS+'</style><script>'+AJUSTE+'<\/script></head><body><div class="barra"><b>'+H.esc(op.titulo||'Cuadernillo')+'</b><small>'+(op.info||'')+'</small><span style="flex:1"></span><button onclick="window.print()">🖨️ Imprimir o guardar en PDF</button><button class="sec" onclick="window.close()">Cerrar</button></div>'+cuerpo+'</body></html>'; };
+})();
+(function(){
+'use strict';
+var CQ = window.CQ, H = CQ.H;
+var ORD = ['1.er','2.º','3.er'];
+function g(n){ try{ return eval(n); }catch(e){ return undefined; } } // variables globales de la app (let/const)
+function cfgDe(id, a){ var c={}; try{ c=JSON.parse(localStorage.getItem('cq_'+id)||'{}'); }catch(e){}
+  if(c.nivel==null) c.nivel=CQ.nivelDeCurso(a&&a.curso); if(!c.porInd) c.porInd=2; if(c.pend==null) c.pend=false; if(!c.ver) c.ver=1; return c; }
+function cfgGuarda(id, c){ try{ localStorage.setItem('cq_'+id, JSON.stringify(c)); }catch(e){} }
+function nombreProg(p){ var AR=g('AREAS')||{}; return (p&&p.nombre)||(AR[p&&p.tipo]&&AR[p.tipo].nombre)||'Programa específico'; }
+function aviso(t,tipo){ var f=g('toast'); if(typeof f==='function') f(t,tipo||'info'); else alert(t); }
+
+CQ.renderTab = function(){
+  var el=document.getElementById('tabCuadernillos'); if(!el) return;
+  var id=g('alumnoActual'), al=g('alumnos')||{}, a=al[id]; if(!a){ el.innerHTML=''; return; }
+  var c=cfgDe(id,a), progs=a.programas||{}, ids=Object.keys(progs);
+  ids.sort(function(x,y){ var px=/cognitivo|comunicativo/.test(progs[x].tipo)?0:1, py=/cognitivo|comunicativo/.test(progs[y].tipo)?0:1; return px-py; });
+  var h='<div class="card"><div class="card-header"><h3 class="card-title">📒 Cuadernillos de trabajo</h3></div>'+
+    '<p style="font-size:.82rem;color:var(--text-light);margin-bottom:12px">Cuadernillos imprimibles hechos con los objetivos e indicadores del programa específico de '+H.esc(a.siglas||'')+', por trimestre. Se abren en una ventana nueva para imprimirlos o guardarlos en PDF.</p>'+
+    '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px">'+
+      '<label style="font-size:.78rem;font-weight:600">Nivel de trabajo<br><select class="form-select" style="min-width:190px" onchange="CQ.cambia(\'nivel\',+this.value)">'+CQ.NIVELES.map(function(n,i){return '<option value="'+i+'"'+(i===c.nivel?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label>'+
+      '<label style="font-size:.78rem;font-weight:600">Fichas por indicador<br><select class="form-select" onchange="CQ.cambia(\'porInd\',+this.value)"><option value="1"'+(c.porInd===1?' selected':'')+'>1 (más corto)</option><option value="2"'+(c.porInd===2?' selected':'')+'>2</option></select></label>'+
+      '<label style="font-size:.8rem;display:flex;gap:6px;align-items:center;padding-bottom:8px"><input type="checkbox"'+(c.pend?' checked':'')+' onchange="CQ.cambia(\'pend\',this.checked)"> Quitar los indicadores ya conseguidos (C)</label>'+
+      '<button class="btn btn-sm" style="margin-bottom:4px" onclick="CQ.cambia(\'ver\','+(c.ver+1)+')" title="Cambia los dibujos y el orden de las fichas">🔀 Otra versión</button>'+
+    '</div>';
+  if(!ids.length){ h+='<div class="empty-state" style="padding:20px">Este alumno/a todavía no tiene programas. Añade uno en la pestaña «Programas».</div>'; }
+  ids.forEach(function(pid){ var p=progs[pid], AR=g('AREAS')||{}, inf=AR[p.tipo]||{}, col=inf.color||'#3b82f6';
+    h+='<div style="border:1px solid var(--border);border-left:5px solid '+col+';border-radius:10px;padding:10px 12px;margin-bottom:10px">'+
+      '<div style="font-weight:700;font-size:.9rem;margin-bottom:8px">'+(inf.icon||'📄')+' '+H.esc(nombreProg(p))+'</div><div style="display:flex;flex-wrap:wrap;gap:8px">';
+    [1,2,3].forEach(function(T){ var n=(p.objetivos||[]).filter(function(o){return +(o.trimestre||1)===T;}).length;
+      h+='<button class="btn btn-sm'+(n?' btn-primary':'')+'" '+(n?'':'disabled ')+'onclick="CQ.abrir(\''+pid+'\','+T+')">📒 '+ORD[T-1]+' trimestre'+(n?' · '+n+' obj.':'')+'</button>'; });
+    h+='</div></div>'; });
+  h+='<p style="font-size:.72rem;color:var(--text-light);margin-top:8px">Consejo: al imprimir, elige tamaño A4 y escala 100 % («tamaño real») para que las fichas de medir con regla salgan exactas.</p></div>';
+  el.innerHTML=h;
+};
+CQ.cambia = function(k, v){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]; var c=cfgDe(id,a); c[k]=v; cfgGuarda(id,c); CQ.renderTab(); };
+CQ.abrir = function(pid, T){
+  var id=g('alumnoActual'), a=(g('alumnos')||{})[id]; if(!a) return; var p=(a.programas||{})[pid]; if(!p) return;
+  var c=cfgDe(id,a), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
+  var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
+  var op={alumno:a, programa:p, pid:pid, trimestre:T, nivel:c.nivel, porIndicador:c.porInd, soloPendientes:c.pend, semilla:'v'+c.ver,
+    logo:window.__G_LOGO__||'', curso:curso, nombreArea:nombreProg(p), titulo:'Cuadernillo · '+(a.siglas||'')+' · '+nombreProg(p)+' · '+ORD[T-1]+' trimestre'};
+  var r=CQ.html(op);
+  op.info=r.total+' fichas · '+CQ.NIVELES[c.nivel];
+  w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close();
+};
+})();

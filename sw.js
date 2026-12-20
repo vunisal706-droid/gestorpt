@@ -6,7 +6,7 @@
 //  · HTML: network-first (para no servir lógica vieja).
 //  · Resto: stale-while-revalidate.
 
-const VERSION     = 'v15-b2612191453';
+const VERSION     = 'v16-b2612201900';
 const CACHE_SHELL = 'gestor-pe-shell-' + VERSION;
 const CACHE_LIBS  = 'gestor-pe-libs-'  + VERSION;
 const CACHES_OK   = [CACHE_SHELL, CACHE_LIBS];
@@ -14,6 +14,7 @@ const CACHES_OK   = [CACHE_SHELL, CACHE_LIBS];
 const APP_SHELL = [
   './',
   './index.html',
+  './cuadernillos.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

@@ -973,6 +973,7 @@
                 <button class="tab" onclick="cambiarTab('evaluacion')">📊 Evaluación</button>
                 <button class="tab" onclick="cambiarTab('asistencia')">📈 Resumen</button>
                 <button class="tab" onclick="cambiarTab('geu')">📚 GEU</button>
+                <button class="tab" onclick="cambiarTab('cuadernillos')">📒 Cuadernillos</button>
                 <button class="tab" onclick="cambiarTab('seneca')">🏛️ Séneca</button>
             </div>
             <div id="tabProgramas" class="tab-content active"></div>
@@ -981,6 +982,7 @@
             <div id="tabEvaluacion" class="tab-content"></div>
             <div id="tabAsistencia" class="tab-content"></div>
             <div id="tabGeu" class="tab-content"></div>
+            <div id="tabCuadernillos" class="tab-content"></div>
             <div id="tabSeneca" class="tab-content"></div>
         </div>
     </div>
@@ -3538,7 +3540,7 @@
 
         function abrirAlumno(id){alumnoActual=id;mesActual=getMesEscolarActual();evalTrim=1;document.getElementById('screenInicio').classList.remove('active');document.getElementById('screenAlumno').classList.add('active');const a=alumnos[id],diasStr=(a.diasSesion||[0,2,4]).map(d=>DIAS_C[d]).join('-');document.getElementById('alumnoHeader').innerHTML='<div class="alumno-header-siglas">'+a.siglas+'</div><div><h2 style="font-size:.95rem">'+a.curso+'</h2><p style="color:var(--text-light);font-size:.75rem">'+diasStr+'</p></div><div style="margin-left:auto" class="btn-group no-print"><button class="btn btn-secondary btn-sm" onclick="volverInicio()">← Volver</button><button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️</button><button class="btn btn-danger btn-sm" onclick="eliminarAlumno(\''+id+'\')">🗑️</button><button class=\"btn btn-secondary btn-sm\" onclick=\"abrirEditarAlumno(\''+id+'\')\">✏️ Editar</button></div>';document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));document.querySelectorAll('.tab-content').forEach((c,i)=>c.classList.toggle('active',i===0));renderProgs();renderProg();renderEval();renderAsis();}
         function volverInicio(){alumnoActual=null;document.getElementById('screenAlumno').classList.remove('active');document.getElementById('screenInicio').classList.add('active');}
-        function cambiarTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active');if(t==='asistencia')setTimeout(renderAsisCharts,100);if(t==='evaluacion')setTimeout(renderEvalCharts,100);if(t==='seneca')renderSeneca();if(t==='geu')renderGEUTab();if(t==='inicial')renderInicial();}
+        function cambiarTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.add('active');if(t==='asistencia')setTimeout(renderAsisCharts,100);if(t==='evaluacion')setTimeout(renderEvalCharts,100);if(t==='seneca')renderSeneca();if(t==='geu')renderGEUTab();if(t==='cuadernillos'&&window.CQ&&CQ.renderTab)CQ.renderTab();if(t==='inicial')renderInicial();}
         var _diasEdit=[];
 
         function abrirEditarAlumno(id){
@@ -11973,7 +11975,7 @@ async function cambiarCentro(){
 <script>
 // ===== Novedades (salen una sola vez en cada dispositivo) =====
 (function(){
-  var ID='2026-12-19-descriptores', K='novedades-gestorpt', ITEMS=["🎯 <b>Competencias clave en los prompts de IA</b>: los códigos salen en su formato oficial (CPSAA1, CCL2…) y el prompt añade el texto oficial de cada descriptor operativo, según el ciclo del alumno/a."];
+  var ID='2026-12-20-cuadernillos', K='novedades-gestorpt', ITEMS=["📒 <b>Cuadernillos de trabajo</b>: nueva pestaña en cada alumno/a para imprimir un cuadernillo por trimestre hecho con los objetivos e indicadores de su programa (cognitivo, comunicativo…), adaptado a su nivel."];
   function ver(){ if(window._demo) return; try{ if(localStorage.getItem(K)===ID) return; }catch(e){ return; }
     var d=document.createElement('div');
     d.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:18px;font-family:inherit';
@@ -12425,5 +12427,6 @@ body::before{inset:0!important;background-size:140% 140%!important;animation:gDr
 
 </script>
 <!-- /DEMO -->
+<script src="cuadernillos.js?v=20261220"></script>
 </body>
 </html>
