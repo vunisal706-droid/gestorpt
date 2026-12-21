@@ -1252,13 +1252,13 @@ CQ.renderTab = function(){
       '<label style="font-size:.78rem;font-weight:600">Nivel<br><select class="form-select" style="min-width:260px" onchange="CQ.cambia(\'mz\',+this.value)">'+MZ.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===mzn?' selected':'')+'>'+n.n+' · '+n.nom+' ('+n.curso+')</option>';}).join('')+'</select></label>'+
       '<label style="font-size:.78rem;font-weight:600">Fichas<br><select class="form-select" onchange="CQ.cambia(\'mzt\',+this.value)">'+[30,40,50].map(function(v){return '<option value="'+v+'"'+(v===(c.mzt||30)?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
       '<button class="btn btn-sm btn-primary" onclick="CQ.abrirMates()">🔢 Abrir matemáticas '+mzn+'</button></div></div>'; }
-  if(CQ.OA){ var OA=CQ.OA, oan=c.oa||([1,1,1,1,2,3,4,5,6][c.nivel]||1);
+  if(CQ.OA){ var OA=CQ.OA, oan=c.oa||([10,11,12,1,2,3,4,5,6][c.nivel]||1), oaN=OA.NIVELES.filter(function(x){return x.n===oan;})[0]||OA.NIVELES[0];
     h+='<div style="border:1px solid var(--border);border-left:5px solid #16a34a;border-radius:10px;padding:10px 12px;margin:14px 0 10px"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">🧮 Matemáticas OAOA</div>'+
-      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Fichas al estilo OAOA: vestidos del número, sumas en árbol, parte-parte-todo, panel del 100, acertijos, cálculo mental en 1 minuto, retos en pareja y en equipo… Por curso, de 1.º a 6.º.</div>'+
+      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Fichas al estilo OAOA: vestidos del número, sumas en árbol, parte-parte-todo, panel del 100, acertijos, cálculo mental en 1 minuto, retos en pareja y en equipo… Por curso, de Infantil 3 años a 6.º.</div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'+
       '<label style="font-size:.78rem;font-weight:600">Curso<br><select class="form-select" style="min-width:180px" onchange="CQ.cambia(\'oa\',+this.value)">'+OA.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===oan?' selected':'')+'>'+n.nom+'</option>';}).join('')+'</select></label>'+
       '<label style="font-size:.78rem;font-weight:600">Fichas<br><select class="form-select" onchange="CQ.cambia(\'oat\',+this.value)">'+[30,40,50].map(function(v){return '<option value="'+v+'"'+(v===(c.oat||30)?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
-      '<button class="btn btn-sm btn-primary" onclick="CQ.abrirOAOA()">🧮 Abrir OAOA '+OA.NIVELES[oan-1].nom+'</button></div></div>'; }
+      '<button class="btn btn-sm btn-primary" onclick="CQ.abrirOAOA()">🧮 Abrir OAOA '+oaN.nom+'</button></div></div>'; }
   h+='<p style="font-size:.72rem;color:var(--text-light);margin-top:8px">Consejo: al imprimir, elige tamaño A4 y escala 100 % («tamaño real») para que las fichas de medir con regla salgan exactas.</p></div>';
   el.innerHTML=h;
 };
@@ -1267,7 +1267,7 @@ CQ.abrirLecturas = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id
   var op={nivel:lzn, grupos:(c.lzg!=null&&c.lzg>=0)?[c.lzg]:null, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
   var r=CQ.LZ.html(op); op.titulo='Lecturas comprensivas '+lzn+' · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
   w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close(); };
-CQ.abrirOAOA = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), n=c.oa||([1,1,1,1,2,3,4,5,6][c.nivel]||1), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
+CQ.abrirOAOA = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), n=c.oa||([10,11,12,1,2,3,4,5,6][c.nivel]||1), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
   var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
   var op={nivel:n, total:c.oat||30, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
   var r=CQ.OA.html(op); op.titulo='Matemáticas OAOA · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
@@ -2202,10 +2202,10 @@ OA.NIVELES = [
  {n:5,nom:'5.º de Primaria',curso:'5.º de Primaria',tipos:base.map(function(f){return J(f,5);}).concat([J(multDesc,5),J(repartoTabla,5),J(fracCant,5),J(porcentajes,5),function(r){return F.decimales(r);},function(r){return F.romanos(r);},AX('perimetroArea',8),AX('medidas',8),function(r){return F.grafico(r,6);}])},
  {n:6,nom:'6.º de Primaria',curso:'6.º de Primaria',tipos:base.map(function(f){return J(f,6);}).concat([J(multDesc,6),J(repartoTabla,6),J(fracCant,6),J(porcentajes,6),J(equivalencias,6),J(potencias,6),function(r){return F.decimales(r);},AX('perimetroArea',8),AX('medidas',8),AX('logica',8),function(r){return F.grafico(r,6);}])}
 ];
-OA.html = function(op){ var niv=OA.NIVELES[op.nivel-1]||OA.NIVELES[0], r=CQ.rng((op.semilla||'')+'|oa|'+niv.n), pags=CQ.MZ.fichas(niv,r,op.total||30), logo=op.logo||'', html='';
+OA.html = function(op){ var niv=OA.NIVELES.filter(function(x){return x.n===op.nivel;})[0]||OA.NIVELES[0], r=CQ.rng((op.semilla||'')+'|oa|'+niv.n), pags=CQ.MZ.fichas(niv,r,op.total||30), logo=op.logo||'', html='';
   var sec='OAOA · '+niv.nom;
   html+='<section class="pag portada"><div class="marco"><div class="port-in">'+(logo?'<img class="logo" src="'+logo+'" alt="CEIP Capitulaciones">':'')+
-    '<h1>Matemáticas<br><span>OAOA</span></h1><div class="port-area">'+H.esc(niv.nom)+'</div><div class="port-trim">Descompongo · calculo · razono · manipulo</div>'+
+    '<h1>Matemáticas<br><span>OAOA</span></h1><div class="port-area">'+H.esc(niv.nom)+'</div><div class="port-trim">'+(niv.infantil?'Toco · hablo · dibujo · cuento':'Descompongo · calculo · razono · manipulo')+'</div>'+
     '<div class="oa-leyenda">'+Object.keys(PIC).map(function(k){return '<span>'+PIC[k][0]+' '+PIC[k][1]+'</span>';}).join('')+'</div>'+
     '<div class="port-deco">'+['manzana','estrella','reloj','moneda','pelota','lapiz'].map(function(d){return dib(d,{size:60});}).join('')+'</div>'+
     '<div class="port-nom">Me llamo: <i></i></div><div class="port-pie">Aula de Pedagogía Terapéutica · CEIP Capitulaciones'+(op.curso?' · Curso '+H.esc(op.curso):'')+'</div></div></div></section>';
@@ -2232,4 +2232,72 @@ CQ.CSS += '.oa-pics{display:inline-flex;gap:4px;margin-left:8px;font-size:20px;v
 '.oa-rep td,.oa-rep th{height:38px}.oa-est{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-family:Andika,Arial}.oa-est div{display:flex;flex-direction:column;border:2px solid #2b2d42}.oa-est b{text-align:center;font-size:22px;padding:2px;border-bottom:2px solid #2b2d42}.oa-est span{text-align:center;font-size:18px;padding:2px;border-bottom:1px solid #cbd5e1}.oa-tab{grid-template-columns:repeat(4,1fr)}.oa-tab span{font-size:16px}'+
 '.oa-fichas{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto;max-width:520px}.oa-fichas i{width:22px;height:22px;border-radius:50%;background:#ef4444}.oa-bocad{border:2px solid #94a3b8;border-radius:14px;padding:4px 8px;font-size:14px;max-width:170px;margin-top:4px}'+
 '.oa-leyenda{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:80%;font-size:16px}.oa-leyenda span{background:#fff;border:2px solid #bfdbfe;border-radius:999px;padding:2px 10px}';
+})();
+/* ===== OAOA Infantil (3, 4 y 5 años): manipular, verbalizar, dibujar y, al final, el número ===== */
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A, F = CQ.MZ.F, OA = CQ.OA;
+var bx = function(w,h){ return '<span class="cuadro" style="width:'+(w||48)+'px;height:'+(h||40)+'px;vertical-align:middle"></span>'; };
+var PIC = {ver:['👀','Observa'],mano:['✋','Manipula'],pareja:['👫','En pareja'],equipo:['👥','En equipo'],dialogo:['💬','Dialogamos']};
+function T(t,ks){ return t+' <span class="oa-pics">'+ks.map(function(k){ return '<span title="'+PIC[k][1]+'">'+PIC[k][0]+'</span>'; }).join('')+'</span>'; }
+var COSAS=['manzana','pelota','estrella','flor','pez','globo','coche','fresa','mariposa','pollito','helado','pera'];
+var RC=['#ffffff','#ef4444','#a3e635','#ec4899','#facc15','#15803d','#1e293b','#92400e','#2563eb','#f97316'];
+function mx(L){ return [3,5,10][L]; }
+function dibs(id,n,sz){ var h=''; for(var i=0;i<n;i++) h+=dib(id,{size:sz}); return '<span class="mz-ds">'+h+'</span>'; }
+/* Plato lleno y plato vacío: dibuja tantos como */
+function tantos(r,L){ var it=[]; for(var i=0;i<(L===0?2:3);i++){ var c=r.pick(COSAS), n=1+r.int(mx(L));
+    it.push('<div class="fila" style="gap:24px;justify-content:center;margin:10px 0"><div class="oai-plato">'+dibs(c,n,n>5?30:40)+'</div><b style="font-size:30px">→</b><div class="oai-plato vacio"></div></div>'); }
+  return {tit:T('Dibuja tantos como',['mano','ver']), acc:'dibuja', body:it.join(''), nota:'Primero con objetos de verdad: ponemos en un plato tantos como hay en el otro, emparejando uno a uno. Después lo dibuja. No hace falta saber el número.'}; }
+/* Collar de bolas */
+function collar(r,L){ var h=''; for(var i=0;i<(L===0?3:4);i++){ var n=1+r.int(mx(L)), tot=L===2?10:mx(L)+1; var s='<svg viewBox="0 0 '+(tot*46+30)+' 60" width="'+Math.min(620,tot*46+30)+'" height="60"><line x1="10" y1="30" x2="'+(tot*46+20)+'" y2="30" stroke="#92400e" stroke-width="3"/>';
+    for(var k=0;k<tot;k++) s+='<circle cx="'+(32+k*46)+'" cy="30" r="19" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/>'; s+='</svg>';
+    h+='<div class="fila" style="gap:14px;margin:14px 0">'+(L===0?'<span class="mz-ds">'+Array.from({length:n},function(){return '<i class="oai-pto"></i>';}).join('')+'</span>':'<span class="mz-num">'+n+'</span>')+s+'</div>'; }
+  return {tit:T('El collar: colorea tantas bolas como '+(L===0?'puntos':'dice el número'),['mano']), acc:'colorea', body:h, nota:'Antes, ensartad bolas o macarrones en un cordón contando en voz alta. Colorea de izquierda a derecha, sin saltarse ninguna.'}; }
+/* Subitizar: cartas de puntos */
+var DADO=[[],[[50,50]],[[28,28],[72,72]],[[25,25],[50,50],[75,75]],[[28,28],[72,28],[28,72],[72,72]],[[25,25],[75,25],[50,50],[25,75],[75,75]],[[28,22],[72,22],[28,50],[72,50],[28,78],[72,78]]];
+function carta(n){ var s='<svg viewBox="0 0 100 100" width="86" height="86"><rect x="3" y="3" width="94" height="94" rx="14" fill="#fff" stroke="#2b2d42" stroke-width="3"/>';
+  var pts=n<=6?DADO[n]:DADO[5].concat(DADO[n-5].map(function(p){return [p[0],p[1]];})); if(n>6){ pts=[]; for(var i=0;i<n;i++) pts.push([20+(i%4)*20,25+Math.floor(i/4)*25]); }
+  pts.forEach(function(p){ s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="#ef4444"/>'; }); return s+'</svg>'; }
+function subitiza(r,L){ var it=[]; for(var i=0;i<6;i++){ var n=1+r.int(Math.min(6,mx(L))), ops=r.shuf([n,Math.max(1,n-1)===n?n+1:n-1,n+1>6?n-2:n+1]).filter(function(v,j,a){return v>0&&a.indexOf(v)===j;});
+    it.push(H.cel(carta(n)+'<div class="fila" style="gap:8px;justify-content:center;margin-top:6px">'+(L===0?'':ops.map(function(o){return '<span class="oai-n">'+o+'</span>';}).join(''))+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:6px')); }
+  return {tit:T(L===0?'¿Cuántos puntos? Dilo sin contar':'Mira rápido y rodea el número',['ver']), acc:'rodea', body:H.grid(it,3,14), nota:'Enseñad la carta solo un momento y que diga cuántos hay sin contar uno a uno (subitizar). Jugad también con dados y dominós.'}; }
+/* Escalera de regletas */
+function escalera(r,L){ var n=L===0?5:L===1?7:10, h='<div class="oai-esc">'; for(var i=1;i<=n;i++){ h+='<div><span class="oai-num">'+(L===0?'':i)+'</span>'+Array.from({length:i},function(){return '<i></i>';}).join('')+'</div>'; } h+='</div>';
+  return {tit:T('La escalera de regletas',['mano','ver']), acc:'colorea', body:'<div class="texto">Colorea cada escalón de un color, como las regletas'+(L===0?'.':', y fíjate: cada escalón tiene uno más que el anterior.')+'</div>'+h+'<div class="fila" style="gap:6px;justify-content:center;margin-top:10px">'+RC.slice(1,n+1).map(function(c){return '<span style="width:24px;height:24px;border-radius:6px;border:1.5px solid #2b2d42;background:'+c+'"></span>';}).join('')+'</div>',
+    nota:'Construid la escalera con regletas de verdad antes de colorear. Preguntad: ¿cuál es la más larga? ¿Y la más corta? ¿Cuál va después de la roja?'}; }
+/* El garaje */
+function garaje(r,L){ var it=[]; for(var i=0;i<2;i++){ var p=L===2?r.pick([5,6,8,10]):r.pick([3,4,5]), o=1+r.int(p-1), s='<div class="oai-gar" style="grid-template-columns:repeat('+Math.min(p,5)+',74px)">';
+    for(var k=0;k<p;k++) s+='<span>'+(k<o?dib('coche',{size:46}):'')+'</span>'; it.push(s+'</div><div class="mz-mod" style="font-size:20px">Hay '+bx(46,38)+' coches. Caben '+bx(46,38)+' más.</div>'); }
+  return {tit:T('El juego del garaje',['mano','dialogo']), acc:'cuenta', body:it.join('<div style="height:20px"></div>'), nota:'Jugad con coches de juguete y una caja con plazas. ¿Cuántos coches hay aparcados? ¿Cuántos más caben? Así descubre las parejas que hacen '+(L===2?'5 y 10':'el total')+'.'}; }
+/* La máquina */
+function maquina(r,L){ var it=[]; for(var i=0;i<3;i++){ var c=r.pick(COSAS), n=1+r.int(mx(L)-1), op=L===2&&r()<0.4?'−1':'+1'; if(op==='−1') n=Math.max(2,n);
+    it.push('<div class="fila" style="gap:12px;justify-content:center;margin:10px 0"><div class="oai-plato peq">'+dibs(c,n,30)+'</div><div class="oai-maq"><b>'+op+'</b><small>máquina</small></div><div class="oai-plato peq vacio"></div>'+(L===2?'<span class="oai-n">'+bx(46,38)+'</span>':'')+'</div>'); }
+  return {tit:T('La máquina que transforma',['mano','dialogo']), acc:'dibuja', body:it.join(''), nota:'Haced una «máquina» con una caja: entran objetos y salen con uno más (o uno menos). Que diga qué ha pasado y dibuje lo que sale.'}; }
+/* Inicial, cambio y final */
+function viñetas(r,L){ var it=[]; for(var i=0;i<2;i++){ var c=r.pick(COSAS), a=1+r.int(mx(L)-1), b=1, quita=L===2&&r()<0.5;
+    it.push(H.caja('<div class="oai-vin"><div><small>Al principio</small>'+dibs(c,a,34)+'</div><div><small>Pasa algo</small>'+(quita?'<span style="font-size:26px">se va 1</span> '+dib(c,{size:34}):'<span style="font-size:26px">llega 1</span> '+dib(c,{size:34}))+'</div><div><small>Al final</small></div></div>'+(L===2?'<div class="mz-mod" style="font-size:20px">'+a+' '+(quita?'−':'+')+' 1 = '+bx(46,38)+'</div>':''),'margin-bottom:14px')); }
+  return {tit:T('Cuento de 3 viñetas: ¿qué pasa al final?',['dialogo','mano']), acc:'dibuja', body:it.join(''), nota:'Contad la historia con objetos: «había…, llega uno…, ¿cuántos hay ahora?». Que dibuje el final y lo explique con sus palabras.'}; }
+/* Grafía del número */
+function numero(r,L){ var n=L===0?1+r.int(3):L===1?1+r.int(6):1+r.int(9), c=r.pick(COSAS);
+  return {tit:T('El número '+n,['ver','mano']), acc:'repasa', body:'<div class="fila" style="gap:20px;justify-content:center">'+H.trazo(String(n),180)+'<div class="mz-ds" style="max-width:280px">'+dibs(c,n,44)+'</div></div><div class="sub" style="margin-top:10px">Repasa y escribe</div><div class="fila" style="gap:12px;justify-content:center">'+Array.from({length:L===0?3:5},function(){return H.trazo(String(n),90,'Andika,Arial');}).join('')+'</div><div class="sub" style="margin-top:10px">Colorea '+n+'</div><div class="mz-ds">'+dibs(r.pick(COSAS),mx(L)+(L===0?2:0),40)+'</div>',
+    nota:'Antes de escribir: hacer el número con el dedo en el aire, en arena o con plastilina. Después repasar empezando por el punto de arriba.'}; }
+/* Círculos de clasificación */
+function circulos(r,L){ var g=r.pick([['animales',['pez','pollito','mariposa','gato','perro','rana']],['frutas',['manzana','fresa','pera','platano','uvas','naranja']]]), otros=r.take(['coche','pelota','globo','lapiz','zapato','gorro'],4), it=r.shuf(r.take(g[1].filter(function(x){return CQ.I[x];}),4).concat(otros));
+  return {tit:T('El círculo de cuerda: ¿dentro o fuera?',['equipo','mano']), acc:'une', body:'<div class="fila" style="gap:10px;justify-content:center;flex-wrap:wrap">'+it.map(function(d){return dib(d,{size:66});}).join('')+'</div><div class="oai-cuerda"><span>'+g[0]+'</span></div>',
+    nota:'En el suelo, haced un círculo con una cuerda. Dentro van los '+g[0]+' y fuera lo demás. En la ficha, que una con flechas cada dibujo al círculo o fuera de él.'}; }
+var J=function(fn,L){ return function(r){ return fn(r,L); }; }, AX=function(n,L){ return function(r){ return A[n]({L:L,r:r,ind:'',obj:'',area:'cognitivo'}); }; };
+var basei=[tantos,collar,subitiza,escalera,garaje,maquina,viñetas,numero,circulos];
+var ex=['parejas','grandePequeno','muchosPocos','clasificar','ordenaTamano','cuentaRodea','series','formasRodea','posiciones','simetria','intruso','coloresClave'];
+[0,1,2].forEach(function(L){ var t=basei.map(function(f){return J(f,L);}).concat(ex.map(function(n){return AX(n,L);}));
+  if(L>=1) t=t.concat([function(r){return F.cuenta(r,L===1?5:10);},function(r){return F.colorea(r,L===1?5:8);}]);
+  if(L===2) t=t.concat([function(r){return F.sumaDib(r,5);},function(r){return F.falta(r,5);},function(r){return F.recta(r,10,1);}]);
+  OA.NIVELES.unshift({n:10+L,nom:'Infantil '+(3+L)+' años',curso:'Infantil '+(3+L)+' años',infantil:true,tipos:t}); });
+OA.NIVELES.sort(function(a,b){ var ka=a.n>=10?a.n-20:a.n, kb=b.n>=10?b.n-20:b.n; return ka-kb; });
+CQ.CSS += '.oai-plato{width:230px;min-height:150px;border-radius:50%;border:4px solid #94a3b8;background:#f8fafc;box-shadow:inset 0 0 0 12px #fff;display:flex;align-items:center;justify-content:center;padding:26px}.oai-plato.peq{width:170px;min-height:120px;padding:20px}.oai-pto{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ef4444;margin:2px}'+
+'.oai-n{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:2.5px solid #64748b;border-radius:50%;font-family:Andika,Arial;font-size:22px;font-weight:700}'+
+'.oai-esc{display:flex;align-items:flex-end;justify-content:center;gap:6px}.oai-esc div{display:flex;flex-direction:column-reverse;align-items:center}.oai-esc i{display:block;width:34px;height:26px;border:2px solid #2b2d42;margin-top:-2px;background:#fff}.oai-num{font-family:Andika,Arial;font-weight:700;font-size:20px;margin-top:4px}'+
+'.oai-gar{display:grid;justify-content:center;border:4px solid #475569;border-top:0;width:max-content;margin:0 auto}.oai-gar span{height:78px;border-right:3px dashed #94a3b8;border-bottom:3px dashed #94a3b8;display:flex;align-items:center;justify-content:center}'+
+'.oai-maq{width:96px;height:96px;border-radius:16px;background:#fde68a;border:3px solid #92400e;display:flex;flex-direction:column;align-items:center;justify-content:center}.oai-maq b{font-size:34px}.oai-maq small{font-size:12px}'+
+'.oai-vin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.oai-vin>div{border:2.5px solid #64748b;border-radius:12px;min-height:150px;padding:6px;text-align:center}.oai-vin small{display:block;font-weight:700;color:#475569;margin-bottom:4px}'+
+'.oai-cuerda{width:420px;height:230px;margin:18px auto 0;border:6px dashed #b45309;border-radius:50%;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;font-weight:700;font-size:20px;color:#b45309}';
 })();
