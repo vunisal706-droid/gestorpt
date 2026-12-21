@@ -575,7 +575,7 @@ CQ.nivelLector = function(w){ var t0=String(w).toLowerCase(), t=t0.normalize('NF
   if(/[frcbvÑ]/.test(t)) return 2; return 1; };
 /* Palabras con dibujo que puede leer: L<3 todas (las lee el adulto) · 1.º según trimestre */
 H.leibles = function(x){ return CQ.P.filter(function(p){ return x.L!==3 || CQ.nivelLector(p.w)<=x.T; }).map(function(p){return p.id;}); };
-H.trazo = function(t, h, fam){ var w=Math.round(h*0.8*Math.max(1,t.length*0.75)); return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><text x="'+(w/2)+'" y="'+(h*0.8)+'" text-anchor="middle" font-family="'+(fam||'Andika,Fredoka,Arial')+'" font-size="'+(h*(fam?0.62:0.92))+'" '+(fam?'fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"':'fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6"')+'>'+t+'</text></svg>'; };
+H.trazo = function(t, h, fam){ var w=Math.round(h*0.8*Math.max(1,t.length*0.75)), hv=Math.round(h*(fam?1.3:1.2)); return '<svg viewBox="0 0 '+w+' '+hv+'" width="'+w+'" height="'+hv+'" overflow="visible"><text x="'+(w/2)+'" y="'+(h*0.8)+'" text-anchor="middle" font-family="'+(fam||'Andika,Fredoka,Arial')+'" font-size="'+(h*(fam?0.62:0.92))+'" '+(fam?'fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3"':'fill="#f8fafc" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6"')+'>'+t+'</text></svg>'; };
 H.frases = function(x){ if(x.L===3&&x.T===1) return FRASES_T1; if(x.L===3) return FRASES.concat(FRASES_T1).filter(function(f){return f.split(' ').every(function(w){return CQ.nivelLector(w)<=x.T;});}).concat(FRASES_T1); return FRASES; };
 H.pauta1 = function(txt){ return '<div class="modelo-ligada">'+H.esc(txt)+'</div>'; };
 
