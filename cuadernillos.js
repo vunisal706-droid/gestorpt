@@ -770,7 +770,7 @@ A.describeEscrito = function(x){ var r=x.r, d=r.pick(['gato','perro','oso','cone
   return {tit:'Describo a '+H.art(d)+' '+H.palabra(d), acc:'escribe', body:'<div class="fila" style="gap:20px;align-items:flex-start">'+dib(d,{size:170})+'<div class="plan vert" style="flex:1"><div><b>¿Cómo es por fuera?</b><small>tamaño, color, cuerpo</small></div><div><b>¿Cómo es por dentro?</b><small>carácter</small></div><div><b>¿Qué hace?</b><small>costumbres</small></div></div></div>'+H.pauta(7),
     nota:'Usad adjetivos variados. Una descripción va ordenada: de arriba abajo, o de lo general a lo particular.'};
 };
-A.opinion = function(x){ var r=x.r, t=r.pick(['¿Es mejor el verano o el invierno?','¿Deberíamos tener más recreo?','¿Qué es mejor, leer un libro o ver una película?','¿Es buena idea tener una mascota en casa?']);
+A.opinion = function(x){ var r=x.r, t=r.pick(['¿Es mejor el verano o el invierno?','¿Deberíamos tener más recreo?','¿Qué es mejor, leer un libro o ver una película?','¿Es buena idea tener una mascota en casa?','¿Deberían los niños tener móvil antes de los 12 años?','¿Es mejor estudiar solo o en grupo?','¿Debería haber uniforme en el colegio?','¿Es mejor vivir en un pueblo o en una ciudad?','¿Deberían durar menos las vacaciones de verano?','¿Es bueno hacer deberes todos los días?']);
   return {tit:'Doy mi opinión: '+t, acc:'escribe', body:H.caja('<div class="sub">Yo pienso que…</div>'+H.pauta(2))+H.caja('<div class="sub">porque… (razón 1)</div>'+H.pauta(2),'margin-top:10px')+H.caja('<div class="sub">Además… (razón 2)</div>'+H.pauta(2),'margin-top:10px')+H.caja('<div class="sub">Otras personas pueden pensar que… pero yo…</div>'+H.pauta(2),'margin-top:10px'),
     nota:'Una opinión siempre va con razones. Debatid antes en voz alta, escuchando la opinión contraria.'};
 };
@@ -889,14 +889,14 @@ CQ.JUEGOS = {
 var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A;
 
 /* Nivel mínimo de cada ficha (0=3 años … 5=3.º) */
-var MIN = {memoriaTrabajo:3,simetria:3,coordenadas:3,flechas:4,reloj:3,diasSemana:3,revisa:3,ortografia:3,sinonimos:4,familia:5,ideaPrincipal:4,redaccion:4,describeEscrito:4,opinion:5,funcional:5,registroLector:3,
+var MIN = CQ.MIN = {memoriaTrabajo:3,simetria:3,coordenadas:3,flechas:4,reloj:3,diasSemana:3,revisa:3,ortografia:3,sinonimos:4,familia:5,ideaPrincipal:4,redaccion:4,describeEscrito:4,opinion:5,funcional:5,registroLector:3,
   leeUneSilaba:2,leeUnePalabra:3,leeFrase:3,dictado:3,copia:3,separaPalabras:3,completaLetra:3,mayuscula:3,ordenaFrase:3,analogias:3,seriesNum:3,adivinanzas:1,codigo:2,memoriaPosiciones:2,
   numCDU:3,comparar:3,sumas:3,restas:3,tablas:4,problemas:3,monedas:4,medir:4,fracciones:5,pictograma:3,geometria:4,dobles:4,escrituraDibujo:0,izqDer:3,cambiaRegla:1,diferencias:1};
-var MAX = {coloresClave:3,posiciones:3,grandePequeno:3,muchosPocos:2,cuentaRodea:3,escrituraDibujo:2,siNo:2,diaNoche:3,cuerpo:3,transporteMedio:4,letraRepasa:3,articulos:4,frasePicto:4,lamina:5,coloreaForma:3,silabas:4,rimas:4,sonidoInicial:4};
+var MAX = CQ.MAX = {coloresClave:3,posiciones:3,grandePequeno:3,muchosPocos:2,cuentaRodea:3,escrituraDibujo:2,siNo:2,diaNoche:3,cuerpo:3,transporteMedio:4,letraRepasa:3,articulos:4,frasePicto:4,lamina:5,coloreaForma:3,silabas:4,rimas:4,sonidoInicial:4};
 
 /* Reglas: palabras clave del indicador/objetivo → fichas posibles (de más a menos específica) */
 var R = [
- [/pictograma|grafico|datos en tabla/, ['pictograma']],
+ [/pictograma|\bgrafico|datos en tabla/, ['pictograma']],
  [/valor posicional|numeracion|lee y escribe numeros|c-d-u|ordena numeros|mayor a menor|compara usando/, ['numCDU','comparar','seriesNum','problemas']],
  [/resta|prestar/, ['restas']],
  [/suma|llevada|sumandos|combinaciones basicas/, ['sumas']],
@@ -1045,9 +1045,9 @@ var ACC = {
 var accIco = function(a){ return '<svg viewBox="0 0 40 40" width="30" height="30">'+(ACC[a]||ACC.mira)+'</svg>'; };
 var ACC_TXT = {rodea:'Rodea',tacha:'Tacha',colorea:'Colorea',une:'Une',mira:'Mira',escucha:'Escucha',repasa:'Repasa',cuenta:'Cuenta',habla:'Habla',escribe:'Escribe',lee:'Lee',piensa:'Piensa',ordena:'Ordena',dibuja:'Dibuja',juega:'Juega'};
 var PAL = ['#3b82f6','#8b5cf6','#f59e0b','#10b981','#ec4899','#06b6d4','#f97316','#6366f1','#84cc16','#ef4444','#0ea5e9','#a855f7','#14b8a6','#eab308','#64748b'];
-var NIVELES = ['Infantil 3 años','Infantil 4 años','Infantil 5 años','1.º de Primaria','2.º de Primaria','3.º de Primaria'];
+var NIVELES = ['Infantil 3 años','Infantil 4 años','Infantil 5 años','1.º de Primaria','2.º de Primaria','3.º de Primaria','4.º de Primaria','5.º de Primaria','6.º de Primaria'];
 CQ.NIVELES = NIVELES;
-CQ.nivelDeCurso = function(c){ c=CQ.sinTilde(c||''); if(/3 anos/.test(c))return 0; if(/4 anos/.test(c))return 1; if(/5 anos|infantil/.test(c))return 2; var m=c.match(/(\d)/); if(m){var n=+m[1]; return Math.min(5,Math.max(3,n+2));} return 2; };
+CQ.nivelDeCurso = function(c){ c=CQ.sinTilde(c||''); if(/3 anos/.test(c))return 0; if(/4 anos/.test(c))return 1; if(/5 anos|infantil/.test(c))return 2; var m=c.match(/(\d)/); if(m){var n=+m[1]; return Math.min(8,Math.max(3,n+2));} return 2; };
 
 /* Nombre corto de un objetivo para la cabecera */
 CQ.corto = function(t){ t=String(t||'').replace(/^(mejorar|desarrollar|ampliar|consolidar|dominar|iniciar|comprender|manejar|reconocer|interpretar|generalizar|fomentar|preparar|producir|resolver|usar|trabajar|potenciar|estimular|favorecer|adquirir|afianzar|reforzar)\s+(la |el |los |las |de |del )?/i,''); t=t.charAt(0).toUpperCase()+t.slice(1); return t.length>34?t.slice(0,32).replace(/\s+\S*$/,'')+'…':t; };
@@ -1076,10 +1076,11 @@ CQ.construir = function(op){
       var cand=CQ.clasifica(ind, ob.o.descripcion, area).filter(function(c){ var id=c.split(':')[0]; if(id==='juego') return true; if(!A[id]) return false; return L>=(MIN[id]||0) && L<=(MAX[id]==null?9:MAX[id]); });
       if(!cand.length) cand=CQ.clasifica('', ob.o.descripcion, area).filter(function(c){var id=c.split(':')[0];return id==='juego'||(A[id]&&L>=(MIN[id]||0)&&L<=(MAX[id]==null?9:MAX[id]));});
       if(!cand.length) cand=/comunic|lengua|al_/.test(area)?['lamina','describe']:['rodeaModelo','intruso'];
+      if(L>=6) cand.sort(function(x,y){ return ((MIN[y.split(':')[0]]||0)>=6?1:0)-((MIN[x.split(':')[0]]||0)>=6?1:0); });
       var n=Math.min(porInd, cand.filter(function(c){return c.indexOf('juego')!==0;}).length||1), elegidas=[];
       var orden=cand.map(function(c,i){return {c:c,p:i+2.6*(usos[c]||0)};}).sort(function(x,y){return x.p-y.p;}).map(function(o){return o.c;});
       for(var i=0;i<orden.length&&elegidas.length<n;i++){ if(orden[i].indexOf('juego')===0 && elegidas.some(function(e){return e.indexOf('juego')===0;})) continue; elegidas.push(orden[i]); }
-      elegidas.forEach(function(c){ usos[c]=(usos[c]||0)+1; var sp=c.split(':'), id=sp[0], arg=sp[1], fx={L:L,r:CQ.rng(r()+'|'+c+'|'+ind),ind:ind,obj:ob.o.descripcion,T:T,indsTrim:indsTrim};
+      elegidas.forEach(function(c){ usos[c]=(usos[c]||0)+1; var sp=c.split(':'), id=sp[0], arg=sp[1], fx={L:Math.min(L,5),LL:L,r:CQ.rng(r()+'|'+c+'|'+ind),ind:ind,obj:ob.o.descripcion,T:T,indsTrim:indsTrim};
         var res;
         try{
           if(id==='juego') res=A.juegoAdulto(Object.assign(fx,{juego:CQ.JUEGOS[arg]}));
@@ -1542,4 +1543,228 @@ var T = [
 ];
 LZ.TX = (LZ.TX||[]).concat(T);
 LZ.NIVELES.push({n:9,nom:'Textos III',curso:'4.º de Primaria',textos:9},{n:10,nom:'Textos IV',curso:'5.º de Primaria',textos:10},{n:11,nom:'Textos V',curso:'6.º de Primaria',textos:11});
+})();
+/* Fichas para 4.º, 5.º y 6.º (nivel de trabajo 6, 7 y 8) */
+(function(){
+'use strict';
+var CQ = window.CQ, H = CQ.H, A = CQ.A, dib = CQ.dib;
+var MIN = CQ.MIN, R = CQ.REGLAS;
+var LL = function(x){ return x.LL||x.L; };
+var CU = [['DM','#334155'],['UM','#eab308'],['C','#16a34a'],['D','#dc2626'],['U','#2563eb']];
+var NOMBRES=['Ana','Leo','Sara','Hugo','Lucía','Omar','Nora','Iker','Aya','Pablo','Rocío','Adam'];
+
+/* ===================== MATEMÁTICAS ===================== */
+A.numGrandes = function(x){ var r=x.r, L=LL(x), max=L>=8?999999:99999, ks=L>=8?[['CM','#334155']].concat(CU):CU, ns=[];
+  for(var i=0;i<4;i++) ns.push(1000+r.int(max-1000));
+  var cab=ks.map(function(k){return '<th style="color:'+k[1]+'">'+k[0]+'</th>';}).join('');
+  var t1='<table class="cdu"><tr><th>Número</th>'+cab+'</tr>'+ns.map(function(n){return '<tr><td class="n">'+n.toLocaleString('es-ES')+'</td>'+ks.map(function(){return '<td></td>';}).join('')+'</tr>';}).join('')+'</table>';
+  var red=[]; for(var j=0;j<6;j++){ var n=100+r.int(9900); red.push('<tr><td class="n">'+n.toLocaleString('es-ES')+'</td><td></td><td></td></tr>'); }
+  var lect=[]; for(var k=0;k<3;k++){ var m=1000+r.int(max-1000); lect.push('<div class="preg">'+m.toLocaleString('es-ES')+H.pauta(1)+'</div>'); }
+  return {tit:'Números grandes: descompongo, redondeo y escribo', acc:'escribe', body:'<div class="sub">Coloca cada cifra en su casilla</div>'+t1+
+    '<div class="sub" style="margin-top:14px">Redondea</div><table class="cdu"><tr><th>Número</th><th>A las decenas</th><th>A las centenas</th></tr>'+red.slice(0,4).join('')+'</table>'+
+    '<div class="sub" style="margin-top:14px">Escribe con letras</div>'+lect.join(''),
+    nota:'Para redondear, mira la cifra de la derecha: si es 5 o más, se sube; si es menor que 5, se queda igual.'};
+};
+function opV(a,b,s,filasExtra){ var w=Math.max(String(a).length,String(b).length)+1, la=String(a).padStart(w,' '), lb=String(b).padStart(w,' ');
+  var fila=function(t,sig){ return '<tr><td class="sg">'+(sig||'')+'</td>'+t.split('').map(function(c){return '<td>'+(c===' '?'':c)+'</td>';}).join('')+'</tr>'; };
+  var vac=function(){ return '<tr class="res"><td></td>'+Array.from({length:w+1},function(){return '<td></td>';}).join('')+'</tr>'; };
+  var extra=''; for(var i=0;i<(filasExtra||0);i++) extra+='<tr><td></td>'+Array.from({length:w+1},function(){return '<td style="border-bottom:1px dashed #cbd5e1"></td>';}).join('')+'</tr>';
+  return '<table class="opv">'+fila(' '+la)+fila(' '+lb,s)+extra+vac()+'</table>'; }
+A.multiplicar = function(x){ var r=x.r, L=LL(x), it=[];
+  for(var i=0;i<6;i++){ var a=L>=7?100+r.int(900):20+r.int(980), b=L>=7||i>=3?11+r.int(88):2+r.int(8); if(i===5) a=Number(String(a).slice(0,1)+'0'+String(a).slice(-1)); it.push(opV(a,b,'×',b>9?2:0)); }
+  var m10=[]; for(var k=0;k<6;k++){ var n=2+r.int(98), f=r.pick([10,100,1000]); m10.push('<div class="cmp">'+n+' × '+f+' = <span class="cuadro" style="width:90px;height:40px"></span></div>'); }
+  return {tit:'Multiplico', acc:'cuenta', body:H.grid(it,3,18)+'<div class="sub" style="margin-top:12px">Por 10, 100 y 1000: añade ceros</div>'+H.grid(m10,2,12),
+    nota:'Con dos cifras: primero se multiplica por las unidades, después por las decenas dejando un hueco a la derecha, y al final se suma.'};
+};
+A.dividir = function(x){ var r=x.r, L=LL(x), it=[];
+  for(var i=0;i<6;i++){ var d=L>=8&&i>=4?11+r.int(30):2+r.int(8), D=d*(5+r.int(L>=7?120:60))+(i%2?r.int(d):0);
+    it.push('<table class="div"><tr><td class="dd">'+D+'</td><td class="ds">'+d+'</td></tr><tr><td class="hueco-div"></td><td class="cc"></td></tr></table><div class="mini">'+D+' = '+d+' × ___ + ___</div>'); }
+  return {tit:'Divido y compruebo', acc:'cuenta', body:H.grid(it.map(function(t){return H.cel(t,'border:2px solid #e2e8f0;border-radius:12px;padding:10px');}),3,16)+
+    H.caja('<div class="sub">Recuerda</div><div style="text-align:center">Dividendo = divisor × cociente + resto &nbsp;·&nbsp; El resto siempre es menor que el divisor. &nbsp;·&nbsp; Si el resto es 0, la división es <b>exacta</b>.</div>','margin-top:14px'),
+    nota:'Cada división se comprueba multiplicando el divisor por el cociente y sumando el resto: tiene que salir el dividendo.'};
+};
+A.problemas2 = function(x){ var r=x.r, L=LL(x), ps=[], n=function(){return r.pick(NOMBRES);};
+  var tpl=[function(){var a=3+r.int(6),b=4+r.int(9),c=2+r.int(9);return n()+' compra '+a+' cuadernos a '+b+' € cada uno y una mochila de '+(c*3)+' €. ¿Cuánto gasta en total?';},
+    function(){var a=120+r.int(300),b=20+r.int(60),c=10+r.int(40);return 'Un autobús sale con '+a+' viajeros. En la primera parada bajan '+b+' y suben '+c+'. ¿Cuántos viajeros lleva ahora?';},
+    function(){var a=4+r.int(6),b=12+r.int(13),c=10+r.int(30);return 'En el cole hay '+a+' clases de '+b+' alumnos. Si '+c+' alumnos van de excursión, ¿cuántos se quedan?';},
+    function(){var a=(2+r.int(5))*6;return n()+' tiene '+a+' cromos. Regala la mitad a su hermano y reparte el resto entre 3 amigos a partes iguales. ¿Cuántos recibe cada amigo?';},
+    function(){var a=3+r.int(5),b=2+r.int(4);return 'Una caja tiene '+a+' paquetes y cada paquete '+b+' docenas de huevos. ¿Cuántos huevos hay en la caja?';},
+    function(){var a=200+r.int(500);return 'Un ciclista recorre '+a+' km en una semana. Si cada día recorre lo mismo, ¿cuántos km hace al día? ¿Y en 3 semanas?';}];
+  r.take(tpl,4).forEach(function(f,i){ ps.push(H.caja('<div class="texto" style="margin:0 0 8px;font-size:17px">'+(i+1)+'. '+f()+'</div><div class="prob"><div><b>Datos</b></div><div><b>Operaciones</b></div><div><b>Solución</b></div></div>','margin-bottom:10px')); });
+  return {tit:'Problemas de dos operaciones', acc:'piensa', body:ps.join(''), nota:'Plan: 1) ¿qué me preguntan?, 2) ¿qué necesito saber antes?, 3) primera operación, 4) segunda operación, 5) ¿tiene sentido la solución?'};
+};
+A.fracciones2 = function(x){ var r=x.r, it=[], cmp=[], q=[];
+  for(var i=0;i<6;i++){ var d=r.pick([2,3,4,5,6,8,10]), n=1+r.int(d-1), t=d*(2+r.int(6)); it.push('<div class="cmp"><span class="frac" style="font-size:22px"><span>'+n+'</span><span>'+d+'</span></span> de '+t+' = <span class="cuadro" style="width:60px;height:40px"></span></div>'); }
+  for(var j=0;j<6;j++){ var dd=r.pick([4,5,6,8,10]), a=1+r.int(dd-1), b=1+r.int(dd-1); cmp.push('<div class="cmp"><span class="frac"><span>'+a+'</span><span>'+dd+'</span></span><span class="circ" style="width:42px;height:42px"></span><span class="frac"><span>'+b+'</span><span>'+dd+'</span></span></div>'); }
+  ['tres cuartos','dos quintos','cinco octavos','un medio'].forEach(function(t){ q.push('<div class="preg">'+t+': <span class="cuadro" style="width:44px;height:52px"></span></div>'); });
+  return {tit:'Fracciones: de un número, comparar y escribir', acc:'cuenta', body:'<div class="sub">Calcula la fracción de un número</div>'+H.grid(it,2,12)+'<div class="sub" style="margin-top:12px">Compara con &gt;, &lt; o =</div>'+H.grid(cmp,3,12)+'<div class="sub" style="margin-top:12px">Escribe en número</div>'+H.grid(q,2,10),
+    nota:'Para calcular 3/4 de 20: divido 20 entre 4 (abajo) y multiplico por 3 (arriba). Con el mismo denominador, es mayor la que tiene el numerador mayor.'};
+};
+A.medidas = function(x){ var r=x.r, L=LL(x), it=[], u=[['km','m',1000],['m','cm',100],['cm','mm',10],['kg','g',1000],['l','ml',1000],['m','mm',1000]];
+  for(var i=0;i<8;i++){ var c=r.pick(u), n=1+r.int(9), inv=r.int(2); it.push('<div class="cmp">'+(inv?(n*c[2])+' '+c[1]+' = <span class="cuadro" style="width:70px;height:40px"></span> '+c[0]:n+' '+c[0]+' = <span class="cuadro" style="width:80px;height:40px"></span> '+c[1])+'</div>'); }
+  var esc='<div class="escalera">'+['km','hm','dam','m','dm','cm','mm'].map(function(e,i){return '<span style="margin-top:'+(i*10)+'px">'+e+'</span>';}).join('')+'</div>';
+  return {tit:'Unidades de medida: convierto', acc:'cuenta', body:esc+'<div class="mini" style="text-align:center">Bajar un escalón: × 10 · Subir un escalón: ÷ 10</div>'+H.grid(it,2,14)+
+    H.caja('<div class="sub">Problema</div><div class="texto" style="font-size:17px;margin:0">'+r.pick(NOMBRES)+' recorre cada día 1 km y 250 m para ir al cole. ¿Cuántos metros recorre en una semana de clase (5 días)?</div><div style="height:90px"></div>','margin-top:12px'),
+    nota:'Usad objetos reales: una botella de 1 litro, un paquete de 1 kg, la regla para los cm y mm.'};
+};
+A.perimetroArea = function(x){ var r=x.r, it=[];
+  for(var i=0;i<4;i++){ var w=2+r.int(6), h=2+r.int(4), cs=22, svg='<svg viewBox="0 0 '+(9*cs)+' '+(7*cs)+'" width="'+(9*cs)+'" height="'+(7*cs)+'">';
+    for(var X=0;X<=9;X++) svg+='<line x1="'+X*cs+'" y1="0" x2="'+X*cs+'" y2="'+7*cs+'" stroke="#e2e8f0"/>'; for(var Y=0;Y<=7;Y++) svg+='<line x1="0" y1="'+Y*cs+'" x2="'+9*cs+'" y2="'+Y*cs+'" stroke="#e2e8f0"/>';
+    svg+='<rect x="'+cs+'" y="'+cs+'" width="'+w*cs+'" height="'+h*cs+'" fill="'+['#bfdbfe','#fde68a','#bbf7d0','#fbcfe8'][i]+'" stroke="#1e293b" stroke-width="2.5"/></svg>';
+    it.push(H.cel(svg+'<div class="cmp" style="font-size:16px">Perímetro: <span class="cuadro" style="width:56px;height:32px"></span> u &nbsp; Área: <span class="cuadro" style="width:56px;height:32px"></span> u²</div>','border:2px solid #e2e8f0;border-radius:12px;padding:8px')); }
+  return {tit:'Perímetro y área', acc:'cuenta', body:H.grid(it,2,14)+H.caja('<div class="sub">Recuerda</div><div style="text-align:center"><b>Perímetro</b>: suma de todos los lados (el borde). &nbsp; <b>Área</b>: cuadraditos que hay dentro (largo × ancho).</div>','margin-top:12px')+
+    H.caja('<div class="sub">Problema</div><div class="texto" style="font-size:17px;margin:0">Un huerto rectangular mide 8 m de largo y 5 m de ancho. ¿Cuántos metros de valla hacen falta para rodearlo? ¿Cuántos metros cuadrados tiene?</div><div style="height:80px"></div>','margin-top:10px'),
+    nota:'Que repase el perímetro con un color y coloree el área con otro: así ve la diferencia.'};
+};
+A.tiempo2 = function(x){ var r=x.r, eq=[], d=[];
+  [['1 hora','minutos'],['2 horas','minutos'],['1 minuto','segundos'],['media hora','minutos'],['un cuarto de hora','minutos'],['1 día','horas'],['1 semana','días'],['1 año','meses']].forEach(function(e){ eq.push('<div class="cmp">'+e[0]+' = <span class="cuadro" style="width:60px;height:38px"></span> '+e[1]+'</div>'); });
+  for(var i=0;i<3;i++){ var h=8+r.int(8), m=r.pick([0,15,30,45]), dur=r.pick([45,75,90,105,130]); d.push('<div class="preg">'+(i+1)+'. Una actividad empieza a las '+h+':'+String(m).padStart(2,'0')+' y dura '+dur+' minutos. ¿A qué hora termina?'+H.pauta(1)+'</div>'); }
+  var dias=['L','M','X','J','V','S','D'], cal='<table class="cal"><tr>'+dias.map(function(q){return '<th>'+q+'</th>';}).join('')+'</tr>', ini=r.int(7), n=1;
+  for(var f=0;f<6&&n<=31;f++){ cal+='<tr>'; for(var c=0;c<7;c++){ cal+='<td>'+((f>0||c>=ini)&&n<=31?n++:'')+'</td>'; } cal+='</tr>'; } cal+='</table>';
+  return {tit:'El tiempo: equivalencias, duraciones y calendario', acc:'cuenta', body:H.grid(eq,2,10)+'<div class="sub" style="margin-top:10px">Duraciones</div>'+d.join('')+
+    '<div class="fila" style="gap:16px;align-items:flex-start;margin-top:8px">'+cal+'<div style="flex:1"><div class="preg">¿Qué día de la semana es el 1?'+H.pauta(1)+'</div><div class="preg">¿Cuántos lunes tiene el mes?'+H.pauta(1)+'</div><div class="preg">Si hoy es día 12, ¿qué día será dentro de 10 días?'+H.pauta(1)+'</div></div></div>',
+    nota:'Para calcular duraciones, contad primero las horas completas y después los minutos. Usad un reloj de juguete si hace falta.'};
+};
+A.graficos = function(x){ var r=x.r, cats=r.pick([['Fútbol','Baloncesto','Natación','Baile','Ajedrez'],['Lunes','Martes','Miércoles','Jueves','Viernes'],['Manzana','Plátano','Naranja','Fresa','Pera']]), v=cats.map(function(){return 2+r.int(9);});
+  var W=420,Hh=220, bw=W/cats.length, svg='<svg viewBox="-34 -10 '+(W+44)+' '+(Hh+44)+'" width="'+(W+44)+'" height="'+(Hh+44)+'">';
+  for(var g=0;g<=10;g+=2){ var y=Hh-g*Hh/10; svg+='<line x1="0" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="#e2e8f0"/><text x="-8" y="'+(y+4)+'" text-anchor="end" font-size="12">'+g+'</text>'; }
+  cats.forEach(function(c,i){ var h=v[i]*Hh/10; svg+='<rect x="'+(i*bw+bw*0.2)+'" y="'+(Hh-h)+'" width="'+bw*0.6+'" height="'+h+'" fill="#60a5fa"/><text x="'+(i*bw+bw/2)+'" y="'+(Hh+16)+'" text-anchor="middle" font-size="12">'+c+'</text>'; });
+  svg+='<line x1="0" y1="0" x2="0" y2="'+Hh+'" stroke="#1e293b" stroke-width="2"/><line x1="0" y1="'+Hh+'" x2="'+W+'" y2="'+Hh+'" stroke="#1e293b" stroke-width="2"/></svg>';
+  var mx=cats[v.indexOf(Math.max.apply(null,v))];
+  var q=['¿Qué tiene el valor más alto?','¿Cuántos hay en total?','¿Cuál es la diferencia entre el más alto y el más bajo?','Calcula la media (suma ÷ número de datos).'];
+  var datos=r.pick([['Rojo','Azul','Verde','Amarillo'],['Perro','Gato','Pez','Pájaro']]), dv=datos.map(function(){return 1+r.int(9);});
+  return {tit:'Leo y construyo gráficos', acc:'lee', body:'<div style="text-align:center">'+svg+'</div>'+q.map(function(z,i){return '<div class="preg">'+(i+1)+'. '+z+H.pauta(1)+'</div>';}).join('')+
+    H.caja('<div class="sub">Construye un gráfico de barras con estos datos: '+datos.map(function(d,i){return d+' '+dv[i];}).join(' · ')+'</div><div class="dibujo-hueco" style="height:170px;background-image:linear-gradient(#e2e8f0 1px,transparent 1px);background-size:100% 17px"></div>','margin-top:8px'),
+    nota:'En un gráfico siempre miramos el título, lo que hay en cada eje y la escala. La media se calcula sumando todos los datos y dividiendo entre cuántos hay.'};
+};
+A.logica = function(x){ var r=x.r, n=r.take(NOMBRES,3);
+  var acertijos=[n[0]+' es más alto que '+n[1]+'. '+n[1]+' es más alto que '+n[2]+'. ¿Quién es el más bajo?','Tengo un número de dos cifras. Mis cifras suman 9 y la de las decenas es el doble de la de las unidades. ¿Qué número soy?',n[0]+', '+n[1]+' y '+n[2]+' tienen un perro, un gato y un pez. '+n[0]+' no tiene perro. '+n[1]+' tiene el gato. ¿Qué mascota tiene cada uno?','Si ayer fue martes, ¿qué día será pasado mañana?'];
+  var sud=[[1,2,3,4],[3,4,1,2],[2,1,4,3],[4,3,2,1]], hue=r.take(Array.from({length:16},function(_,i){return i;}),9), tab='<table class="sudoku">';
+  for(var i=0;i<4;i++){ tab+='<tr>'; for(var j=0;j<4;j++){ var k=i*4+j; tab+='<td>'+(hue.indexOf(k)>=0?'':sud[i][j])+'</td>'; } tab+='</tr>'; } tab+='</table>';
+  var ser=[]; for(var s=0;s<3;s++){ var a=r.int(10)+1, p=r.pick([[2,'×'],[3,'+'],[5,'+']]), v=[a]; for(var t=1;t<6;t++) v.push(p[1]==='×'?v[t-1]*p[0]:v[t-1]+p[0]); ser.push('<div class="cmp">'+v.slice(0,4).join(', ')+', <span class="cuadro" style="width:60px;height:36px"></span>, <span class="cuadro" style="width:60px;height:36px"></span> &nbsp; Regla: <i class="lin" style="max-width:140px"></i></div>'); }
+  return {tit:'Razonamiento lógico', acc:'piensa', body:acertijos.map(function(a,i){return '<div class="preg">'+(i+1)+'. '+a+H.pauta(1)+'</div>';}).join('')+'<div class="fila" style="gap:24px;align-items:flex-start;margin-top:8px"><div><div class="sub">Sudoku: del 1 al 4 sin repetir en filas, columnas ni cuadrados</div>'+tab+'</div><div style="flex:1"><div class="sub">Descubre la regla y continúa</div>'+ser.join('')+'</div></div>',
+    nota:'Animad a dibujar o hacer una tabla para organizar los datos de los acertijos.'};
+};
+A.agenda = function(x){ var dias=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+  return {tit:'Me organizo: mi agenda de la semana', acc:'escribe', body:'<table class="registro"><tr><th>Día</th><th>Deberes y tareas</th><th>Exámenes / entregas</th><th>Material que necesito</th><th>✔</th></tr>'+dias.map(function(d){return '<tr><td><b>'+d+'</b></td><td></td><td></td><td></td><td></td></tr>';}).join('')+'</table>'+
+    H.caja('<div class="sub">Mi plan de estudio para el próximo examen</div><div class="fila" style="gap:10px">Asignatura: <i class="lin"></i> Fecha: <i class="lin"></i></div>'+H.pauta(3),'margin-top:12px')+
+    H.caja('<div class="sub">Antes de cerrar la mochila compruebo…</div><div class="check">☐ Agenda &nbsp; ☐ Libros de mañana &nbsp; ☐ Cuadernos &nbsp; ☐ Estuche completo &nbsp; ☐ Deberes hechos &nbsp; ☐ Notas para casa</div>','margin-top:12px'),
+    nota:'Revisad juntos la agenda cada día al terminar. En el instituto habrá más profesores y materias: organizarse es clave.'};
+};
+
+/* ===================== LENGUA ===================== */
+A.hechoOpinion = function(x){ var r=x.r, fr=r.shuf([['Granada está en Andalucía.','H'],['El fútbol es el deporte más divertido.','O'],['El agua hierve a 100 grados.','H'],['Los lunes son los peores días de la semana.','O'],['La Alhambra es un monumento de Granada.','H'],['El chocolate está riquísimo.','O'],['Las abejas fabrican miel.','H'],['Leer es más aburrido que ver la tele.','O'],['El curso tiene tres trimestres.','H'],['Creo que mañana lloverá.','O']]);
+  return {tit:'¿Es un hecho o una opinión?', acc:'piensa', body:fr.map(function(f){return '<div class="fila" style="justify-content:space-between;margin:8px 0;padding:6px 10px;background:#f8fafc;border-radius:10px"><span class="preg" style="margin:0">'+f[0]+'</span><span class="sino"><span>H</span><span>O</span></span></div>';}).join('')+
+    H.caja('<div class="sub">Escribe un hecho y una opinión sobre tu colegio</div>'+H.pauta(2),'margin-top:12px'),
+    nota:'Un hecho se puede comprobar; una opinión es lo que alguien piensa o siente. Pistas de opinión: «creo», «me parece», «el mejor», «el peor». Soluciones: '+fr.map(function(f){return f[1];}).join(' ')+'.'};
+};
+A.esquema = function(x){ var r=x.r, t=r.pick((CQ.LZ&&CQ.LZ.TX||[]).filter(function(q){return q.tipo==='Expositivo';}));
+  if(!t) return A.ideaPrincipal(x);
+  return {tit:'Hago un esquema: «'+t.t+'»', acc:'escribe', body:'<div class="texto" style="font-size:17px">'+t.x+'</div>'+
+    '<div class="mapa"><div class="mc-tema">'+t.t+'</div><div class="mc-ramas">'+[1,2,3].map(function(){return '<div class="mc-rama"><i class="lin"></i><div class="mc-sub"><i class="lin"></i><i class="lin"></i></div></div>';}).join('')+'</div></div>'+
+    H.caja('<div class="sub">Resumen en tres o cuatro líneas</div>'+H.pauta(3),'margin-top:10px'),
+    nota:'Pasos: 1) subraya la idea principal de cada parte, 2) ponla en una rama del esquema, 3) debajo, los detalles importantes, 4) con el esquema, escribe el resumen.'};
+};
+A.acentuacion = function(x){ var r=x.r, w=r.shuf([['camion','camión','aguda'],['arbol','árbol','llana'],['pajaro','pájaro','esdrújula'],['cafe','café','aguda'],['lapiz','lápiz','llana'],['musica','música','esdrújula'],['mesa','mesa','llana'],['reloj','reloj','aguda'],['telefono','teléfono','esdrújula'],['azucar','azúcar','llana'],['sofa','sofá','aguda'],['libro','libro','llana']]).slice(0,10);
+  return {tit:'Acentuación: agudas, llanas y esdrújulas', acc:'escribe', body:H.caja('<div style="text-align:center"><b>Agudas</b>: fuerza en la última sílaba; tilde si acaban en vocal, n o s. &nbsp; <b>Llanas</b>: en la penúltima; tilde si NO acaban en vocal, n o s. &nbsp; <b>Esdrújulas</b>: en la antepenúltima; siempre con tilde.</div>')+
+    '<table class="registro" style="margin-top:12px"><tr><th>Palabra</th><th>Sílabas</th><th>Tipo</th><th>¿Lleva tilde? Escríbela bien</th></tr>'+w.map(function(p){return '<tr><td class="n" style="font-size:20px">'+p[0]+'</td><td></td><td></td><td></td></tr>';}).join('')+'</table>',
+    nota:'Soluciones: '+w.map(function(p){return p[1]+' ('+p[2]+')';}).join(', ')+'.'};
+};
+A.puntuacion = function(x){ var r=x.r, t=r.pick([['el sábado fuimos al campo mi hermana llevó una pelota mi padre preparó bocadillos y mi madre trajo fruta cuando llegamos empezó a llover qué mala suerte','El sábado fuimos al campo. Mi hermana llevó una pelota, mi padre preparó bocadillos y mi madre trajo fruta. Cuando llegamos, empezó a llover. ¡Qué mala suerte!'],['dónde están mis zapatillas preguntó Pablo mamá respondió están debajo de la cama Pablo las buscó y las encontró','—¿Dónde están mis zapatillas? —preguntó Pablo. Mamá respondió: —Están debajo de la cama. Pablo las buscó y las encontró.']]);
+  return {tit:'Pongo los signos de puntuación', acc:'escribe', body:H.caja('<div class="sub">Este texto no tiene mayúsculas ni signos. Escríbelo bien: . , ¿? ¡! : —</div><div class="texto" style="font-size:19px">'+t[0]+'</div>'+H.pauta(6))+
+    H.caja('<div class="sub">Recuerda</div><div style="text-align:center">Punto: al terminar una idea · Coma: en enumeraciones y pausas · ¿? y ¡! se abren y se cierran · Raya (—): cuando habla un personaje</div>','margin-top:10px'),
+    nota:'Solución: '+t[1]};
+};
+A.polisemia = function(x){ var r=x.r, p=r.take([['banco','para sentarse / para guardar dinero'],['hoja','de un árbol / de papel'],['gato','animal / herramienta del coche'],['planta','vegetal / piso de un edificio'],['carta','para escribir / de la baraja'],['sierra','herramienta / montañas'],['cola','de un animal / fila de personas'],['ratón','animal / del ordenador'],['llama','animal / fuego']],5);
+  return {tit:'Palabras con varios significados', acc:'escribe', body:p.map(function(q){return H.caja('<div class="sub" style="text-align:left">'+q[0]+' <small style="color:#64748b;font-weight:400">('+q[1]+')</small></div><div class="mini" style="text-align:left">Escribe una frase con cada significado</div>'+H.pauta(2),'margin-bottom:8px');}).join(''),
+    nota:'Son palabras polisémicas: se escriben igual pero significan cosas distintas. El contexto (la frase) nos dice cuál es.'};
+};
+A.figurado = function(x){ var r=x.r, e=r.take([['Estar en las nubes','Estar distraído'],['Tomar el pelo','Engañar en broma'],['Costar un ojo de la cara','Ser muy caro'],['Ser pan comido','Ser muy fácil'],['Meter la pata','Equivocarse'],['Echar una mano','Ayudar'],['Tener la cabeza en otra parte','No prestar atención'],['Dormir como un tronco','Dormir profundamente']],6), der=r.shuf(e.map(function(q){return q[1];}));
+  return {tit:'Lenguaje figurado: ¿qué quiere decir?', acc:'une', body:'<div class="parejas">'+e.map(function(q,i){return '<div class="fila par"><span class="preg" style="margin:0;width:46%">'+q[0]+'</span>'+H.punto+'<span class="hueco"></span>'+H.punto+'<span class="preg" style="margin:0;width:36%;text-align:right">'+der[i]+'</span></div>';}).join('')+'</div>'+
+    H.caja('<div class="sub">Escribe una frase usando dos de estas expresiones</div>'+H.pauta(2),'margin-top:12px'),
+    nota:'En el lenguaje figurado las palabras no significan lo que dicen al pie de la letra. Representadlas con gestos: ¡es divertido!'};
+};
+A.conectores = function(x){ var r=x.r, t='___ , preparamos la mochila con agua y bocadillos. ___ , salimos hacia la sierra en autobús. El camino era largo; ___ , nadie se quejó. A mitad de la subida empezó a hacer frío, ___ nos pusimos los abrigos. ___ , llegamos a la cima y vimos todo el valle. ___ , fue una excursión inolvidable.';
+  var con=['Primero','Después','sin embargo','por eso','Finalmente','En resumen'];
+  return {tit:'Uso conectores para unir ideas', acc:'escribe', body:H.caja('<div class="fila" style="gap:10px;flex-wrap:wrap;justify-content:center">'+r.shuf(con).map(function(c){return '<span class="tarjeta">'+c+'</span>';}).join('')+'</div>')+'<div class="texto" style="font-size:19px;line-height:2.1">'+t.replace(/___/g,'<i class="lin" style="max-width:150px;display:inline-block"></i>')+'</div>'+
+    H.caja('<div class="sub">Escribe un párrafo sobre tu fin de semana usando al menos cuatro conectores</div>'+H.pauta(5),'margin-top:10px'),
+    nota:'Orden: primero, después, luego, finalmente · Contraste: sin embargo, pero · Causa y consecuencia: porque, por eso, así que · Cierre: en resumen, en conclusión. Solución: '+con.join(', ')+'.'};
+};
+A.expositivo = function(x){ var r=x.r, tema=r.pick(['Un animal que me guste','Mi deporte favorito','Un lugar de Andalucía','Un invento importante']);
+  return {tit:'Escribo un texto expositivo: «'+tema+'»', acc:'escribe', body:'<div class="plan vert"><div><b>Título</b><i class="lin"></i></div><div><b>Introducción</b><small>¿Qué es? Una definición</small><i class="lin"></i></div><div><b>Subtítulo 1 y desarrollo</b><small>Características, con un ejemplo</small><i class="lin"></i><i class="lin"></i></div><div><b>Subtítulo 2 y desarrollo</b><small>Otros datos interesantes</small><i class="lin"></i><i class="lin"></i></div><div><b>Conclusión y fuente</b><small>¿Por qué es importante? ¿Dónde lo he consultado?</small><i class="lin"></i></div></div>'+H.pauta(4),
+    nota:'Un texto expositivo informa con datos, no con opiniones. Primero se planifica con el esquema y después se redacta.'};
+};
+A.apuntes = function(x){ var r=x.r, t=r.pick((CQ.LZ&&CQ.LZ.TX||[]).filter(function(q){return q.tipo==='Expositivo'&&q.n>=9;}))||{t:'El agua',x:''};
+  return {tit:'Tomo apuntes: «'+t.t+'»', acc:'escucha', body:'<div class="cornell"><div class="c-izq"><b>Palabras clave</b></div><div class="c-der"><b>Mis apuntes</b></div><div class="c-res"><b>Resumen</b></div></div><div class="guion"><b>El adulto lee en voz alta (dos veces, despacio):</b><p>'+t.x+'</p></div>',
+    nota:'No se copia todo: solo palabras clave y frases cortas. Se pueden usar abreviaturas (q = que, x = por, + = más).'};
+};
+A.digital = function(x){ var r=x.r, net=r.shuf([['Escribir todo en MAYÚSCULAS para que se note más.','✗'],['Saludar y despedirse en los mensajes.','✓'],['Compartir fotos de compañeros sin su permiso.','✗'],['Pensar antes de publicar algo.','✓'],['Dar mi dirección a alguien que no conozco.','✗'],['Contrastar la información en varias páginas.','✓'],['Usar contraseñas seguras y no compartirlas.','✓'],['Creerme todo lo que leo en internet.','✗']]);
+  return {tit:'Comunicación digital: navego con cabeza', acc:'piensa', body:'<div class="sub">¿Está bien (✓) o mal (✗)?</div>'+net.map(function(n){return '<div class="fila" style="justify-content:space-between;margin:6px 0;padding:6px 10px;background:#f8fafc;border-radius:10px"><span class="preg" style="margin:0">'+n[0]+'</span><span class="sino"><span>✓</span><span>✗</span></span></div>';}).join('')+
+    H.caja('<div class="sub">¿Es fiable esta página? Mi lista de comprobación</div><div class="check">☐ ¿Quién la ha escrito? &nbsp; ☐ ¿Es una institución, un experto o un periódico conocido? &nbsp; ☐ ¿Tiene fecha reciente? &nbsp; ☐ ¿Lo dicen también otras páginas? &nbsp; ☐ ¿Quiere venderme algo?</div>','margin-top:10px')+
+    H.caja('<div class="sub">Escribe un correo a tu tutor o tutora pidiendo información sobre un trabajo (con saludo, mensaje y despedida)</div>'+H.pauta(4),'margin-top:10px'),
+    nota:'Soluciones: '+net.map(function(n){return n[1];}).join(' ')+'.'};
+};
+var PARES_T=[['Noticia','El Ayuntamiento ha instalado veinte papeleras de reciclaje en el parque. Según los datos municipales, el año pasado se recogieron dos toneladas de envases en la zona.','Carta de un vecino','¡Por fin! Llevábamos años pidiendo papeleras. Aun así, creo que son pocas y que deberían poner también fuentes. El parque es de todos y merece cuidarse más.'],
+ ['Texto informativo','El zumo de naranja natural contiene vitamina C, pero también azúcar. Los expertos recomiendan comer la fruta entera, porque tiene fibra y sacia más.','Anuncio','¡Nuevo ZUMOSOL! El zumo más rico del mundo. Con él tendrás energía para todo el día. ¡Tus amigos ya lo beben! Cómpralo hoy con un 20 % de descuento.'],
+ ['Noticia','Esta semana se han registrado temperaturas de hasta 42 grados en la provincia. Sanidad recomienda beber agua, evitar el sol en las horas centrales y no hacer deporte al mediodía.','Mensaje en una red social','¡Qué calor más insoportable! Esto es lo peor del verano. Yo creo que deberían cerrar los colegios en junio, porque así no se puede aprender nada.']];
+A.compararTextos = function(x){ var p=x.r.pick(PARES_T); return {tit:'Comparo dos textos sobre el mismo tema', acc:'lee', body:'<div class="fila" style="gap:12px;align-items:stretch"><div class="texto" style="flex:1;font-size:16px;margin:0"><b>Texto A · '+p[0]+'</b><br>'+p[1]+'</div><div class="texto" style="flex:1;font-size:16px;margin:0"><b>Texto B · '+p[2]+'</b><br>'+p[3]+'</div></div>'+
+    '<table class="registro" style="margin-top:12px"><tr><th></th><th>Texto A</th><th>Texto B</th></tr><tr><td><b>¿Quién lo escribe?</b></td><td></td><td></td></tr><tr><td><b>¿Para qué?</b></td><td></td><td></td></tr><tr><td><b>¿Da datos u opiniones?</b></td><td></td><td></td></tr><tr><td><b>Palabras que lo demuestran</b></td><td></td><td></td></tr></table>'+
+    H.caja('<div class="sub">¿Qué texto intenta convencerte? ¿Cómo lo hace?</div>'+H.pauta(3),'margin-top:10px'),
+    nota:'Comparar textos ayuda a detectar la intención del autor: informar, opinar o convencer.'}; };
+A.textoLargo = function(x){ var L=LL(x), r=x.r, t=r.pick((CQ.LZ&&CQ.LZ.TX||[]).filter(function(q){return q.n===Math.min(11,L+3);}));
+  if(!t) return A.cuento(x);
+  return {tit:'Leo y comprendo: «'+t.t+'»', acc:'lee', body:'<div class="texto" style="font-size:18px;line-height:1.6">'+t.x+'</div>'+t.q.slice(0,4).map(function(q,i){return '<div class="preg">'+(i+1)+'. '+q[0]+(q[1]===1?' <span class="inf">pienso</span>':'')+H.pauta(1)+'</div>';}).join(''),
+    nota:'Primera lectura en silencio, segunda en voz alta. Las preguntas con «pienso» no están escritas en el texto.'};
+};
+A.leeExpresivo = function(x){ var r=x.r, t=r.pick((CQ.LZ&&CQ.LZ.TX||[]).filter(function(q){return q.n>=9&&q.tipo==='Narrativo';}))||{t:'',x:''};
+  return {tit:'Leo con expresión: «'+t.t+'»', acc:'lee', body:'<div class="texto" style="font-size:20px;line-height:1.8">'+t.x+'</div><table class="flu"><tr><th>Lectura</th><th>Fecha</th><th>Tiempo</th><th>Palabras/min</th><th>Entonación</th></tr>'+[1,2,3].map(function(i){return '<tr><td>'+i+'.ª</td><td></td><td></td><td></td><td class="car">😀 🙂 😟</td></tr>';}).join('')+'</table>'+
+    H.caja('<div class="check">Antes de leer en voz alta: ☐ marco las pausas (/) en los puntos y comas &nbsp; ☐ subrayo las preguntas y exclamaciones &nbsp; ☐ pienso cómo se siente el personaje</div>','margin-top:10px'),
+    nota:'Palabras por minuto = palabras leídas ÷ minutos. En 4.º-6.º, el objetivo orientativo es 100-120 ppm, sin prisas y con buena entonación.'};
+};
+
+var cuento0=A.cuento, idea0=A.ideaPrincipal;
+A.cuento=function(x){ return (x.LL||0)>=6 ? A.textoLargo(x) : cuento0(x); };
+A.ideaPrincipal=function(x){ if((x.LL||0)<6) return idea0(x); var r=x.r, t=r.pick(CQ.LZ.TX.filter(function(q){return q.n>=9;}));
+  return {tit:'Ideas principales y secundarias: «'+t.t+'»', acc:'lee', body:'<div class="texto" style="font-size:18px;line-height:1.6">'+t.x+'</div><div class="preg">1. Subraya en rojo la idea principal y en azul dos ideas secundarias.</div><div class="preg">2. Escribe la idea principal con tus palabras.'+H.pauta(2)+'</div><div class="preg">3. Escribe dos ideas secundarias.'+H.pauta(2)+'</div><div class="preg">4. Inventa otro título.'+H.pauta(1)+'</div>',
+    nota:'La idea principal es lo más importante, sin lo que el texto no se entiende; las secundarias la explican o dan detalles.'}; };
+/* ---------- Nivel mínimo y reglas ---------- */
+['numGrandes','multiplicar','dividir','problemas2','fracciones2','medidas','perimetroArea','tiempo2','graficos','logica','agenda','hechoOpinion','esquema','acentuacion','puntuacion','polisemia','figurado','conectores','expositivo','apuntes','digital','compararTextos','textoLargo','leeExpresivo'].forEach(function(k){ MIN[k]=6; });
+['coloreaSolo','describe','narraVinetas','preguntas','leeFrase','escribeFrase','completaDibujo','rodeaCategoria','clasificar','cambiaRegla','completaLetra','fluidez','separaPalabras','leeUnePalabra','dictado','copia','mayuscula','queNecesito'].forEach(function(k){ CQ.MAX[k]=Math.min(CQ.MAX[k]==null?9:CQ.MAX[k],5); });
+[
+ [/divid|division|cociente|resto/, ['dividir','problemas2']],
+ [/multiplica por \d|ceros intermedios|propiedades de multiplicacion|domina todas las tablas|multiplica por 10/, ['multiplicar','tablas']],
+ [/99\.999|redondea|descompone en u|numeracion hasta|lee y escribe numeros/, ['numGrandes','comparar','problemas2','logica']],
+ [/dos operaciones|pasos del problema|elige operaciones|organiza datos|verifica la solucion|problemas contextualizados|vida real|problemas geometricos/, ['problemas2','logica']],
+ [/fraccion/, ['fracciones2','fracciones']],
+ [/km|kg|litro|conversion|unidades de medida|problemas de medida/, ['medidas']],
+ [/perimetro|\barea de|calcula area|area y/, ['perimetroArea']],
+ [/equivalencias h|duraciones|calendario|reloj analogico/, ['tiempo2','reloj']],
+ [/\bgrafico|estadistic|datos y organiza|datos en tabla/, ['graficos']],
+ [/\blogica\b|razonamiento|deductivo|patrones|series complejas/, ['logica','seriesNum']],
+ [/autonom|agenda|organiza trabajo|gestiona materiales|transicion|\beso\b/, ['agenda','autoeval']],
+ [/estrategias de estudio|evalua su propio|metacogn/, ['esquema','autoeval','revisa']],
+ [/necesita|pide ayuda|planifica antes/, ['agenda','logica','pasos']],
+ [/hechos? de opinion|distingue hechos/, ['hechoOpinion']],
+ [/argumento|contraargumento|ejemplos y datos|concluye/, ['opinion','compararTextos','hechoOpinion','conectores']],
+ [/fiabilidad|fuentes|internet|paginas web|comunicacion digital|textos digitales|netiqueta/, ['digital','compararTextos']],
+ [/persuasiv|intenciones del autor|compara diferentes textos|multiples fuentes|relaciona informacion/, ['compararTextos','hechoOpinion']],
+ [/esquema|mapa conceptual|subraya|resumen|tecnicas de estudio|libros de texto|textos de estudio/, ['esquema','apuntes']],
+ [/apuntes/, ['apuntes']],
+ [/acentuacion/, ['acentuacion']],
+ [/ortograf|sin errores|autocorrige/, ['acentuacion','puntuacion','ortografia']],
+ [/puntuacion/, ['puntuacion']],
+ [/polisemic/, ['polisemia']],
+ [/figurado/, ['figurado']],
+ [/conectores|parrafos|estructura del discurso|10-15 oraciones|corrección y coherencia|coherencia/, ['conectores','redaccion']],
+ [/expositivos|titulos y subtitulos|ejemplos y definiciones|cita fuentes|organiza informacion/, ['expositivo','esquema']],
+ [/velocidad adecuada|ppm|modula voz|transmite emociones|lee en voz alta para otros|recursos expresivos/, ['leeExpresivo','fluidez']],
+ [/ideas principales y secundarias|inferencias complejas|textos mas extensos|todo tipo de textos|textos orales extensos/, ['textoLargo','esquema']],
+ [/vocabulario tecnico|vocabulario nuevo/, ['polisemia','sinonimos']]
+].reverse().forEach(function(rr){ R.unshift(rr); });
+
+CQ.CSS += '.div{border-collapse:collapse;font-family:Andika,Arial;font-size:26px;margin:0 auto}.div td{padding:4px 12px;min-width:70px;height:40px}.div .dd{text-align:right}.div .ds{border-left:3px solid #1e293b;border-bottom:3px solid #1e293b}.div .hueco-div{height:70px}.div .cc{border-left:3px solid #1e293b}'+
+'.escalera{display:flex;justify-content:center;gap:10px;font-weight:700;color:#1d4ed8;margin:6px 0 2px}.escalera span{border:2px solid #bfdbfe;border-radius:8px;padding:2px 8px;background:#eff6ff}'+
+'.cal{border-collapse:collapse;font-family:Andika,Arial}.cal td,.cal th{border:1px solid #cbd5e1;width:34px;height:28px;text-align:center;font-size:14px}.sudoku{border-collapse:collapse;margin:0 auto}.sudoku td{border:2px solid #64748b;width:52px;height:52px;text-align:center;font-size:26px;font-family:Andika,Arial}.sudoku tr:nth-child(2) td{border-bottom:4px solid #1e293b}.sudoku td:nth-child(2){border-right:4px solid #1e293b}'+
+'.mapa{margin-top:10px;text-align:center}.mc-tema{display:inline-block;background:var(--c);color:#fff;border-radius:14px;padding:8px 24px;font-weight:700;font-size:20px}.mc-ramas{display:flex;gap:12px;margin-top:14px}.mc-rama{flex:1;border:2.5px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}.mc-sub{display:flex;flex-direction:column;gap:8px;padding-left:12px;border-left:3px dashed #cbd5e1}'+
+'.cornell{display:grid;grid-template-columns:1fr 2.2fr;grid-template-rows:520px 150px;border:2.5px solid #64748b;border-radius:12px;overflow:hidden}.cornell>div{padding:8px;background-image:linear-gradient(transparent 31px,#e2e8f0 32px);background-size:100% 32px}.c-izq{border-right:2.5px solid #64748b}.c-res{grid-column:1/3;border-top:2.5px solid #64748b}';
 })();
