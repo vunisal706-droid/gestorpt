@@ -1213,6 +1213,7 @@ function nombreProg(p){ var AR=g('AREAS')||{}; return (p&&p.nombre)||(AR[p&&p.ti
 function aviso(t,tipo){ var f=g('toast'); if(typeof f==='function') f(t,tipo||'info'); else alert(t); }
 
 CQ.renderTab = function(){
+  if(!document.getElementById('cq-tapas-css')){ var st=document.createElement('style'); st.id='cq-tapas-css'; st.textContent='.cq-tapa{position:relative;width:118px;height:160px;padding:10px 8px 8px 14px;border:1px solid #e2e8f0;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,#fff 55%,color-mix(in srgb,var(--cqc) 14%,#fff));box-shadow:0 4px 10px rgba(15,23,42,.12),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit;color:#1e293b;transition:transform .18s,box-shadow .18s;overflow:hidden}\n.cq-tapa:hover{transform:translateY(-5px) rotate(-1.5deg);box-shadow:0 12px 22px rgba(15,23,42,.2),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0}\n.cq-tapa:active{transform:translateY(-1px)}\n.cq-lomo{position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--cqc)}\n.cq-logo{height:20px;max-width:70px;object-fit:contain;margin-bottom:3px}\n.cq-tit{font-weight:800;font-size:.8rem;line-height:1.05;color:var(--cqc)}\n.cq-sub{font-size:.62rem;font-weight:700;color:#f97316;margin-bottom:4px}\n.cq-trim{font-size:.62rem;font-weight:700;background:var(--cqc);color:#fff;border-radius:999px;padding:1px 8px}\n.cq-dib{font-size:1.5rem;margin:auto 0;letter-spacing:2px}\n.cq-pie{font-size:.6rem;color:#64748b;margin-top:auto}\n.cq-abrir{position:absolute;right:0;bottom:0;background:#f97316;color:#fff;font-size:.6rem;font-weight:800;padding:3px 7px;border-radius:8px 0 0 0;opacity:0;transition:opacity .18s}\n.cq-tapa:hover .cq-abrir{opacity:1}\n.cq-off{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:0 2px 5px rgba(15,23,42,.08)}\n.cq-off:hover{transform:none}'; document.head.appendChild(st); }
   var el=document.getElementById('tabCuadernillos'); if(!el) return;
   var id=g('alumnoActual'), al=g('alumnos')||{}, a=al[id]; if(!a){ el.innerHTML=''; return; }
   var c=cfgDe(id,a), progs=a.programas||{}, ids=Object.keys(progs);
@@ -1228,9 +1229,14 @@ CQ.renderTab = function(){
   if(!ids.length){ h+='<div class="empty-state" style="padding:20px">Este alumno/a todavía no tiene programas. Añade uno en la pestaña «Programas».</div>'; }
   ids.forEach(function(pid){ var p=progs[pid], AR=g('AREAS')||{}, inf=AR[p.tipo]||{}, col=inf.color||'#3b82f6';
     h+='<div style="border:1px solid var(--border);border-left:5px solid '+col+';border-radius:10px;padding:10px 12px;margin-bottom:10px">'+
-      '<div style="font-weight:700;font-size:.9rem;margin-bottom:8px">'+(inf.icon||'📄')+' '+H.esc(nombreProg(p))+'</div><div style="display:flex;flex-wrap:wrap;gap:8px">';
+      '<div style="font-weight:700;font-size:.9rem;margin-bottom:8px">'+(inf.icon||'📄')+' '+H.esc(nombreProg(p))+'</div><div style="display:flex;flex-wrap:wrap;gap:16px;padding:4px 0 6px">';
+    var DIB=['🌳🐦🏠','☀️🌷🐞','⛵🐟🌊'];
     [1,2,3].forEach(function(T){ var n=(p.objetivos||[]).filter(function(o){return +(o.trimestre||1)===T;}).length;
-      h+='<button class="btn btn-sm'+(n?' btn-primary':'')+'" '+(n?'':'disabled ')+'onclick="CQ.abrir(\''+pid+'\','+T+')">📒 '+ORD[T-1]+' trimestre'+(n?' · '+n+' obj.':'')+'</button>'; });
+      h+='<button class="cq-tapa'+(n?'':' cq-off')+'" style="--cqc:'+col+'" '+(n?'':'disabled ')+'onclick="CQ.abrir(\''+pid+'\','+T+')" title="'+(n?'Abrir el cuadernillo del '+ORD[T-1]+' trimestre':'Sin objetivos en este trimestre')+'">'+
+        '<span class="cq-lomo"></span>'+(window.__G_LOGO__?'<img class="cq-logo" src="'+window.__G_LOGO__+'" alt="">':'')+
+        '<span class="cq-tit">Mi cuadernillo</span><span class="cq-sub">de trabajo</span>'+
+        '<span class="cq-trim">'+T+'.º trim.</span><span class="cq-dib">'+DIB[T-1]+'</span>'+
+        '<span class="cq-pie">'+(n?n+' objetivo'+(n>1?'s':''):'Sin objetivos')+'</span>'+(n?'<span class="cq-abrir">Abrir ➜</span>':'')+'</button>'; });
     h+='</div></div>'; });
   if(CQ.LZ){ var LZ=CQ.LZ, lzn=c.lz||lzDef(a,c), nv=LZ.NIVELES[lzn-1];
     h+='<div style="border:1px solid var(--border);border-left:5px solid #e11d48;border-radius:10px;padding:10px 12px;margin:14px 0 10px"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">📖 Lecturas comprensivas por niveles</div>'+
