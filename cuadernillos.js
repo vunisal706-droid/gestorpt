@@ -1213,7 +1213,7 @@ function nombreProg(p){ var AR=g('AREAS')||{}; return (p&&p.nombre)||(AR[p&&p.ti
 function aviso(t,tipo){ var f=g('toast'); if(typeof f==='function') f(t,tipo||'info'); else alert(t); }
 
 CQ.renderTab = function(){
-  if(!document.getElementById('cq-tapas-css')){ var st=document.createElement('style'); st.id='cq-tapas-css'; st.textContent='.cq-tapa{position:relative;width:118px;height:160px;padding:10px 8px 8px 14px;border:1px solid #e2e8f0;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,#fff 55%,color-mix(in srgb,var(--cqc) 14%,#fff));box-shadow:0 4px 10px rgba(15,23,42,.12),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit;color:#1e293b;transition:transform .18s,box-shadow .18s;overflow:hidden}\n.cq-tapa:hover{transform:translateY(-5px) rotate(-1.5deg);box-shadow:0 12px 22px rgba(15,23,42,.2),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0}\n.cq-tapa:active{transform:translateY(-1px)}\n.cq-lomo{position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--cqc)}\n.cq-logo{height:20px;max-width:70px;object-fit:contain;margin-bottom:3px}\n.cq-tit{font-weight:800;font-size:.8rem;line-height:1.05;color:var(--cqc)}\n.cq-sub{font-size:.62rem;font-weight:700;color:#f97316;margin-bottom:4px}\n.cq-trim{font-size:.62rem;font-weight:700;background:var(--cqc);color:#fff;border-radius:999px;padding:1px 8px}\n.cq-dib{font-size:1.5rem;margin:auto 0;letter-spacing:2px}\n.cq-pie{font-size:.6rem;color:#64748b;margin-top:auto}\n.cq-abrir{position:absolute;right:0;bottom:0;background:#f97316;color:#fff;font-size:.6rem;font-weight:800;padding:3px 7px;border-radius:8px 0 0 0;opacity:0;transition:opacity .18s}\n.cq-tapa:hover .cq-abrir{opacity:1}\n.cq-off{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:0 2px 5px rgba(15,23,42,.08)}\n.cq-off:hover{transform:none}'; document.head.appendChild(st); }
+  if(!document.getElementById('cq-tapas-css')){ var st=document.createElement('style'); st.id='cq-tapas-css'; st.textContent='.cq-tapa{position:relative;width:118px;height:160px;padding:10px 8px 8px 14px;border:1px solid #e2e8f0;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,#fff 55%,color-mix(in srgb,var(--cqc) 14%,#fff));box-shadow:0 4px 10px rgba(15,23,42,.12),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit;color:#1e293b;transition:transform .18s,box-shadow .18s;overflow:hidden}\n.cq-tapa:hover{transform:translateY(-5px) rotate(-1.5deg);box-shadow:0 12px 22px rgba(15,23,42,.2),3px 3px 0 #f1f5f9,5px 5px 0 #e2e8f0}\n.cq-tapa:active{transform:translateY(-1px)}\n.cq-lomo{position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--cqc)}\n.cq-logo{height:20px;max-width:70px;object-fit:contain;margin-bottom:3px}\n.cq-tit{font-weight:800;font-size:.8rem;line-height:1.05;color:var(--cqc)}\n.cq-sub{font-size:.62rem;font-weight:700;color:#f97316;margin-bottom:4px}\n.cq-trim{font-size:.62rem;font-weight:700;background:var(--cqc);color:#fff;border-radius:999px;padding:1px 8px}\n.cq-dib{font-size:1.35rem;margin:auto 0;letter-spacing:1px;white-space:nowrap}\n.cq-pie{font-size:.6rem;color:#64748b;margin-top:auto}\n.cq-abrir{position:absolute;right:0;bottom:0;background:#f97316;color:#fff;font-size:.6rem;font-weight:800;padding:3px 7px;border-radius:8px 0 0 0;opacity:0;transition:opacity .18s}\n.cq-tapa:hover .cq-abrir{opacity:1}\n.cq-off{filter:grayscale(1);opacity:.45;cursor:not-allowed;box-shadow:0 2px 5px rgba(15,23,42,.08)}\n.cq-off:hover{transform:none}'; document.head.appendChild(st); }
   var el=document.getElementById('tabCuadernillos'); if(!el) return;
   var id=g('alumnoActual'), al=g('alumnos')||{}, a=al[id]; if(!a){ el.innerHTML=''; return; }
   var c=cfgDe(id,a), progs=a.programas||{}, ids=Object.keys(progs);
@@ -1245,6 +1245,12 @@ CQ.renderTab = function(){
       '<label style="font-size:.78rem;font-weight:600">Nivel<br><select class="form-select" style="min-width:260px" onchange="CQ.cambia(\'lz\',+this.value);CQ.cambia(\'lzg\',-1)">'+LZ.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===lzn?' selected':'')+'>'+n.n+' · '+n.nom+' ('+n.curso+')</option>';}).join('')+'</select></label>'+
       (nv.grupos?'<label style="font-size:.78rem;font-weight:600">Sílabas<br><select class="form-select" onchange="CQ.cambia(\'lzg\',+this.value)"><option value="-1">Todas</option>'+nv.grupos.map(function(g,i){return '<option value="'+i+'"'+(c.lzg===i?' selected':'')+'>'+H.esc(g[1])+'</option>';}).join('')+'</select></label>':'')+
       '<button class="btn btn-sm btn-primary" onclick="CQ.abrirLecturas()">📖 Abrir lecturas '+lzn+'</button></div></div>'; }
+  if(CQ.MZ){ var MZ=CQ.MZ, mzn=c.mz||([1,1,1,2,4,5,6,7,7][c.nivel]||1);
+    h+='<div style="border:1px solid var(--border);border-left:5px solid #2563eb;border-radius:10px;padding:10px 12px;margin:14px 0 10px"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">🔢 Matemáticas paso a paso</div>'+
+      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Cuadernillo de matemáticas por niveles (numeración, cálculo mental, operaciones y problemas), en la línea de Matemáticas fáciles y comprensivas de GEU. No depende del programa.</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'+
+      '<label style="font-size:.78rem;font-weight:600">Nivel<br><select class="form-select" style="min-width:260px" onchange="CQ.cambia(\'mz\',+this.value)">'+MZ.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===mzn?' selected':'')+'>'+n.n+' · '+n.nom+' ('+n.curso+')</option>';}).join('')+'</select></label>'+
+      '<button class="btn btn-sm btn-primary" onclick="CQ.abrirMates()">🔢 Abrir matemáticas '+mzn+'</button></div></div>'; }
   h+='<p style="font-size:.72rem;color:var(--text-light);margin-top:8px">Consejo: al imprimir, elige tamaño A4 y escala 100 % («tamaño real») para que las fichas de medir con regla salgan exactas.</p></div>';
   el.innerHTML=h;
 };
@@ -1252,6 +1258,11 @@ CQ.abrirLecturas = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id
   var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
   var op={nivel:lzn, grupos:(c.lzg!=null&&c.lzg>=0)?[c.lzg]:null, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
   var r=CQ.LZ.html(op); op.titulo='Lecturas comprensivas '+lzn+' · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
+  w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close(); };
+CQ.abrirMates = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), mzn=c.mz||([1,1,1,2,4,5,6,7,7][c.nivel]||1), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
+  var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
+  var op={nivel:mzn, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
+  var r=CQ.MZ.html(op); op.titulo='Matemáticas paso a paso '+mzn+' · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
   w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close(); };
 CQ.cambia = function(k, v){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]; var c=cfgDe(id,a); c[k]=v; cfgGuarda(id,c); CQ.renderTab(); };
 CQ.abrir = function(pid, T){
@@ -1773,4 +1784,214 @@ CQ.CSS += '.div{border-collapse:collapse;font-family:Andika,Arial;font-size:26px
 '.cal{border-collapse:collapse;font-family:Andika,Arial}.cal td,.cal th{border:1px solid #cbd5e1;width:34px;height:28px;text-align:center;font-size:14px}.sudoku{border-collapse:collapse;margin:0 auto}.sudoku td{border:2px solid #64748b;width:52px;height:52px;text-align:center;font-size:26px;font-family:Andika,Arial}.sudoku tr:nth-child(2) td{border-bottom:4px solid #1e293b}.sudoku td:nth-child(2){border-right:4px solid #1e293b}'+
 '.mapa{margin-top:10px;text-align:center}.mc-tema{display:inline-block;background:var(--c);color:#fff;border-radius:14px;padding:8px 24px;font-weight:700;font-size:20px}.mc-ramas{display:flex;gap:12px;margin-top:14px}.mc-rama{flex:1;border:2.5px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px}.mc-sub{display:flex;flex-direction:column;gap:8px;padding-left:12px;border-left:3px dashed #cbd5e1}'+
 '.cornell{display:grid;grid-template-columns:1fr 2.2fr;grid-template-rows:520px 150px;border:2.5px solid #64748b;border-radius:12px;overflow:hidden}.cornell>div{padding:8px;background-image:linear-gradient(transparent 31px,#e2e8f0 32px);background-size:100% 32px}.c-izq{border-right:2.5px solid #64748b}.c-res{grid-column:1/3;border-top:2.5px solid #64748b}';
+})();
+/* ==========================================================================
+   MATEMÁTICAS POR NIVELES (inspirado en «Matemáticas fáciles» y
+   «Matemáticas comprensivas» de GEU; fichas propias generadas)
+   ========================================================================== */
+(function(){
+'use strict';
+var CQ = window.CQ, dib = CQ.dib, H = CQ.H, A = CQ.A;
+var MZ = CQ.MZ = {};
+var COL = {U:'#2563eb', D:'#dc2626', C:'#16a34a', UM:'#eab308', DM:'#7c3aed', CM:'#0891b2'};
+var COSAS = [['manzana','manzanas'],['globo','globos'],['pez','peces'],['pelota','pelotas'],['estrella','estrellas'],['flor','flores'],['coche','coches'],['fresa','fresas'],['mariposa','mariposas'],['pollito','pollitos'],['helado','helados'],['lapiz','lápices']];
+var NOM = ['Ana','Leo','Sara','Hugo','Lucía','Omar','Nora','Iker','Aya','Pablo','Marta','Adam','Rocío','Dani'];
+var bx = function(w,h){ return '<span class="cuadro" style="width:'+(w||48)+'px;height:'+(h||40)+'px;vertical-align:middle"></span>'; };
+var ci = function(t){ return '<span class="circ" style="width:'+(t||36)+'px;height:'+(t||36)+'px;vertical-align:middle"></span>'; };
+var modelo = '<div class="mz-mod">'+bx(58,46)+ci(38)+bx(58,46)+'<b>=</b>'+bx(58,46)+'</div>';
+
+/* ---------- Utilidades ---------- */
+function romano(n){ var v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']], s=''; v.forEach(function(p){ while(n>=p[0]){ s+=p[1]; n-=p[0]; } }); return s; }
+var UN=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+var DE=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+var CE=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function letras999(n){ if(n===0) return ''; if(n===100) return 'cien'; var c=Math.floor(n/100), r=n%100, t=[]; if(c) t.push(CE[c]);
+  if(r){ if(r<30) t.push(UN[r]); else { var d=Math.floor(r/10), u=r%10; t.push(DE[d]+(u?' y '+UN[u]:'')); } } return t.join(' '); }
+function enLetras(n){ if(n===0) return 'cero'; var m=Math.floor(n/1000), r=n%1000, t='';
+  if(m) t=(m===1?'mil':letras999(m).replace(/uno$/,'un').replace(/veintiuno$/,'veintiún')+' mil');
+  if(r) t+=(t?' ':'')+letras999(r); return t; }
+var ORDI=['primero','segundo','tercero','cuarto','quinto','sexto','séptimo','octavo','noveno','décimo','undécimo','duodécimo','decimotercero','decimocuarto','decimoquinto','decimosexto','decimoséptimo','decimoctavo','decimonoveno','vigésimo'];
+function cols(n){ var k=['U','D','C','UM','DM','CM']; return k.slice(0,Math.max(1,String(n).length)).reverse(); }
+function cabCol(ks){ return ks.map(function(k){ return '<th style="color:'+COL[k]+'">'+k+'</th>'; }).join(''); }
+/* Operación en vertical con cuadrícula y letras de colores */
+function opC(a,b,sig,extraFilas){ var w=Math.max(String(a).length,String(b).length, sig==='+'?String(a+b).length:0, sig==='×'?String(a*b).length:0), ks=cols(Math.pow(10,w-1)),
+    fila=function(n,s){ var t=String(n).padStart(w,' '); return '<tr><td class="sg">'+(s||'')+'</td>'+t.split('').map(function(c){return '<td>'+(c===' '?'':c)+'</td>';}).join('')+'</tr>'; },
+    vac=function(cls){ return '<tr'+(cls?' class="'+cls+'"':'')+'><td class="sg"></td>'+Array.from({length:w},function(){return '<td></td>';}).join('')+'</tr>'; };
+  var h='<table class="mz-op"><tr><td class="sg"></td>'+cabCol(ks)+'</tr><tr class="ll"><td class="sg"></td>'+Array.from({length:w},function(){return '<td></td>';}).join('')+'</tr>'+fila(a)+fila(b,sig);
+  if(extraFilas){ h+=vac('res'); for(var i=1;i<extraFilas;i++) h+=vac(); h+=vac('res'); } else h+=vac('res');
+  return h+'</table>'; }
+/* División en caja */
+function divC(D,d){ return '<div class="mz-div"><div class="dd">'+D+'</div><div class="ds">'+d+'</div><div class="rr"></div><div class="cc"></div></div>'; }
+function flor(op, ok, r){ var opts=[ok]; while(opts.length<4){ var v=ok+(r.int(2)?1:-1)*(1+r.int(3)); if(v>=0&&opts.indexOf(v)<0) opts.push(v); } opts=r.shuf(opts);
+  var p=[[100,38],[162,100],[100,162],[38,100]], s='<svg viewBox="0 0 200 200" width="190" height="190">';
+  p.forEach(function(q,i){ s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="34" fill="#fff" stroke="#2b2d42" stroke-width="2.5"/><text x="'+q[0]+'" y="'+(q[1]+8)+'" text-anchor="middle" font-size="24" font-family="Andika,Arial">'+opts[i]+'</text>'; });
+  s+='<circle cx="100" cy="100" r="36" fill="#fef3c7" stroke="#2b2d42" stroke-width="2.5"/><text x="100" y="107" text-anchor="middle" font-size="'+(op.length>7?17:21)+'" font-weight="700" font-family="Andika,Arial" fill="#b45309">'+op+'</text></svg>';
+  return s; }
+function rueda(centro, ns){ var s='<svg viewBox="0 0 250 250" width="230" height="230"><circle cx="125" cy="125" r="30" fill="#e0f2fe" stroke="#2b2d42" stroke-width="2.5"/><text x="125" y="134" text-anchor="middle" font-size="26" font-weight="700" font-family="Andika,Arial" fill="#1d4ed8">'+centro+'</text>';
+  ns.forEach(function(n,i){ var a=i*2*Math.PI/ns.length-Math.PI/2, x1=125+60*Math.cos(a), y1=125+60*Math.sin(a), x2=125+102*Math.cos(a), y2=125+102*Math.sin(a);
+    s+='<line x1="'+(125+30*Math.cos(a)).toFixed(1)+'" y1="'+(125+30*Math.sin(a)).toFixed(1)+'" x2="'+(125+80*Math.cos(a)).toFixed(1)+'" y2="'+(125+80*Math.sin(a)).toFixed(1)+'" stroke="#94a3b8" stroke-width="2"/>'+
+      '<circle cx="'+x1.toFixed(1)+'" cy="'+y1.toFixed(1)+'" r="19" fill="#fff" stroke="#2b2d42" stroke-width="2"/><text x="'+x1.toFixed(1)+'" y="'+(y1+7).toFixed(1)+'" text-anchor="middle" font-size="19" font-family="Andika,Arial">'+n+'</text>'+
+      '<rect x="'+(x2-22).toFixed(1)+'" y="'+(y2-17).toFixed(1)+'" width="44" height="34" rx="8" fill="#fff" stroke="#64748b" stroke-width="2.5"/>'; });
+  return s+'</svg>'; }
+function barra(total, pint, color){ var s='<div class="mz-barra">'; for(var i=0;i<total;i++) s+='<span style="'+(i<pint?'background:'+color:'')+'"></span>'; return s+'</div>'; }
+function dibs(id,n,sz,tacha){ var h=''; for(var i=0;i<n;i++) h+='<span class="mz-d'+(tacha&&i>=n-tacha?' tx':'')+'">'+dib(id,{size:sz})+'</span>'; return '<span class="mz-ds">'+h+'</span>'; }
+
+/* ---------- Fichas ---------- */
+var F = {};
+F.cuenta = function(r,max){ var it=[]; for(var i=0;i<6;i++){ var c=r.pick(COSAS), n=1+r.int(max); it.push(H.cel('<div class="mz-caja-d">'+dibs(c[0],n,n>6?34:42)+'</div><div style="margin-top:6px">'+bx(60,48)+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:8px')); }
+  return {tit:'Cuenta y escribe cuántos hay', acc:'cuenta', body:H.grid(it,2,16), nota:'Que toque cada dibujo al contar y diga el número en voz alta. El último número que dice es el total.'}; };
+F.colorea = function(r,max){ var h=''; for(var i=0;i<6;i++){ var n=1+r.int(max), c=r.pick(COSAS); h+='<div class="fila" style="gap:14px;margin:8px 0"><span class="mz-num">'+n+'</span>'+dibs(c[0],max,max>8?36:44)+'</div>'; }
+  return {tit:'Colorea tantos como dice el número', acc:'colorea', body:h, nota:'Antes de colorear, que cuente en voz alta señalando con el dedo. Si se pasa, tachamos y contamos otra vez.'}; };
+F.falta = function(r,meta){ var it=[], cs=['#3b82f6','#e8524a','#22c55e','#f59e0b'];
+  for(var i=0;i<8;i++){ var n=1+r.int(meta-1); it.push(H.cel(barra(meta,n,cs[i%4])+'<div class="mz-mod" style="margin-top:6px"><span class="mz-num" style="min-width:34px">'+n+'</span><b>+</b>'+bx(50,40)+'<b>=</b><span class="mz-num" style="min-width:34px">'+meta+'</span></div>')); }
+  return {tit:'¿Cuánto falta para llegar al '+meta+'?', acc:'cuenta', body:H.grid(it,2,18), nota:'Que cuente los cuadros vacíos de cada barra. Podéis usar regletas: ¿qué regleta pongo al lado para que mida '+meta+'?'}; };
+F.sumaDib = function(r,max){ var it=[]; for(var i=0;i<6;i++){ var c=r.pick(COSAS), a=1+r.int(Math.max(1,max/2)), b=1+r.int(Math.max(1,max-a-1)); if(a+b>max) b=max-a;
+    it.push(H.cel('<div class="fila" style="gap:8px;justify-content:center;flex-wrap:wrap">'+dibs(c[0],a,30)+'<b style="font-size:26px">+</b>'+dibs(c[0],b,30)+'</div><div class="mz-mod">'+bx(44,38)+'<b>+</b>'+bx(44,38)+'<b>=</b>'+bx(44,38)+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:6px')); }
+  return {tit:'Juntamos: suma con dibujos', acc:'cuenta', body:H.grid(it,2,14), nota:'Sumar es juntar. Que cuente un grupo, después el otro, y al final todos juntos.'}; };
+F.restaDib = function(r,max){ var it=[]; for(var i=0;i<6;i++){ var c=r.pick(COSAS), a=3+r.int(Math.max(1,max-2)), b=1+r.int(a-1);
+    it.push(H.cel(dibs(c[0],a,30,b)+'<div class="mz-mod">'+bx(44,38)+'<b>−</b>'+bx(44,38)+'<b>=</b>'+bx(44,38)+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:6px')); }
+  return {tit:'Quitamos: resta con dibujos', acc:'tacha', body:H.grid(it,2,14), nota:'Restar es quitar. Cuenta todos, después los tachados, y por último los que quedan sin tachar.'}; };
+F.serie = function(r,max,paso){ var h=''; for(var i=0;i<6;i++){ var p=paso||r.pick([1,2]), st=r.int(Math.max(1,max-p*7)), dir=(max>=50&&r()<0.3)?-1:1, it=[];
+    if(dir<0) st=st+p*7; for(var k=0;k<8;k++){ var v=st+dir*p*k; it.push(r()<0.45||k===0?'<span class="mz-sb">'+v+'</span>':'<span class="mz-sb hueco"></span>'); }
+    h+='<div class="mz-ser"><span class="mz-tag">'+(dir<0?'−':'+')+p+'</span>'+it.join('<span class="mz-fl">›</span>')+'</div>'; }
+  return {tit:'Completa la serie', acc:'escribe', body:h, nota:'Mira el número de la etiqueta: dice de cuánto en cuánto se avanza. Podéis decir la serie en voz alta dando palmadas.'}; };
+F.antPost = function(r,max){ var rows=''; for(var i=0;i<8;i++){ var n=1+r.int(max-1); rows+='<tr><td></td><td class="n">'+n+'</td><td></td></tr>'; }
+  return {tit:'El número de antes y el de después', acc:'escribe', body:'<table class="cdu mz-ap"><tr><th>Anterior</th><th>Número</th><th>Posterior</th></tr>'+rows+'</table>', nota:'El anterior es uno menos (−1) y el posterior, uno más (+1). Se puede ayudar con la recta numérica o la tabla del 100.'}; };
+F.flores = function(r,L){ var it=[]; for(var i=0;i<4;i++){ var a,b,s,ok;
+    if(L<=1){ a=1+r.int(6); b=1+r.int(10-a); } else if(L<=2){ a=5+r.int(10); b=1+r.int(20-a); } else if(L<=3){ a=10*(1+r.int(7))+r.int(5); b=r.int(5)+10*r.int(2); } else if(L<=4){ a=90+r.int(9); b=3+r.int(9); } else { a=10*(5+r.int(40)); b=10*(1+r.int(9)); }
+    s=r()<0.6||L<=1?'+':'−'; if(s==='−'){ if(b>a){ var t=a; a=b; b=t; } ok=a-b; } else ok=a+b;
+    it.push(H.cel(flor(a+' '+s+' '+b,ok,r))); }
+  return {tit:'Calcula mentalmente y colorea el resultado', acc:'colorea', body:H.grid(it,2,18), nota:'Calcula la operación del centro de cabeza (o con los dedos/regletas) y colorea el pétalo correcto. Solo hay uno bueno en cada flor.'}; };
+F.ruedas = function(r,L){ var it=[]; for(var i=0;i<2;i++){ var k=L<=1?r.pick([1,2]):L<=2?r.pick([2,3,5]):L<=3?r.pick([10,5,9]):L<=4?r.pick([9,10,11]):r.pick([100,50,20]), sg=(i===1&&L>=2)?'−':'+', ns=[];
+    var lim=L<=1?8:L<=2?15:L<=3?80:L<=4?90:800; for(var j=0;j<6;j++){ var v=(sg==='−'?k:0)+r.int(lim); if(L>=5) v=10*Math.round(v/10)+(sg==='−'?k:0); ns.push(v); }
+    it.push(H.cel(rueda(sg+k,ns))); }
+  return {tit:'La rueda de cálculo', acc:'escribe', body:H.grid(it,2,10), nota:'En el centro está lo que hay que hacer. Aplica la operación a cada número del círculo y escribe el resultado en su casilla de fuera.'}; };
+F.colorOps = function(r,L){ var obj=L<=1?r.pick([5,7,8,10]):L<=2?r.pick([10,12,15]):L<=3?r.pick([20,30,50]):L<=4?r.pick([100,102,105]):r.pick([200,500]), ops=[];
+  while(ops.length<12){ var ok=ops.filter(function(o){return o[1];}).length<5&&r()<0.5, s=r()<0.5?'+':'−', a,b,v;
+    v=ok?obj:obj+(r.int(2)?1:-1)*(1+r.int(L<=2?3:L<=3?10:L<=4?5:50)); if(v<=0) continue;
+    if(s==='+'){ a=r.int(v); if(L>=4&&L<5) a=v-(1+r.int(12)); b=v-a; } else { b=1+r.int(L<=1?3:L<=2?8:L<=4?15:200); a=v+b; }
+    var t=a+' '+s+' '+b; if(ops.some(function(o){return o[0]===t;})) continue; ops.push([t,v===obj]); }
+  return {tit:'Colorea las operaciones que dan '+obj, acc:'colorea', body:'<div class="mz-obj">'+obj+'</div>'+H.grid(r.shuf(ops).map(function(o){return '<div class="mz-tile">'+o[0]+'</div>';}),3,14),
+    nota:'Calcula cada operación (puede usar papel). Solo se colorean las que dan exactamente '+obj+'.'}; };
+F.vert = function(r,tipo,L,n){ var it=[]; n=n||8;
+  for(var i=0;i<n;i++){ var a,b;
+    if(L<=2){ a=10+r.int(10); b=1+r.int(8); if(tipo==='+'){ if(a%10+b>9) b=9-a%10; } else { if(b>a%10) b=a%10; } }
+    else if(L<=3){ a=20+r.int(70); b=10+r.int(Math.max(1,a-20)); var au=a%10, bu=b%10; if(tipo==='+'){ b=b-bu+r.int(10-au); if(Math.floor(a/10)+Math.floor(b/10)>9) b=b%10+10; } else { b=b-bu+r.int(au+1); if(b>a) b=a%10; } }
+    else if(L<=4){ if(tipo==='+'){ var u1=1+r.int(9), u2=10-u1+r.int(u1); a=10*(1+r.int(8))+u1; b=10*r.int(Math.min(9,18-Math.floor(a/10)))+u2; }
+      else { var v1=r.int(8), v2=v1+1+r.int(8-v1); a=10*(3+r.int(16))+v1; b=10*r.int(Math.floor(a/10)-1)+v2; } }
+    else if(L<=5){ a=120+r.int(780); b=30+r.int(tipo==='+'?Math.min(400,999-a):a-40); }
+    else { a=1000+r.int(8900); b=100+r.int(tipo==='+'?Math.min(4000,9999-a):a-200); }
+    it.push(opC(a,Math.max(0,b),tipo)); }
+  var nom=tipo==='+'?'Sumas':'Restas', llev=L>=4;
+  return {tit:nom+(llev?' llevando':L>=3?' sin llevar':''), acc:'cuenta', body:H.grid(it,4,20),
+    nota:(tipo==='+'?'Empezamos siempre por las unidades (U, azul). ':'Empezamos por las unidades. ')+(llev?(tipo==='+'?'Si la suma pasa de 9, escribimos las unidades y «nos llevamos» la decena en la fila pequeña de arriba.':'Si arriba hay menos que abajo, pedimos una decena prestada a la columna de al lado.'):'Cada cifra va en su columna: U debajo de U, D debajo de D.')}; };
+F.problemas = function(r,L,tipos){ var ps=[], usados={};
+  for(var i=0;i<(L<=2?4:3);i++){ var n=r.pick(NOM), n2=r.pick(NOM.filter(function(x){return x!==n;})), c=r.pick(COSAS), t=r.pick(tipos), a,b,txt,sol;
+    var mx=L<=1?6:L<=2?12:L<=3?50:L<=4?90:L<=6?(L<=5?500:900):(t==='compara'?900:5000);
+    a=2+r.int(mx); b=1+r.int(Math.max(1,Math.floor(mx/2)));
+    if(t==='junta'){ txt=n+' tiene '+a+' '+c[1]+' y le dan '+b+' más. ¿Cuántos '+c[1]+' tiene ahora?'; sol=n+' tiene ___ '+c[1]+'.'; }
+    else if(t==='quita'){ a=a+b; txt=n+' tenía '+a+' '+c[1]+' y se le han perdido '+b+'. ¿Cuántos '+c[1]+' le quedan?'; sol=n+' tiene ___ '+c[1]+'.'; }
+    else if(t==='compara'){ a=a+b; txt=n+' tiene '+a+' '+c[1]+' y '+n2+' tiene '+(a-b)+'. ¿Cuántos '+c[1]+' tiene '+n+' más que '+n2+'?'; sol=n+' tiene ___ '+c[1]+' más.'; }
+    else if(t==='falta'){ a=a+b; txt=n+' quiere reunir '+a+' '+c[1]+'. Ya tiene '+(a-b)+'. ¿Cuántos '+c[1]+' le faltan?'; sol=n.split(' ')[0]+' le faltan ___ '+c[1]+'.'; sol='Le faltan ___ '+c[1]+'.'; }
+    else if(t==='dinero'){ a=20+r.int(80); b=5+r.int(a-10); txt=n+' tiene '+a+' céntimos y gasta '+b+' céntimos en una chuchería. ¿Cuántos céntimos le quedan?'; sol='Le quedan ___ céntimos.'; }
+    else if(t==='mult'){ a=2+r.int(L>=7?20:8); b=2+r.int(L>=7?12:8); txt='En cada caja hay '+a+' '+c[1]+'. ¿Cuántos '+c[1]+' hay en '+b+' cajas?'; sol='Hay ___ '+c[1]+'.'; }
+    else if(t==='div'){ b=2+r.int(L>=7?8:4); a=b*(2+r.int(L>=7?15:8)); txt=n+' reparte '+a+' '+c[1]+' entre '+b+' amigos a partes iguales. ¿Cuántos '+c[1]+' le tocan a cada uno?'; sol='A cada uno le tocan ___ '+c[1]+'.'; }
+    else if(t==='dosPasos'){ var p1=2+r.int(9), q=2+r.int(5), p2=3+r.int(15), pago=Math.ceil((p1*q+p2+5)/10)*10; txt=n+' compra '+q+' cuadernos a '+p1+' € cada uno y una mochila de '+p2+' €. Paga con '+pago+' €. ¿Cuánto dinero le devuelven?'; sol='Le devuelven ___ €.'; }
+    var cara=t==='dosPasos'||t==='dinero'?'moneda':c[0];
+    var trabajo = L<=3 ? modelo : '<div class="prob"><div><b>Datos</b></div><div class="mz-cuad"><b>Operación</b></div><div><b>Pienso</b><br>¿Junto, quito, reparto…?</div></div>';
+    ps.push(H.caja('<div class="fila" style="gap:12px;align-items:flex-start"><div class="texto" style="flex:1;margin:0 0 8px;font-size:18.5px">'+(i+1)+'. '+txt+'</div>'+dib(cara,{size:64})+'</div>'+trabajo+'<div class="mz-sol"><b>Solución:</b> '+sol.replace('___','<i></i>')+'</div>','margin-bottom:12px')); }
+  return {tit:'Lee, piensa y resuelve', acc:'piensa', body:ps.join(''), nota:'1) Leemos dos veces. 2) Subrayamos los números. 3) ¿Qué me preguntan? 4) ¿Junto, quito, repito o reparto? 5) Opero y compruebo que la solución tiene sentido.'}; };
+F.inventa = function(r,L){ var s=[['Jorge tiene '+(20+r.int(70))+' céntimos y gasta '+(5+r.int(15))+' céntimos.','moneda'],['En el patio hay '+(10+r.int(20))+' niños y llegan '+(3+r.int(9))+' más.','pelota'],['En una caja hay '+(30+r.int(40))+' lápices. Se rompen '+(2+r.int(8))+'.','lapiz'],['En el autobús van '+(15+r.int(25))+' personas y se bajan '+(3+r.int(9))+'.','autobus']];
+  s=r.take(s,2); return {tit:'Lee, escribe una pregunta y resuelve', acc:'escribe', body:s.map(function(x){ return H.caja('<div class="fila" style="gap:12px"><div class="texto" style="flex:1;margin:0">'+x[0]+'</div>'+dib(x[1],{size:60})+'</div><div class="mz-preg">¿<i></i>?</div><div class="prob" style="margin-top:8px"><div><b>¿Qué tengo que hacer?</b></div><div class="mz-cuad"><b>Operación</b></div><div><b>Solución</b></div></div>','margin-bottom:16px'); }).join(''),
+    nota:'Primero inventa una pregunta que se pueda contestar con los datos. Después la resuelve. Hay varias preguntas posibles: todas valen si tienen sentido.'}; };
+F.tabla100 = function(r,desde){ var h='<table class="mz-100">'; for(var f=0;f<10;f++){ h+='<tr>'; for(var c=0;c<10;c++){ var v=desde+f*10+c; h+='<td>'+(r()<0.55?v:'')+'</td>'; } h+='</tr>'; }
+  return {tit:'Completa la tabla de los números', acc:'escribe', body:h+'</table>', nota:'Hacia la derecha se suma 1; hacia abajo se suma 10. Que busque la pista en la fila o en la columna.'}; };
+F.cdu = function(r,max){ var x={L:max<=99?3:5,r:r,ind:max>999?'hasta 9999':'',obj:''}; return A.numCDU(x); };
+F.descompone = function(r,max){ var rows=''; for(var i=0;i<6;i++){ var n=Math.floor(max/10)+r.int(max-Math.floor(max/10)), ks=cols(n);
+    rows+='<div class="mz-desc"><span class="mz-num">'+n+'</span><b>=</b>'+ks.map(function(k){return bx(42,36)+'<span style="color:'+COL[k]+';font-weight:800">'+k+'</span>';}).join(' + ')+'<b>=</b>'+ks.map(function(){return bx(60,36);}).join(' + ')+'</div>'; }
+  return {tit:'Descompón los números', acc:'escribe', body:rows, nota:'Ejemplo: 345 = 3 C + 4 D + 5 U = 300 + 40 + 5. Cada letra tiene su color del cole (U azul, D rojo, C verde, UM amarillo).'}; };
+F.mult = function(r,cifB){ var it=[]; for(var i=0;i<(cifB>1?6:8);i++){ var a=cifB>1?100+r.int(900):12+r.int(cifB?300:80), b=cifB>1?12+r.int(80):2+r.int(8); it.push(opC(a,b,'×',cifB>1?2:0)); }
+  return {tit:'Multiplica', acc:'cuenta', body:H.grid(it,cifB>1?3:4,22), nota:cifB>1?'Primero multiplicamos por las unidades; después por las decenas, dejando un hueco a la derecha. Al final sumamos.':'Multiplicamos empezando por las unidades. Si el resultado pasa de 9, nos llevamos las decenas a la columna siguiente.'}; };
+F.repite = function(r){ var it=[]; for(var i=0;i<6;i++){ var c=r.pick(COSAS), g=2+r.int(2), n=2+r.int(3), grupos=''; for(var k=0;k<g;k++) grupos+='<span class="mz-grupo">'+dibs(c[0],n,30)+'</span>';
+    it.push(H.cel('<div class="fila" style="gap:6px;justify-content:center;flex-wrap:wrap">'+grupos+'</div><div class="mz-mod" style="font-size:18px">'+Array.from({length:g},function(){return bx(36,32);}).join('<b>+</b>')+'<b>=</b>'+bx(40,32)+'</div><div class="mz-mod">'+bx(40,34)+'<b>×</b>'+bx(40,34)+'<b>=</b>'+bx(40,34)+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:6px')); }
+  return {tit:'Multiplicar es sumar lo mismo varias veces', acc:'cuenta', body:H.grid(it,2,14), nota:'Cuenta cuántos grupos hay y cuántos hay en cada grupo. 3 grupos de 4 = 4 + 4 + 4 = 3 × 4.'}; };
+F.dobleTriple = function(r){ var it=[]; for(var i=0;i<12;i++){ var n=2+r.int(i<6?20:12), t=i%3; it.push('<div class="cmp" style="white-space:nowrap">'+(t===0?'El doble de '+n:t===1?'El triple de '+n:'La mitad de '+(n*2))+' es '+bx(60,40)+'</div>'); }
+  var cad=''; var v=2+r.int(4); for(var k=0;k<6;k++){ cad+=(k===0?'<span class="mz-sb">'+v+'</span>':'<span class="mz-sb hueco"></span>')+(k<5?'<span class="mz-fl">×2 ›</span>':''); }
+  return {tit:'Doble, triple y mitad', acc:'cuenta', body:H.grid(it,2,14)+H.caja('<div class="sub">Completa calculando siempre el doble</div><div class="mz-ser" style="justify-content:center">'+cad+'</div>','margin-top:16px'), nota:'Doble = × 2. Triple = × 3. Mitad = repartir entre 2.'}; };
+F.reparte = function(r){ var c=r.pick(COSAS), p=2+r.int(3), n=p*(2+r.int(3));
+  var platos=Array.from({length:p},function(){return '<span class="mz-plato"></span>';}).join('');
+  var it=[]; for(var i=0;i<8;i++){ var d=2+r.int(4), q=1+r.int(9), D=d*q+(i>=4?1+r.int(d-1):0); it.push(divC(D,d)); }
+  return {tit:'Repartir: la división', acc:'piensa', body:H.caja('<div class="fila" style="gap:12px"><div class="texto" style="flex:1;margin:0">Reparte '+n+' '+c[1]+' en '+p+' platos, poniendo los mismos en cada uno. Dibújalos.</div>'+dibs(c[0],Math.min(n,6),30)+'</div><div class="fila" style="gap:14px;justify-content:center;margin:10px 0">'+platos+'</div><div class="mz-sol">En cada plato hay <i></i> '+c[1]+'. ¿Sobra alguno? <i style="width:80px"></i></div>')+
+    '<div class="sub" style="margin-top:14px">Divide. ¿Es exacta (resto 0) o inexacta?</div>'+H.grid(it,4,16),
+    nota:'Dividendo dentro de la caja, divisor fuera. Buscamos en la tabla del divisor el número que más se acerca sin pasarse. Si el resto es 0, la división es exacta.'}; };
+F.divs = function(r,cifD){ var it=[]; for(var i=0;i<6;i++){ var d=cifD>1?12+r.int(30):2+r.int(8), q=cifD>1?10+r.int(60):11+r.int(90), D=d*q+r.int(d); it.push('<div>'+divC(D,d)+'<div class="mz-prueba">Prueba: '+bx(34,26)+' × '+bx(34,26)+' + '+bx(28,26)+' = '+bx(50,26)+'</div></div>'); }
+  return {tit:'Divide y haz la prueba', acc:'cuenta', body:H.grid(it,2,24), nota:'Prueba de la división: divisor × cociente + resto = dividendo. El resto siempre tiene que ser menor que el divisor.'}; };
+F.por10 = function(r){ var it=[]; for(var i=0;i<14;i++){ var n=2+r.int(98), k=r.pick([10,100,1000]); it.push('<div class="cmp" style="white-space:nowrap">'+n+' × '+k+' = '+bx(80,40)+'</div>'); }
+  return {tit:'Multiplico por 10, 100 y 1000', acc:'cuenta', body:H.grid(it,2,14), nota:'Para multiplicar por 10, 100 o 1000 añadimos uno, dos o tres ceros a la derecha del número.'}; };
+F.grandes = function(r){ var rows=''; for(var i=0;i<5;i++){ var n=10000+r.int(890000); rows+='<tr><td class="n">'+n.toLocaleString('es-ES')+'</td>'+cols(n).map(function(){return '<td></td>';}).join('')+'</tr>'; }
+  var ks=['CM','DM','UM','C','D','U'], esc=''; for(var j=0;j<3;j++){ var m=1000+r.int(98000); esc+='<div class="preg">'+(j+1)+'. '+H.may(enLetras(m))+'</div>'+H.pauta(1); }
+  return {tit:'Números de cinco y seis cifras', acc:'escribe', body:'<table class="cdu"><tr><th>Número</th>'+cabCol(ks)+'</tr>'+rows+'</table><div class="sub" style="margin-top:14px">Escribe con cifras</div>'+esc,
+    nota:'El punto separa los miles: 245.318 se lee «doscientos cuarenta y cinco mil trescientos dieciocho».'}; };
+F.romanos = function(r){ var it=[]; var ns=r.take([4,6,9,11,14,19,24,29,36,40,45,49,52,64,90,99,101,150,500,1000],10);
+  it=ns.map(function(n,i){ return '<div class="cmp" style="white-space:nowrap">'+(i<5?n+' = '+bx(90,40):romano(n)+' = '+bx(70,40))+'</div>'; });
+  return {tit:'Números romanos', acc:'escribe', body:'<div class="mz-rom">'+[['I',1],['V',5],['X',10],['L',50],['C',100],['D',500],['M',1000]].map(function(p){return '<span><b>'+p[0]+'</b>'+p[1]+'</span>';}).join('')+'</div>'+H.grid(it,2,14)+
+    H.caja('<div class="sub">Recuerda</div><div style="font-size:16px">Una letra a la derecha de otra mayor, suma (VI = 6). Una letra a la izquierda de otra mayor, resta (IV = 4). No se repite una letra más de tres veces.</div>','margin-top:14px'),
+    nota:'Podéis buscar números romanos en relojes, capítulos de libros o nombres de reyes.'}; };
+F.ordinales = function(r){ var ns=r.take([1,2,3,4,5,6,7,8,9,10,11,12,15,20],8), it=ns.map(function(n){ return '<div class="cmp" style="white-space:nowrap">'+n+'.º → '+bx(170,40)+'</div>'; });
+  return {tit:'Los números ordinales', acc:'escribe', body:'<div class="texto">En una carrera, '+r.pick(NOM)+' llega en '+ORDI[2]+' lugar y su amiga, justo detrás. ¿En qué puesto llega su amiga?</div>'+H.pauta(1)+H.grid(it,2,14),
+    nota:'Los ordinales dicen el orden o la posición: 1.º primero, 2.º segundo, 3.º tercero…'}; };
+F.decimales = function(r){ var it=[]; for(var i=0;i<6;i++){ var a=(100+r.int(2000))/100, b=(50+r.int(900))/100; it.push('<div class="cmp" style="white-space:nowrap;font-size:18px">'+a.toFixed(2).replace('.',',')+' € + '+b.toFixed(2).replace('.',',')+' € = '+bx(90,40)+'</div>'); }
+  var lista=[['cuaderno',1.25+r.int(4)*0.5],['lápiz',0.6+r.int(3)*0.1],['goma',0.8],['regla',1.5],['estuche',4.95]].map(function(p){return '<tr><td>'+p[0]+'</td><td>'+p[1].toFixed(2).replace('.',',')+' €</td></tr>';}).join('');
+  return {tit:'Euros y céntimos', acc:'cuenta', body:H.grid(it,2,14)+H.caja('<div class="fila" style="gap:18px;align-items:flex-start"><table class="geo" style="width:auto">'+lista+'</table><div style="flex:1"><div class="sub">Compras un cuaderno y una regla. ¿Cuánto pagas? Si das 5 €, ¿cuánto te devuelven?</div><div class="mz-cuad" style="height:150px;border:2px solid #cbd5e1;border-radius:10px"></div></div></div>','margin-top:14px'),
+    nota:'Al sumar euros con céntimos, colocamos las comas una debajo de otra. 1 € = 100 céntimos.'}; };
+F.compara = function(r,L){ return A.comparar({L:L,r:r,ind:L>=6?'9999':'',obj:''}); };
+F.tablas = function(r,L){ return A.tablas({L:L,r:r,ind:'',obj:''}); };
+F.monedas = function(r,L){ return A.monedas({L:L,r:r,ind:'',obj:''}); };
+F.fracciones = function(r){ return A.fracciones({L:6,r:r,ind:'',obj:''}); };
+F.medir = function(r){ return A.medir({L:5,r:r,ind:'',obj:''}); };
+F.geometria = function(r){ return A.geometria({L:5,r:r,ind:'',obj:''}); };
+F.grafico = function(r,L){ return A.pictograma({L:L,r:r,ind:'',obj:''}); };
+
+/* ---------- Niveles ---------- */
+MZ.NIVELES = [
+ {n:1,nom:'Números hasta el 10',curso:'Infantil 5 años · 1.º',color:'#f59e0b',fichas:function(r){ return [F.cuenta(r,10),F.colorea(r,8),F.serie(r,10,1),F.antPost(r,10),F.falta(r,10),F.sumaDib(r,10),F.restaDib(r,9),F.flores(r,1),F.colorOps(r,1),F.ruedas(r,1),F.problemas(r,1,['junta','quita']),F.sumaDib(r,9)]; }},
+ {n:2,nom:'Números hasta el 20',curso:'1.º de Primaria',color:'#ef4444',fichas:function(r){ return [F.cuenta(r,15),F.antPost(r,20),F.serie(r,20),F.falta(r,20),F.sumaDib(r,15),F.restaDib(r,15),F.vert(r,'+',2,8),F.vert(r,'−',2,8),F.flores(r,2),F.ruedas(r,2),F.colorOps(r,2),F.compara(r,2),F.problemas(r,2,['junta','quita','falta'])]; }},
+ {n:3,nom:'Hasta el 99: sumas y restas sin llevar',curso:'1.º · 2.º de Primaria',color:'#22c55e',fichas:function(r){ return [F.cdu(r,99),F.tabla100(r,0),F.serie(r,99,10),F.antPost(r,99),F.compara(r,3),F.vert(r,'+',3),F.vert(r,'−',3),F.flores(r,3),F.ruedas(r,3),F.colorOps(r,3),F.monedas(r,3),F.problemas(r,3,['junta','quita','compara']),F.inventa(r,3)]; }},
+ {n:4,nom:'Sumas y restas llevando hasta el 199',curso:'2.º de Primaria',color:'#3b82f6',fichas:function(r){ return [F.tabla100(r,100),F.falta(r,20),F.flores(r,4),F.vert(r,'+',4),F.vert(r,'−',4),F.colorOps(r,4),F.ruedas(r,4),F.vert(r,'+',4,8),F.monedas(r,4),F.problemas(r,4,['junta','quita','compara','dinero']),F.inventa(r,4),F.problemas(r,4,['falta','dinero','junta'])]; }},
+ {n:5,nom:'Hasta el 999 y empiezo a multiplicar',curso:'2.º · 3.º de Primaria',color:'#8b5cf6',fichas:function(r){ return [F.cdu(r,999),F.descompone(r,999),F.serie(r,999,100),F.compara(r,5),F.vert(r,'+',5),F.vert(r,'−',5),F.flores(r,5),F.repite(r),F.tablas(r,4),F.tablas(r,5),F.dobleTriple(r),F.monedas(r,5),F.problemas(r,5,['junta','quita','mult','compara'])]; }},
+ {n:6,nom:'Multiplicar y dividir',curso:'3.º · 4.º de Primaria',color:'#0891b2',fichas:function(r){ return [F.cdu(r,9999),F.compara(r,6),F.tablas(r,5),F.mult(r,1),F.mult(r,0),F.dobleTriple(r),F.reparte(r),F.divs(r,1),F.por10(r),F.vert(r,'−',6),F.fracciones(r),F.medir(r),F.grafico(r,5),F.problemas(r,6,['mult','div','quita','junta'])]; }},
+ {n:7,nom:'Números grandes y problemas',curso:'5.º · 6.º de Primaria',color:'#db2777',fichas:function(r){ return [F.grandes(r),F.romanos(r),F.ordinales(r),F.vert(r,'+',7),F.vert(r,'−',7),F.mult(r,2),F.divs(r,2),F.por10(r),F.decimales(r),F.fracciones(r),F.geometria(r),F.grafico(r,6),F.problemas(r,7,['mult','div','dosPasos']),F.problemas(r,7,['dosPasos','compara','div'])]; }}
+];
+
+MZ.html = function(op){ var niv=MZ.NIVELES[op.nivel-1]||MZ.NIVELES[0], r=CQ.rng((op.semilla||'')+'|mz|'+niv.n), pags=niv.fichas(r), logo=op.logo||'', html='';
+  var sec='Matemáticas '+niv.n+' · '+niv.nom;
+  html+='<section class="pag portada"><div class="marco"><div class="port-in">'+(logo?'<img class="logo" src="'+logo+'" alt="CEIP Capitulaciones">':'')+
+    '<h1>Matemáticas<br><span>paso a paso</span></h1><div class="port-area" style="font-size:40px;padding:4px 30px">'+niv.n+'</div><div class="port-area">'+H.esc(niv.nom)+'</div><div class="port-trim">'+H.esc(niv.curso)+'</div>'+
+    '<div class="mz-port">'+['1','+','2','=','3'].map(function(t,i){return '<span style="background:'+['#2563eb','#f59e0b','#dc2626','#64748b','#16a34a'][i]+'">'+t+'</span>';}).join('')+'</div>'+
+    '<div class="port-deco">'+['lapiz','manzana','estrella','reloj','pelota','moneda'].map(function(d){return dib(d,{size:64});}).join('')+'</div>'+
+    '<div class="port-nom">Me llamo: <i></i></div><div class="port-pie">Aula de Pedagogía Terapéutica · CEIP Capitulaciones'+(op.curso?' · Curso '+H.esc(op.curso):'')+'</div></div></div></section>';
+  pags.forEach(function(p,i){ p.num=i+1; p.sec=sec; p.color=['#2563eb','#dc2626','#16a34a','#f59e0b','#7c3aed','#0891b2'][i%6]; html+=CQ._pagina(p); });
+  html+='<section class="pag diploma"><div class="marco"><div class="dip">'+(logo?'<img class="logo" src="'+logo+'" alt="">':'')+'<h1>¡Soy un crack de las mates!</h1><div class="estrellas">★ ★ ★ ★ ★</div><p>Este diploma es para</p><i class="lin" style="width:70%;display:block;margin:30px auto"></i><p>por terminar Matemáticas paso a paso '+niv.n+'<br>con mucho esfuerzo.</p><div class="firmas"><span>Fecha: <i class="lin"></i></span><span>Firma: <i class="lin"></i></span></div></div></div></section>';
+  return {html:html,total:pags.length,nivel:niv};
+};
+MZ.enLetras = enLetras; MZ.romano = romano;
+
+CQ.CSS += '.mz-mod{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:24px}.mz-mod b{font-size:26px;color:#475569}'+
+'.mz-num{display:inline-block;font-family:Andika,Arial;font-size:30px;font-weight:700;min-width:48px;text-align:center;color:#1d4ed8}'+
+'.mz-ds{display:inline-flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:100%}.mz-d{position:relative;display:inline-block}.mz-d.tx:after{content:"";position:absolute;inset:-2px;background:linear-gradient(45deg,transparent 45%,#dc2626 45%,#dc2626 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#dc2626 45%,#dc2626 55%,transparent 55%)}'+
+'.mz-caja-d{min-height:110px;display:flex;align-items:center;justify-content:center}'+
+'.mz-barra{display:inline-flex;flex-wrap:wrap;width:max-content;max-width:290px;border:2.5px solid #2b2d42;border-radius:4px}.mz-barra span{width:26px;height:26px;border:1px solid #2b2d42;background:#fff}'+
+'.mz-ser{display:flex;align-items:center;gap:4px;margin:12px 0;flex-wrap:nowrap}.mz-sb{display:inline-flex;align-items:center;justify-content:center;min-width:50px;height:42px;border:2.5px solid #64748b;border-radius:10px;font-family:Andika,Arial;font-size:22px;font-weight:700;padding:0 4px}.mz-sb.hueco{border-style:dashed;background:#f8fafc}.mz-fl{color:#94a3b8;font-size:20px;font-weight:700}.mz-tag{background:var(--c);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;margin-right:6px;font-size:16px}'+
+'.mz-ap td{width:150px}.mz-obj{width:max-content;margin:0 auto 14px;background:var(--c);color:#fff;font-size:34px;font-weight:700;border-radius:50%;width:80px;height:80px;display:flex;align-items:center;justify-content:center}'+
+'.mz-tile{border:2.5px solid #64748b;border-radius:14px;padding:12px 6px;font-family:Andika,Arial;font-size:24px;width:100%;text-align:center}'+
+'.mz-op{border-collapse:collapse;font-family:Andika,Arial;font-size:28px;margin:0 auto}.mz-op td,.mz-op th{width:36px;height:40px;text-align:center;border:1px solid #bfdbfe}.mz-op th{font-size:15px;font-weight:800;border:0;height:22px}.mz-op .sg{border:0;width:24px;color:#475569}.mz-op .ll td{height:20px;font-size:14px;border-color:#e2e8f0}.mz-op .ll .sg{border:0}.mz-op .res td{border-top:3px solid #1e293b}.mz-op .res .sg{border-top:0}'+
+'.mz-div{display:inline-grid;grid-template-columns:auto auto;font-family:Andika,Arial;font-size:28px}.mz-div .dd{padding:2px 10px 2px 4px;letter-spacing:2px}.mz-div .ds{border-left:3px solid #1e293b;border-bottom:3px solid #1e293b;padding:2px 14px;min-width:60px}.mz-div .rr{height:70px}.mz-div .cc{height:44px}'+
+'.mz-prueba{font-size:14px;margin-top:4px;color:#475569;white-space:nowrap}'+
+'.mz-sol{margin-top:8px;font-size:17px}.mz-sol i{display:inline-block;width:70px;border-bottom:2px dotted #64748b}.mz-preg{font-size:22px;margin-top:8px}.mz-preg i{display:inline-block;width:88%;border-bottom:2px dotted #64748b}'+
+'.mz-cuad{background-image:linear-gradient(#dbeafe 1px,transparent 1px),linear-gradient(90deg,#dbeafe 1px,transparent 1px);background-size:18px 18px}'+
+'.mz-100{border-collapse:collapse;margin:0 auto;font-family:Andika,Arial}.mz-100 td{width:54px;height:50px;border:2px solid #94a3b8;text-align:center;font-size:21px}'+
+'.mz-desc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:20px}.mz-desc b{font-size:24px;color:#475569}'+
+'.mz-grupo{border:2px dashed #94a3b8;border-radius:12px;padding:4px}.mz-plato{width:110px;height:110px;border-radius:50%;border:3px solid #94a3b8;background:#f8fafc;box-shadow:inset 0 0 0 10px #fff}'+
+'.mz-rom{display:flex;justify-content:center;gap:10px;margin-bottom:14px}.mz-rom span{display:flex;flex-direction:column;align-items:center;border:2px solid var(--c);border-radius:12px;padding:4px 12px;font-size:15px}.mz-rom b{font-size:26px;color:var(--c)}'+
+'.mz-port{display:flex;gap:10px}.mz-port span{width:70px;height:70px;border-radius:16px;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center}';
 })();
