@@ -1252,9 +1252,9 @@ CQ.renderTab = function(){
       '<label style="font-size:.78rem;font-weight:600">Nivel<br><select class="form-select" style="min-width:260px" onchange="CQ.cambia(\'mz\',+this.value)">'+MZ.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===mzn?' selected':'')+'>'+n.n+' · '+n.nom+' ('+n.curso+')</option>';}).join('')+'</select></label>'+
       '<label style="font-size:.78rem;font-weight:600">Fichas<br><select class="form-select" onchange="CQ.cambia(\'mzt\',+this.value)">'+[30,40,50].map(function(v){return '<option value="'+v+'"'+(v===(c.mzt||30)?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
       '<button class="btn btn-sm btn-primary" onclick="CQ.abrirMates()">🔢 Abrir matemáticas '+mzn+'</button></div></div>'; }
-  if(CQ.OA){ var OA=CQ.OA, oan=c.oa||([1,1,1,1,2,3,4,4,4][c.nivel]||1);
+  if(CQ.OA){ var OA=CQ.OA, oan=c.oa||([1,1,1,1,2,3,4,5,6][c.nivel]||1);
     h+='<div style="border:1px solid var(--border);border-left:5px solid #16a34a;border-radius:10px;padding:10px 12px;margin:14px 0 10px"><div style="font-weight:700;font-size:.9rem;margin-bottom:4px">🧮 Matemáticas OAOA</div>'+
-      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Fichas al estilo OAOA: vestidos del número, sumas en árbol, parte-parte-todo, panel del 100, acertijos, cálculo mental en 1 minuto, retos en pareja y en equipo… Por curso, de 1.º a 4.º.</div>'+
+      '<div style="font-size:.76rem;color:var(--text-light);margin-bottom:8px">Fichas al estilo OAOA: vestidos del número, sumas en árbol, parte-parte-todo, panel del 100, acertijos, cálculo mental en 1 minuto, retos en pareja y en equipo… Por curso, de 1.º a 6.º.</div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">'+
       '<label style="font-size:.78rem;font-weight:600">Curso<br><select class="form-select" style="min-width:180px" onchange="CQ.cambia(\'oa\',+this.value)">'+OA.NIVELES.map(function(n){return '<option value="'+n.n+'"'+(n.n===oan?' selected':'')+'>'+n.nom+'</option>';}).join('')+'</select></label>'+
       '<label style="font-size:.78rem;font-weight:600">Fichas<br><select class="form-select" onchange="CQ.cambia(\'oat\',+this.value)">'+[30,40,50].map(function(v){return '<option value="'+v+'"'+(v===(c.oat||30)?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
@@ -1267,7 +1267,7 @@ CQ.abrirLecturas = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id
   var op={nivel:lzn, grupos:(c.lzg!=null&&c.lzg>=0)?[c.lzg]:null, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
   var r=CQ.LZ.html(op); op.titulo='Lecturas comprensivas '+lzn+' · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
   w.document.open(); w.document.write(CQ.documento(op, r.html)); w.document.close(); };
-CQ.abrirOAOA = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), n=c.oa||([1,1,1,1,2,3,4,4,4][c.nivel]||1), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
+CQ.abrirOAOA = function(){ var id=g('alumnoActual'), a=(g('alumnos')||{})[id]||{}; var c=cfgDe(id,a), n=c.oa||([1,1,1,1,2,3,4,5,6][c.nivel]||1), meta=g('cursosMeta')||{}, CUR=g('CURSO')||'', curso=(meta[CUR]&&meta[CUR].nombre)||String(CUR).replace('-','/');
   var w=window.open('','_blank'); if(!w){ aviso('El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta app.','error'); return; }
   var op={nivel:n, total:c.oat||30, semilla:'v'+c.ver, logo:window.__G_LOGO__||'', curso:curso};
   var r=CQ.OA.html(op); op.titulo='Matemáticas OAOA · '+r.nivel.nom+(a.siglas?' · '+a.siglas:''); op.info=r.total+' fichas';
@@ -2047,21 +2047,23 @@ var NOM = ['Ana','Leo','Sara','Hugo','Lucía','Omar','Nora','Iker','Aya','Pablo'
 var PIC = {ver:['👀','Observa'],oir:['👂','Escucha'],mano:['✋','Manipula'],pareja:['👫','En pareja'],equipo:['👥','En equipo'],dialogo:['💬','Dialogamos'],reloj:['⏱️','Contrarreloj']};
 function pics(ks){ return ' <span class="oa-pics">'+ks.map(function(k){ return '<span title="'+PIC[k][1]+'">'+PIC[k][0]+'</span>'; }).join('')+'</span>'; }
 function T(t,ks){ return t+(ks&&ks.length?pics(ks):''); }
-function rango(L){ return [20,100,1000,10000][L-1]||100; }
+function rango(L){ return [20,100,1000,10000,100000,1000000][L-1]||100; }
+var dec=function(x,d){ return x.toFixed(d).replace('.',','); };
+
 
 /* 1. Los vestidos del número */
-function vestidos(r,L){ var it=[]; for(var i=0;i<2;i++){ var n=L===1?6+r.int(15):L===2?20+r.int(80):L===3?100+r.int(900):1000+r.int(9000);
-    var s='<svg viewBox="0 0 520 250" width="100%" height="240"><path d="M235 40 h50 l12 30 l-8 6 l28 120 h-114 l28 -120 l-8 -6 z" fill="#d1fae5" stroke="#2b2d42" stroke-width="3"/><text x="260" y="150" text-anchor="middle" font-size="'+(String(n).length>3?30:38)+'" font-weight="700" font-family="Andika,Arial" fill="#065f46">'+n+'</text>';
+function vestidos(r,L){ var it=[]; for(var i=0;i<2;i++){ var n=L===1?6+r.int(15):L===2?20+r.int(80):L===3?100+r.int(900):L===4?1000+r.int(9000):L===5?10000+r.int(90000):dec((100+r.int(900))/100,2);
+    var s='<svg viewBox="0 0 520 250" width="100%" height="240"><path d="M235 40 h50 l12 30 l-8 6 l28 120 h-114 l28 -120 l-8 -6 z" fill="#d1fae5" stroke="#2b2d42" stroke-width="3"/><text x="260" y="150" text-anchor="middle" font-size="'+(String(n).length>4?28:String(n).length>3?30:38)+'" font-weight="700" font-family="Andika,Arial" fill="#065f46">'+n+'</text>';
     [[20,30],[20,110],[20,190],[390,30],[390,110],[390,190]].forEach(function(p){ var x2=p[0]<200?210:310; s+='<line x1="'+(p[0]<200?p[0]+110:p[0])+'" y1="'+(p[1]+20)+'" x2="'+x2+'" y2="'+(p[1]<100?95:p[1]<180?135:175)+'" stroke="#94a3b8" stroke-width="2"/><rect x="'+p[0]+'" y="'+p[1]+'" width="110" height="40" rx="10" fill="#fff" stroke="#64748b" stroke-width="2.5"/>'; });
     it.push(s+'</svg>'); }
   return {tit:T('Los vestidos del número',['ver','dialogo']), acc:'escribe', body:it.join('<div style="height:14px"></div>'),
-    nota:'Cada vestido es una forma distinta de hacer el número: '+(L===1?'6 = 4 + 2, 6 = 3 + 3, 6 = 10 − 4…':L===2?'45 = 40 + 5, 45 = 20 + 25, 45 = 50 − 5…':L===3?'350 = 300 + 50, 350 = 175 + 175, 350 = 400 − 50…':'2.400 = 2.000 + 400, 2.400 = 1.200 × 2, 2.400 = 3.000 − 600…')+' Valen sumas, restas'+(L>=3?', multiplicaciones':'')+'. No hay una única respuesta.'}; }
+    nota:'Cada vestido es una forma distinta de hacer el número: '+(L===1?'6 = 4 + 2, 6 = 3 + 3, 6 = 10 − 4…':L===2?'45 = 40 + 5, 45 = 20 + 25, 45 = 50 − 5…':L===3?'350 = 300 + 50, 350 = 175 + 175, 350 = 400 − 50…':L===6?'4,56 = 4 + 0,56, 4,56 = 5 − 0,44, 4,56 = 2,28 × 2…':'2.400 = 2.000 + 400, 2.400 = 1.200 × 2, 2.400 = 3.000 − 600…')+' Valen sumas, restas'+(L>=3?', multiplicaciones':'')+'. No hay una única respuesta.'}; }
 /* 2. Sumas en árbol (descomponiendo) */
-function arbol(r,L){ var it=[]; for(var i=0;i<6;i++){ var a,b; if(L===1){ a=1+r.int(9); b=1+r.int(10-a); } else if(L===2){ a=11+r.int(60); b=11+r.int(30); } else if(L===3){ a=110+r.int(500); b=110+r.int(380); } else { a=1100+r.int(5000); b=1100+r.int(3800); }
+function arbol(r,L){ var it=[]; for(var i=0;i<6;i++){ var a,b; if(L===1){ a=1+r.int(9); b=1+r.int(10-a); } else if(L===2){ a=11+r.int(60); b=11+r.int(30); } else if(L===3){ a=110+r.int(500); b=110+r.int(380); } else if(L===4){ a=1100+r.int(5000); b=1100+r.int(3800); } else if(L===5){ a=11000+r.int(50000); b=11000+r.int(38000); } else { a=dec((11+r.int(80))/10,1); b=dec((11+r.int(60))/10,1); }
     var sub=L===1?'':'<div class="oa-ramas"><span></span><span></span></div><div class="fila" style="gap:8px;justify-content:center">'+bx(L>=3?92:70,34)+bx(L>=3?92:70,34)+'</div>';
     it.push(H.cel('<div class="oa-op">'+a+' + '+b+'</div><div class="oa-v">⌄</div>'+sub+'<div style="margin-top:6px">= '+bx(L>=3?96:70,38)+'</div>','border:2.5px solid #bbf7d0;border-radius:14px;padding:8px')); }
   return {tit:T(L===1?'Suma en árbol':'Suma en árbol: descompongo y sumo',['ver']), acc:'cuenta', body:H.grid(it,L===1?3:2,14),
-    nota:L===1?'Calcula de cabeza o con los dedos y escribe el resultado en la casilla de abajo.':'Primero junto las '+(L===2?'decenas con las decenas y las unidades con las unidades':L===3?'centenas y luego decenas y unidades':'unidades de millar, luego el resto')+'. Ejemplo: 34 + 25 → 30 + 20 = 50 y 4 + 5 = 9 → 59.'}; }
+    nota:L===1?'Calcula de cabeza o con los dedos y escribe el resultado en la casilla de abajo.':'Primero junto las '+(L===2?'decenas con las decenas y las unidades con las unidades':L===3?'centenas y luego decenas y unidades':L===6?'unidades con unidades y décimas con décimas':'cifras más grandes, luego el resto')+'. Ejemplo: '+(L===6?'3,4 + 2,5 → 3 + 2 = 5 y 0,4 + 0,5 = 0,9 → 5,9':'34 + 25 → 30 + 20 = 50 y 4 + 5 = 9 → 59')+'.'}; }
 /* 3. Diagrama parte-parte-todo */
 function parteTodo(r,L){ var ps=[], c=['ovejas','manzanas','lápices','cromos','canicas','globos','pegatinas'];
   for(var i=0;i<2;i++){ var n=r.pick(NOM), cosa=r.pick(c), M=rango(L), p1=Math.max(1,Math.floor(M*0.1))+r.int(Math.floor(M*0.4)), p2=Math.max(1,Math.floor(M*0.1))+r.int(Math.floor(M*0.4)), tot=p1+p2, tipo=r.int(2), txt;
@@ -2070,10 +2072,10 @@ function parteTodo(r,L){ var ps=[], c=['ovejas','manzanas','lápices','cromos','
     ps.push(H.caja('<div class="texto" style="margin:0 0 8px">'+(i+1)+'. '+txt+'</div><div class="fila" style="gap:16px;align-items:flex-start">'+dia+'<div style="flex:1"><div class="sub">Elijo la operación</div><div class="oa-elige"><span>☐ Suma</span><span>☐ Resta</span></div><div class="sub" style="margin-top:6px">Operación</div><div class="mz-cuad" style="height:70px;border:2px solid #cbd5e1;border-radius:10px"></div><div class="mz-sol" style="margin-top:6px"><b>Respuesta:</b> <i style="width:200px"></i></div></div></div>','margin-bottom:14px')); }
   return {tit:T('Reto: parte, parte, todo',['mano','pareja']), acc:'piensa', body:ps.join(''), nota:'Representamos primero el problema con material (fichas, regletas…). Si conozco las dos partes y busco el todo, sumo. Si conozco el todo y una parte, resto.'}; }
 /* 4. Panel del 100 / 1000 */
-function panel(r,L){ var paso=L<=2?1:L===3?10:100, base=L===1?r.pick([0,20,40]):0, filas=L===1?6:10, ops=[], h='<table class="mz-100 oa-panel">';
-  for(var f=0;f<filas;f++){ h+='<tr>'; for(var c=0;c<10;c++){ var v=(base+f*10+c+1)*paso; h+='<td>'+v+'</td>'; } h+='</tr>'; }
+function panel(r,L){ var paso=L<=2?1:Math.pow(10,L-2), base=L===1?r.pick([0,20,40]):0, filas=L===1?6:10, ops=[], h='<table class="mz-100 oa-panel">';
+  for(var f=0;f<filas;f++){ h+='<tr>'; for(var c=0;c<10;c++){ var v=(base+f*10+c+1)*paso; h+='<td'+(L>=4?' style="font-size:'+(L>=6?11:L===5?13:15)+'px;width:auto;padding:0 2px"':'')+'>'+v.toLocaleString('es-ES')+'</td>'; } h+='</tr>'; }
   for(var i=0;i<6;i++){ var t=(base+21+r.int(filas*10-21))*paso, d=Math.floor(t/(10*paso))*10*paso, u=t-d, d1=Math.floor(d/2/(10*paso))*10*paso, parts=[d1,u,d-d1].filter(function(x){return x>0;}); ops.push('<div class="cmp" style="white-space:nowrap;justify-content:flex-start"><span class="oa-col" style="background:'+['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'][i]+'"></span>'+r.shuf(parts).join(' + ')+' = '+bx(70,36)+'</div>'); }
-  return {tit:T('Panel del '+(L<=2?'100':L===3?'1.000':'10.000')+': busca el número y píntalo',['ver']), acc:'colorea', body:H.grid(ops,2,10)+'<div style="height:12px"></div>'+h+'</table>',
+  return {tit:T('Panel del '+(paso*100).toLocaleString('es-ES')+': busca el número y píntalo',['ver']), acc:'colorea', body:H.grid(ops,2,10)+'<div style="height:12px"></div>'+h+'</table>',
     nota:'Calcula la suma, busca el resultado en el panel y píntalo del color de su raya. Fijaos en que en cada fila cambian las unidades y en cada columna las decenas.'}; }
 /* 5. Relación suma y resta (familia) */
 function familia(r,L){ var it=[]; for(var i=0;i<4;i++){ var M=rango(L), a=1+r.int(Math.floor(M/2)), b=1+r.int(Math.floor(M/2)), c=a+b;
@@ -2081,21 +2083,21 @@ function familia(r,L){ var it=[]; for(var i=0;i<4;i++){ var M=rango(L), a=1+r.in
       '<div class="oa-fam">'+bx(52,30)+' + '+bx(52,30)+' = '+bx(60,30)+'<br>'+bx(52,30)+' + '+bx(52,30)+' = '+bx(60,30)+'<br>'+bx(60,30)+' − '+bx(52,30)+' = '+bx(52,30)+'<br>'+bx(60,30)+' − '+bx(52,30)+' = '+bx(52,30)+'</div>','border:2px solid #e2e8f0;border-radius:14px;padding:6px')); }
   return {tit:T('Relación suma y resta: la familia de números',['ver','dialogo']), acc:'escribe', body:H.grid(it,2,14), nota:'Con tres números de la misma familia salen dos sumas y dos restas. Por cada suma que te sabes, te aprendes dos restas.'}; }
 /* 6. Completa al 10 / 100 / 1000 */
-function completa(r,L){ var M=L===1?10:L===2?100:L===3?1000:10000, it=[], it2=[];
+function completa(r,L){ var M=L===1?10:Math.pow(10,L), it=[], it2=[];
   for(var i=0;i<6;i++){ var a=L===1?1+r.int(9):(M/10)*(1+r.int(9)); it.push('<div class="cmp" style="white-space:nowrap">'+M+' = '+a+' + '+bx(70,38)+'</div>'); }
   for(var j=0;j<4;j++){ var x=(M/10)*(5+r.int(5)), y=(M/10)*(2+r.int(8)); if(L===1){ x=5+r.int(5); y=3+r.int(7); } it2.push('<div class="cmp" style="white-space:nowrap">'+x+' + '+y+' = '+M+' + '+bx(60,36)+' = '+bx(70,36)+'</div>'); }
   return {tit:T('Completa al '+M.toLocaleString('es-ES'),['reloj']), acc:'cuenta', body:'<div class="sub">¿Cuánto falta para llegar al '+M.toLocaleString('es-ES')+'?</div>'+H.grid(it,2,12)+'<div class="sub" style="margin-top:16px">Paso por el '+M.toLocaleString('es-ES')+'</div>'+H.grid(it2,1,12),
-    nota:'Truco: completo primero hasta '+M+' y luego añado lo que sobra. Ejemplo: '+(L===1?'8 + 5 = 10 + 3 = 13':L===2?'80 + 60 = 100 + 40 = 140':L===3?'800 + 600 = 1.000 + 400':'8.000 + 6.000 = 10.000 + 4.000')+'.'}; }
+    nota:'Truco: completo primero hasta '+M+' y luego añado lo que sobra. Ejemplo: '+(L===1?'8 + 5 = 10 + 3 = 13':L===2?'80 + 60 = 100 + 40 = 140':L===3?'800 + 600 = 1.000 + 400':(8*M/10).toLocaleString('es-ES')+' + '+(6*M/10).toLocaleString('es-ES')+' = '+M.toLocaleString('es-ES')+' + '+(4*M/10).toLocaleString('es-ES'))+'.'}; }
 /* 7. Caza parejas que suman 10/100/1000 */
-function caza(r,L){ var M=L===1?10:L===2?100:L===3?1000:10000, k=M/10, ns=[];
+function caza(r,L){ var M=L===1?10:Math.pow(10,Math.min(L,5)), k=M/10, ns=[];
   for(var i=0;i<6;i++){ var a=k*(1+r.int(9)); if(L>=2&&r()<0.5) a=a/2*(r.int(2)?1:3)||a; a=Math.min(M-k/2,Math.max(k/2,a)); ns.push(a,M-a); }
   while(ns.length<30){ ns.push(L===1?1+r.int(9):k*(1+r.int(9))+(L>=2&&r()<0.3?k/2:0)); }
   ns=r.shuf(ns); return {tit:T('Caza las parejas que suman '+M.toLocaleString('es-ES'),['ver','pareja']), acc:'rodea', body:'<div class="oa-caza">'+ns.map(function(n){return '<span>'+n.toLocaleString('es-ES')+'</span>';}).join('')+'</div>'+
     '<div class="sub" style="margin-top:14px">Escribe las parejas que has encontrado</div>'+H.grid(Array.from({length:6},function(){return '<div class="cmp">'+bx(70,34)+' + '+bx(70,34)+' = '+M.toLocaleString('es-ES')+'</div>';}),2,10),
     nota:'Rodea con el mismo color los dos números que juntos hacen '+M+'. Se puede hacer en pareja: gana quien encuentre más.'}; }
 /* 8. Cadenas: ¿te atreves? */
-function cadenas(r,L){ var it=[]; for(var i=0;i<4;i++){ var st=L===1?r.int(10):L===2?10+r.int(60):L===3?100+r.int(600):1000+r.int(6000), op=[], k=L===1?[1,2,3]:L===2?[5,10,20,30]:L===3?[50,100,200]:[500,1000,250];
-    var s='<div class="oa-cad"><span class="oa-circ">'+st+'</span>'; for(var j=0;j<3;j++){ var v=r.pick(k), sg=(j===1||r()<0.3)&&st>v*2?'−':'+'; s+='<span class="oa-fl">'+sg+' '+v+' ↓</span><span class="oa-circ vacio"></span>'; } it.push(s+'</div>'); }
+function cadenas(r,L){ var it=[]; for(var i=0;i<4;i++){ var st=L===1?r.int(10):L===2?10+r.int(60):L===3?100+r.int(600):L===4?1000+r.int(6000):L===5?10000+r.int(60000):100000+r.int(600000), op=[], k=L===1?[1,2,3]:L===2?[5,10,20,30]:L===3?[50,100,200]:L===4?[500,1000,250]:L===5?[5000,10000,2500,999]:[50000,100000,25000,9999];
+    var s='<div class="oa-cad"><span class="oa-circ"'+(st>9999?' style="width:96px;font-size:18px"':'')+'>'+st.toLocaleString('es-ES')+'</span>'; for(var j=0;j<3;j++){ var v=r.pick(k), sg=(j===1||r()<0.3)&&st>v*2?'−':'+'; s+='<span class="oa-fl">'+sg+' '+v.toLocaleString('es-ES')+' ↓</span><span class="oa-circ vacio"'+(st>9999?' style="width:96px"':'')+'></span>'; } it.push(s+'</div>'); }
   return {tit:T('Suma y resta: ¿te atreves?',['reloj']), acc:'cuenta', body:'<div class="fila" style="gap:20px;justify-content:center">'+it.join('')+'</div>', nota:'Vamos bajando: cada flecha dice lo que hay que sumar o restar al número de arriba. Intenta hacerlo de cabeza.'}; }
 /* 9. Acertijo: ¿cuánto vale cada fruta? */
 function acertijo(r,L){ var fr=r.take(['manzana','fresa','platano','pera','naranja','uvas'],3), v=fr.map(function(){ return L===1?1+r.int(4):L===2?2+r.int(9):L===3?5+r.int(20):10+r.int(50); });
@@ -2106,8 +2108,8 @@ function acertijo(r,L){ var fr=r.take(['manzana','fresa','platano','pera','naran
   return {tit:T('Acertijo: ¿cuánto vale cada fruta?',['ver','pareja']), acc:'piensa', body:h, nota:'Empezad por la fila en la que solo hay una fruta repetida. Cuando sepáis lo que vale, usadlo en las filas de abajo.'}; }
 /* 10. Cálculo mental en 1 minuto */
 function minuto(r,L){ var it=[]; for(var i=0;i<12;i++){ var a,b,s=r.pick(['+','−']);
-    if(L===1){ a=r.int(11); b=r.int(10); } else if(L===2){ a=10*(1+r.int(9)); b=r()<0.5?10*r.int(5):r.int(10); } else if(L===3){ s=r.pick(['+','−','×']); a=s==='×'?2+r.int(9):100*(1+r.int(9)); b=s==='×'?2+r.int(9):r()<0.5?100*r.int(5):10*r.int(10); } else { s=r.pick(['+','−','×','×']); a=s==='×'?(r()<0.5?2+r.int(9):10*(1+r.int(9))):1000*(1+r.int(9)); b=s==='×'?2+r.int(9):r()<0.5?1000*r.int(5):100*r.int(10); }
-    if(s==='−'&&b>a){ var t=a; a=b; b=t; } it.push('<div class="cmp" style="white-space:nowrap;font-size:22px">'+String.fromCharCode(97+i)+') '+a+' '+s+' '+b+' = '+bx(70,38)+'</div>'); }
+    if(L===1){ a=r.int(11); b=r.int(10); } else if(L===2){ a=10*(1+r.int(9)); b=r()<0.5?10*r.int(5):r.int(10); } else if(L===3){ s=r.pick(['+','−','×']); a=s==='×'?2+r.int(9):100*(1+r.int(9)); b=s==='×'?2+r.int(9):r()<0.5?100*r.int(5):10*r.int(10); } else if(L===4){ s=r.pick(['+','−','×','×']); a=s==='×'?(r()<0.5?2+r.int(9):10*(1+r.int(9))):1000*(1+r.int(9)); b=s==='×'?2+r.int(9):r()<0.5?1000*r.int(5):100*r.int(10); } else { s=r.pick(['×','×',':','+','−']); if(s===':'){ b=r.pick([2,4,5,10,100]); a=b*(2+r.int(9))*(L===6?10:1); } else if(s==='×'){ a=L===6?dec((1+r.int(9))/10+r.int(5),1):10*(2+r.int(9)); b=r.pick([10,100,1000,2,5]); } else { a=L===6?dec(1+r.int(9)+r.int(10)/10,1):1000*(2+r.int(9)); b=L===6?dec(r.int(10)/10,1):100*(1+r.int(9)); } if(s==='−'&&parseFloat(String(b).replace(',','.'))>parseFloat(String(a).replace(',','.'))){ var tt=a; a=b; b=tt; } }
+    if(s==='−'&&L<=4&&b>a){ var t=a; a=b; b=t; } it.push('<div class="cmp" style="white-space:nowrap;font-size:22px">'+String.fromCharCode(97+i)+') '+a+' '+s+' '+b+' = '+bx(70,38)+'</div>'); }
   return {tit:T('Cálculo mental en 1 minuto',['reloj']), acc:'cuenta', body:H.grid(it,2,14)+'<div class="sub" style="text-align:center;margin-top:12px">He acertado '+bx(50,34)+' de 12</div>', nota:'Ponemos un cronómetro de 1 minuto. Lo que no dé tiempo se termina después con otro color. Repetir otro día para ver si mejora.'}; }
 /* 11. Buscar información (precios y verdadero o falso) */
 function buscarInfo(r,L){ var obj=r.take([['camiseta','La camiseta'],['pantalon','El pantalón'],['gorro','El gorro'],['mochila','La mochila'],['zapato','Los zapatos'],['pelota','La pelota'],['libro','El libro']],5), p=obj.map(function(){ return L===1?2+r.int(9):L===2?5+r.int(40):L===3?20+r.int(180):100+r.int(900); });
@@ -2126,7 +2128,7 @@ function dobles(r,L){ var h='', max=L===1?10:L===2?20:L===3?100:1000;
   return {tit:T('Dobles y mitades',['mano']), acc:'cuenta', body:h+'<div class="sub" style="margin-top:14px">Mitad: divido en 2 partes iguales</div><div class="fila" style="gap:22px;justify-content:center">'+mit.join('')+'</div>',
     nota:'Construid los dobles con regletas: dos regletas iguales juntas. La mitad es lo contrario: repartir en dos partes iguales.'}; }
 /* 13. Inventa un problema */
-function inventa(r,L){ var it=[]; for(var i=0;i<2;i++){ var a,b,s; if(L===1){ a=5+r.int(5); b=1+r.int(4); s=r.pick(['+','−']); } else if(L===2){ a=20+r.int(60); b=5+r.int(20); s=r.pick(['+','−']); } else { s=r.pick(['+','−','×']); a=s==='×'?3+r.int(7):100+r.int(500); b=s==='×'?2+r.int(8):20+r.int(90); }
+function inventa(r,L){ var it=[]; for(var i=0;i<2;i++){ var a,b,s; if(L===1){ a=5+r.int(5); b=1+r.int(4); s=r.pick(['+','−']); } else if(L===2){ a=20+r.int(60); b=5+r.int(20); s=r.pick(['+','−']); } else { s=r.pick(['+','−','×']); a=s==='×'?3+r.int(7):100+r.int(500); b=s==='×'?2+r.int(8):10+r.int(80); }
     var ds=r.take(['pelota','manzana','gorro','lapiz','moneda','globo','helado','libro'],4);
     it.push(H.caja('<div class="fila" style="gap:16px;align-items:center"><span class="oa-op" style="font-size:30px">'+a+' '+s+' '+b+'</span><span style="flex:1"></span>'+ds.map(function(d){return dib(d,{size:44});}).join('')+'</div>'+H.pauta(3)+'<div class="mz-sol"><b>Solución:</b> <i style="width:200px"></i></div>','margin-bottom:16px')); }
   return {tit:T('Inventa un problema',['dialogo','pareja']), acc:'escribe', body:it.join(''), nota:'Crea una historia que se resuelva con esa operación. Puedes usar alguno de los dibujos. Después, cambia el cuaderno con tu pareja y resolved el problema del otro.'}; }
@@ -2150,12 +2152,12 @@ function clasifica(r){ var ds=r.take(['lapiz','tijeras','libro','goma','manzana'
   return {tit:T('Clasificar objetos: ¿cómo los agruparías?',['ver','mano','equipo']), acc:'piensa', body:'<div class="oa-clas">'+ds.map(function(d,i){return '<span><b>'+(i+1)+'</b>'+dib(d,{size:62})+'</span>';}).join('')+'</div><ul class="oa-lista"><li>Puedes hacer el número de grupos que quieras.</li><li>Puedes clasificarlos como quieras (color, tamaño, para qué sirven…).</li><li>Dibújalos o escribe sus números en cada grupo.</li><li>Explica a los demás cómo los has agrupado y por qué.</li></ul><div class="mz-cuad" style="height:250px;border:2px solid #cbd5e1;border-radius:10px"></div>',
     nota:'No hay una única respuesta. Valoramos que el criterio sea claro y que sepa explicarlo.'}; }
 /* 17. Multiplicación por descomposición */
-function multDesc(r,L){ var it=[]; for(var i=0;i<4;i++){ var a=L<=3?12+r.int(L===2?20:80):120+r.int(500), b=L<=3?2+r.int(L===2?4:8):12+r.int(30), d=L<=3?Math.floor(a/10)*10:Math.floor(b/10)*10, u=L<=3?a%10:b%10;
+function multDesc(r,L){ var it=[]; for(var i=0;i<4;i++){ var a=L<=3?12+r.int(L===2?20:80):L===4?120+r.int(500):1200+r.int(8000), b=L<=3?2+r.int(L===2?4:8):L===4?12+r.int(30):12+r.int(80), d=L<=3?Math.floor(a/10)*10:Math.floor(b/10)*10, u=L<=3?a%10:b%10;
     var t=L<=3?(d+' × '+b+' = '+bx(66,32)+'<br>'+u+' × '+b+' = '+bx(66,32)):(a+' × '+d+' = '+bx(86,32)+'<br>'+a+' × '+u+' = '+bx(86,32));
     it.push(H.cel('<div class="oa-op">'+a+' × '+b+'</div><div class="oa-ramas"><span></span><span></span></div><div class="oa-fam" style="font-size:18px">'+t+'</div><div style="margin-top:6px">Total: '+bx(90,36)+'</div>','border:2.5px solid #ddd6fe;border-radius:14px;padding:8px')); }
   return {tit:T('Multiplico descomponiendo',['ver']), acc:'cuenta', body:H.grid(it,2,16), nota:L<=3?'Separo el número grande en decenas y unidades, multiplico cada parte y sumo. Ejemplo: 23 × 4 = 20 × 4 + 3 × 4 = 80 + 12 = 92.':'Separo el segundo número: 34 × 12 = 34 × 10 + 34 × 2 = 340 + 68 = 408.'}; }
 /* 18. División con tabla de reparto */
-function repartoTabla(r,L){ var it=[]; for(var i=0;i<2;i++){ var d=L===3?2+r.int(7):11+r.int(20), q=L===3?11+r.int(40):10+r.int(40), D=d*q+r.int(d);
+function repartoTabla(r,L){ var it=[]; for(var i=0;i<2;i++){ var d=L===3?2+r.int(7):L===4?11+r.int(20):21+r.int(60), q=L===3?11+r.int(40):L===4?10+r.int(40):100+r.int(400), D=d*q+r.int(d);
     var filas=''; for(var k=0;k<4;k++) filas+='<tr><td></td><td></td><td></td></tr>';
     it.push(H.caja('<div class="texto" style="margin:0 0 8px">Reparte '+D+' entre '+d+'.</div><table class="geo oa-rep"><tr><th>Me queda por repartir</th><th>Reparto</th><th>A cada uno</th></tr><tr><td><b>'+D+'</b></td><td></td><td></td></tr>'+filas+'<tr><td><b>Resto:</b></td><td></td><td><b>Total:</b></td></tr></table>','margin-bottom:14px')); }
   return {tit:T('Divido repartiendo',['mano','dialogo']), acc:'cuenta', body:it.join(''), nota:'Repartimos poco a poco: primero una cantidad fácil (por ejemplo, 10 a cada uno), la restamos de lo que queda y seguimos. Al final sumamos lo que ha tocado a cada uno. No hace falta acertar a la primera.'}; }
@@ -2174,14 +2176,31 @@ function retoFichas(r,L){ var nn=r.take(['David','Luis','Hugo','Omar','Pablo'],2
 var MZF = function(fn){ return fn; };
 
 /* ---------- Niveles ---------- */
-var J = function(fn,L){ return function(r){ return fn(r,L); }; };
+/* 5.º y 6.º: fracción de una cantidad, porcentajes, equivalencias y potencias */
+function fracCant(r,L){ var it=[]; for(var i=0;i<6;i++){ var den=r.pick([2,3,4,5,10]), num=1+r.int(den-1), q=den*(2+r.int(L===5?10:25));
+    it.push(H.cel('<div class="oa-op"><span class="frac" style="font-size:20px;margin:0 4px"><span>'+num+'</span><span>'+den+'</span></span> de '+q+'</div><div class="oa-ramas"><span></span><span></span></div><div class="oa-fam" style="font-size:17px">'+q+' : '+den+' = '+bx(60,30)+'<br>'+bx(60,30)+' × '+num+' = '+bx(60,30)+'</div>','border:2.5px solid #fde68a;border-radius:14px;padding:8px')); }
+  return {tit:T('Fracción de una cantidad',['ver','mano']), acc:'cuenta', body:H.grid(it,3,14), nota:'Primero reparto la cantidad en tantas partes como dice el número de abajo (divido) y después cojo las partes que dice el de arriba (multiplico). Ejemplo: 3/4 de 80 → 80 : 4 = 20 → 20 × 3 = 60.'}; }
+function porcentajes(r,L){ var it=[]; for(var i=0;i<10;i++){ var p=r.pick(L===5?[50,25,10,100]:[50,25,10,20,75,5]), q=r.pick([20,40,60,80,100,120,200,300,400,500]); it.push('<div class="cmp" style="white-space:nowrap">El '+p+' % de '+q+' = '+bx(70,36)+'</div>'); }
+  var pista='<div class="oa-est" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px"><div><b style="background:#fde68a">50 %</b><span>la mitad</span><span>: 2</span></div><div><b style="background:#bbf7d0">25 %</b><span>la cuarta parte</span><span>: 4</span></div><div><b style="background:#bfdbfe">10 %</b><span>la décima parte</span><span>: 10</span></div><div><b style="background:#fecaca">100 %</b><span>todo</span><span>× 1</span></div></div>';
+  return {tit:T('Porcentajes fáciles',['ver','dialogo']), acc:'cuenta', body:pista+H.grid(it,2,14)+H.caja('<div class="texto" style="margin:0">Unas zapatillas cuestan '+(40+10*r.int(8))+' € y tienen un 25 % de descuento. ¿Cuánto cuestan ahora?</div><div class="mz-cuad" style="height:90px;border:2px solid #cbd5e1;border-radius:10px;margin-top:6px"></div>','margin-top:14px'),
+    nota:'Los porcentajes fáciles se calculan con la mitad, la cuarta parte o la décima parte. El 75 % es el 50 % más el 25 %.'}; }
+function equivalencias(r,L){ var filas=[['1/2','0,5','50 %'],['1/4','0,25','25 %'],['3/4','0,75','75 %'],['1/10','0,1','10 %'],['1/5','0,2','20 %'],['2/5','0,4','40 %']], h='<table class="geo"><tr><th>Fracción</th><th>Decimal</th><th>Porcentaje</th></tr>';
+  r.shuf(filas).forEach(function(f){ var o=r.int(3); h+='<tr>'+f.map(function(x,i){ return '<td style="font-size:20px">'+(i===o?'<b>'+x+'</b>':bx(80,34))+'</td>'; }).join('')+'</tr>'; });
+  return {tit:T('Fracción, decimal y porcentaje',['ver','pareja']), acc:'escribe', body:'<div class="texto">Tres formas de decir lo mismo: 1/2 = 0,5 = 50 %. Completa la tabla.</div>'+h+'</table>'+H.caja('<div class="sub">Ordena de menor a mayor: 0,3 · 1/2 · 25 % · 0,8 · 3/4</div>'+H.pauta(1),'margin-top:14px'),
+    nota:'Para pasar de fracción a decimal se divide el número de arriba entre el de abajo. Para pasar a porcentaje, se multiplica el decimal por 100.'}; }
+function potencias(r,L){ var it=[]; for(var i=0;i<8;i++){ var b=2+r.int(L===5?8:9), e=2+r.int(L===5?1:2); it.push('<div class="cmp" style="white-space:nowrap">'+b+'<sup>'+e+'</sup> = '+Array.from({length:e},function(){return b;}).join(' × ')+' = '+bx(70,36)+'</div>'); }
+  var cu=[]; for(var j=0;j<6;j++){ var n=2+r.int(11); cu.push('<div class="cmp" style="white-space:nowrap">√'+(n*n)+' = '+bx(60,36)+'</div>'); }
+  return {tit:T('Potencias y raíces cuadradas',['ver']), acc:'cuenta', body:H.grid(it,2,12)+'<div class="sub" style="margin-top:14px">Raíz cuadrada: ¿qué número multiplicado por sí mismo da…?</div>'+H.grid(cu,3,12), nota:'Una potencia es una multiplicación del mismo número varias veces: 5³ = 5 × 5 × 5. La raíz cuadrada es lo contrario del cuadrado: √49 = 7 porque 7 × 7 = 49.'}; }
+var J = function(fn,L){ var Lx=(fn===panel||fn===familia)?Math.min(L,4):L; return function(r){ return fn(r,Lx); }; };
 var AX = function(n,L){ return function(r){ return A[n]({L:L,r:r,ind:'',obj:'',area:'cognitivo'}); }; };
 var base = [vestidos,arbol,parteTodo,panel,familia,completa,caza,cadenas,acertijo,minuto,buscarInfo,dobles,inventa,combina,medida,clasifica,estudio,retoFichas];
 OA.NIVELES = [
  {n:1,nom:'1.º de Primaria',curso:'1.º de Primaria',tipos:base.map(function(f){return J(f,1);}).concat([function(r){return F.decenas(r,99);},function(r){return F.recta(r,20,1);},AX('reloj',3),function(r){return F.monedas(r,3);}])},
  {n:2,nom:'2.º de Primaria',curso:'2.º de Primaria',tipos:base.map(function(f){return J(f,2);}).concat([J(multDesc,2),function(r){return F.repite(r);},function(r){return F.recta(r,100,10);},AX('reloj',4),function(r){return F.geometria(r);},function(r){return F.monedas(r,4);}])},
  {n:3,nom:'3.º de Primaria',curso:'3.º de Primaria',tipos:base.map(function(f){return J(f,3);}).concat([J(multDesc,3),J(repartoTabla,3),function(r){return F.fracciones(r);},function(r){return F.recta(r,1000,100);},AX('reloj',6),function(r){return F.grafico(r,5);}])},
- {n:4,nom:'4.º de Primaria',curso:'4.º de Primaria',tipos:base.map(function(f){return J(f,4);}).concat([J(multDesc,4),J(repartoTabla,4),function(r){return F.fracciones(r);},function(r){return F.decimales(r);},AX('perimetroArea',6),AX('medidas',6),function(r){return F.grafico(r,6);}])}
+ {n:4,nom:'4.º de Primaria',curso:'4.º de Primaria',tipos:base.map(function(f){return J(f,4);}).concat([J(multDesc,4),J(repartoTabla,4),function(r){return F.fracciones(r);},function(r){return F.decimales(r);},AX('perimetroArea',6),AX('medidas',6),function(r){return F.grafico(r,6);}])},
+ {n:5,nom:'5.º de Primaria',curso:'5.º de Primaria',tipos:base.map(function(f){return J(f,5);}).concat([J(multDesc,5),J(repartoTabla,5),J(fracCant,5),J(porcentajes,5),function(r){return F.decimales(r);},function(r){return F.romanos(r);},AX('perimetroArea',8),AX('medidas',8),function(r){return F.grafico(r,6);}])},
+ {n:6,nom:'6.º de Primaria',curso:'6.º de Primaria',tipos:base.map(function(f){return J(f,6);}).concat([J(multDesc,6),J(repartoTabla,6),J(fracCant,6),J(porcentajes,6),J(equivalencias,6),J(potencias,6),function(r){return F.decimales(r);},AX('perimetroArea',8),AX('medidas',8),AX('logica',8),function(r){return F.grafico(r,6);}])}
 ];
 OA.html = function(op){ var niv=OA.NIVELES[op.nivel-1]||OA.NIVELES[0], r=CQ.rng((op.semilla||'')+'|oa|'+niv.n), pags=CQ.MZ.fichas(niv,r,op.total||30), logo=op.logo||'', html='';
   var sec='OAOA · '+niv.nom;
